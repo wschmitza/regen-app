@@ -21,5 +21,5 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 
 ## Regen-Animation
 - Bei Regen erscheinen Tropfen auf einer Glasscheibe, die haften, zusammenlaufen und mit Spur abperlen. Anzahl und Größe folgen der aktuellen Regenintensität (mm/h). Code: `window-rain.js` (Canvas 2D, keine externen Bibliotheken).
-- Ein-/Ausschalten: Ortsangabe (Zahnrad) antippen → „Animation“. Standard: an. Die Wahl wird auf dem Gerät gespeichert.
+- Ein-/Ausschalten: Ortsangabe (Zahnrad) antippen → „Regen-Animation“. Standard: an. Die Wahl wird auf dem Gerät gespeichert.
 - Vorschau ohne echten Regen: `?regen=<mm/h>` an die Adresse hängen, z. B. `…/regen-app/?regen=1` (leicht), `?regen=8` (mäßig), `?regen=40` (heftig).
