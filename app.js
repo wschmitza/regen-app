@@ -688,21 +688,8 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
 }
 
-function makeDrops() {
-  const box = document.querySelector('.drops');
-  let html = '';
-  for (let i = 0; i < 36; i++) {
-    const left = Math.random() * 100;
-    const dur = 0.7 + Math.random() * 0.9;
-    const delay = -Math.random() * 2;
-    const op = 0.25 + Math.random() * 0.5;
-    html += `<i style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;opacity:${op}"></i>`;
-  }
-  box.innerHTML = html;
-}
-
 // ---------------------------------------------------------------------------
-// Regen-Optik: „Fenster“ (Tropfen auf der Scheibe) oder „Striche“ (ursprüngliche Variante).
+// Regen-Animation (Tropfen an der Scheibe), in den Einstellungen an-/abschaltbar, Standard: an.
 // Zum Ausprobieren ohne echten Regen: ?regen=<mm/h>, z. B. …/index.html?regen=8
 const RAIN_STATES = ['raining', 'raining-long', 'heavy'];
 const forcedRain = (() => { const v = parseFloat(new URLSearchParams(location.search).get('regen')); return v > 0 ? v : null; })();
@@ -710,23 +697,19 @@ function syncRain() {
   const a = S.analysis;
   const on = forcedRain != null || RAIN_STATES.includes(document.body.dataset.state);
   const mmh = forcedRain ?? (a ? (a.now >= RAIN_MIN ? a.now : a.peak ?? 0) : 0);
-  document.body.dataset.rain = on ? 'on' : 'off';
   rainWindow.set({ on, mmh });
 }
-function applyRainFx() {
-  const fx = store.get('rainfx', 'window');
-  document.documentElement.dataset.rainfx = fx;
-  document.querySelectorAll('#rainSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rainfx === fx)));
-  rainWindow.enable(fx === 'window');
+function applyAnim() {
+  const on = store.get('anim', true) !== false;
+  $('#animSwitch').setAttribute('aria-checked', String(on));
+  rainWindow.enable(on);
   syncRain();
 }
-function setupRainFx() {
-  applyRainFx();
-  $('#rainSeg').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-rainfx]');
-    if (!b) return;
-    store.set('rainfx', b.dataset.rainfx);
-    applyRainFx();
+function setupAnim() {
+  applyAnim();
+  $('#animSwitch').addEventListener('click', () => {
+    store.set('anim', store.get('anim', true) === false);
+    applyAnim();
   });
 }
 
@@ -756,8 +739,7 @@ function setupTheme() {
 
 function init() {
   setupTheme();
-  makeDrops();
-  setupRainFx();
+  setupAnim();
   setupChartScrub();
   setupSheet();
   setupRadarControls();

@@ -3,7 +3,7 @@
 // Randschatten und Glanzpunkt. Dichte und Tropfengröße folgen der Regenintensität (mm/h).
 //
 // API:  rainWindow.set({ on, mmh })   – ein-/ausblenden, Intensität setzen
-//       rainWindow.enable(bool)       – Effekt grundsätzlich an/aus (Einstellung „Fenster“/„Striche“)
+//       rainWindow.enable(bool)       – Effekt grundsätzlich an/aus (Einstellung „Animation“)
 
 const reducedMq = matchMedia('(prefers-reduced-motion: reduce)');
 const SPRITE = 128;          // Kantenlänge des Tropfen-Sprites
@@ -129,20 +129,24 @@ function newDrop(x, y, r) {
 function spawn(dt) {
   const k = f();
   // Größere Tropfen pro Sekunde
-  spawnAcc += dt * areaScale() * (1.2 + 26 * k * k + 6 * k);
+  spawnAcc += dt * areaScale() * (1.2 + 26 * k * k + 6 * k + 12 * k ** 3);
   while (spawnAcc >= 1) {
     spawnAcc -= 1;
-    const r = 2.6 + Math.random() ** 2.6 * (7 + 13 * k);
+    // Größenspanne wächst bis „mäßig“ (~8 mm/h) kräftig, darüber nur noch wenig –
+    // bei Starkregen kommen dafür mehr Tropfen.
+    const span = 7 + 13 * Math.min(k, 0.56) + 4 * Math.max(0, k - 0.56);
+    const r = 2.6 + Math.random() ** 2.6 * span;
     drops.push(newDrop(rand(0, W), rand(-10, H * 0.98), r));
   }
   // Feiner Sprühnebel: winzige Tröpfchen, direkt in die Zwischenebene gemalt
-  microAcc += dt * areaScale() * (30 + 260 * k);
+  // Bei leichtem Regen deutlich weniger Beschlag, damit sich stärkerer Regen abhebt
+  microAcc += dt * areaScale() * (6 + 330 * k ** 1.4);
   while (microAcc >= 1) {
     microAcc -= 1;
     const r = rand(0.6, 1.6 + 1.4 * k);
     drawDrop(mctx, rand(0, W), rand(0, H), r, 1, 1);
   }
-  const cap = Math.round((90 + 260 * k) * Math.max(0.6, areaScale()));
+  const cap = Math.round((90 + 310 * k) * Math.max(0.6, areaScale()));
   if (drops.length > cap) {
     // zuerst kleine, stillstehende Tropfen entfernen (sie „verdunsten“)
     drops.sort((a, b) => (a.moving - b.moving) || (a.r - b.r));
@@ -203,7 +207,7 @@ function step(dt) {
       if (Math.abs(dy) > p.r + q.r || Math.abs(dx) > p.r + q.r) continue;
       if (dx * dx + dy * dy < ((p.r + q.r) * 0.7) ** 2) {
         const [big, small] = p.r >= q.r ? [p, q] : [q, p];
-        big.r = Math.min(22, Math.sqrt(big.r * big.r + small.r * small.r * 0.85));
+        big.r = Math.min(13 + 5 * f(), Math.sqrt(big.r * big.r + small.r * small.r * 0.85));
         big.moving = true;
         big.vy = Math.max(p.vy, q.vy) * 0.8 + 20;
         small.dead = true;
