@@ -31,14 +31,13 @@
 </head>
 <body>
   <div class="glow" aria-hidden="true"></div>
-  <div class="drops" aria-hidden="true"></div>
   <canvas class="pane" aria-hidden="true"></canvas>
 
   <header class="top">
-    <button id="locBtn" class="loc" aria-label="Ort wählen">
+    <button id="locBtn" class="loc" aria-label="Ort und Einstellungen">
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
       <span id="locName">Standort …</span>
-      <svg class="chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="m6 9 6 6 6-6"/></svg>
+      <svg class="gear" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.6 7.6 0 0 0 .06-.94 7.6 7.6 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2.5h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.67 8.98a.5.5 0 0 0 .12.64l2.03 1.58a7.6 7.6 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>
     </button>
     <span id="temp" class="temp"></span>
   </header>
@@ -123,11 +122,8 @@
         </div>
       </div>
       <div class="setting">
-        <span>Regen-Optik</span>
-        <div class="seg" id="rainSeg" role="group" aria-label="Regen-Optik">
-          <button type="button" data-rainfx="window" aria-pressed="true">Fenster</button>
-          <button type="button" data-rainfx="lines" aria-pressed="false">Striche</button>
-        </div>
+        <span id="animLabel">Animation</span>
+        <button type="button" id="animSwitch" class="switch" role="switch" aria-checked="true" aria-labelledby="animLabel"><i></i></button>
       </div>
       <button value="cancel" class="close">Schließen</button>
     </form>
