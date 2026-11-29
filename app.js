@@ -127,7 +127,8 @@ function heroMessage(kicker, word, sub, state = 'error') {
 let chartMinutes = [];
 let chartGeom = null; // { W, xs, ys } für den Finger-Cursor
 
-const GUIDES = [[2.5, 'mäßig'], [10, 'stark']];
+// Stärkestufen wie in radar.js/intensity(): Grenzen in mm/h und Beschriftung je Band
+const BANDS = [[RAIN_MIN, 2.5, 'leicht'], [2.5, 10, 'mäßig'], [10, 25, 'stark'], [25, 60, 'heftig']];
 
 // Monotone kubische Interpolation (Fritsch–Carlson): glatte Kurve ohne Überschwinger unter die Nulllinie.
 function smoothPath(xs, ys) {
@@ -164,27 +165,38 @@ function renderChart() {
   const W = el.clientWidth || 320;
   const dry = !min.some((m) => m.mmh >= RAIN_MIN);
   el.classList.toggle('dry', dry);
-  axis.innerHTML = `<span>jetzt</span>${dry ? '<span class="mid">trocken</span>' : ''}<span>${fmtTime(min[n - 1].t)}</span>`;
   const xs = min.map((_, i) => (n > 1 ? (i / (n - 1)) * W : 0));
+  // Achse: jetzt, dann alle 30 Min, am Ende das Vorhersageende
+  let ax = '<span style="left:0">jetzt</span>';
+  const gap = 3.6 * parseFloat(getComputedStyle(axis).fontSize); // Platz für eine Uhrzeit
+  for (let m = 30; m < n; m += 30) {
+    if (W - xs[m] < gap) break; // nicht mit der Endzeit kollidieren
+    ax += `<span style="left:${xs[m].toFixed(1)}px">${fmtTime(min[m].t)}</span>`;
+  }
+  ax += `<span style="left:100%">${fmtTime(min[n - 1].t)}</span>`;
+  axis.innerHTML = ax;
 
   if (dry) {
     chartGeom = { W, xs };
-    el.innerHTML = '<div class="line"></div><div class="cursor-mark" id="cursor"></div>';
+    el.innerHTML = '<span class="dry-label">trocken</span><div class="line"></div><div class="cursor-mark" id="cursor"></div>';
     return;
   }
 
   // Kurve: Höhe = Stärke (logarithmisch), eine Farbe; Fläche darunter blasst nach unten aus.
   const H = el.clientHeight || 96;
-  const maxLog = Math.log1p(30);
+  const maxLog = Math.log1p(60);
   const BASE = H - 1.5; // Nulllinie
   const yOf = (v) => (v < RAIN_MIN ? BASE : BASE - (4 + (BASE - 8) * Math.min(1, Math.log1p(v) / maxLog)));
   const ys = min.map((m) => yOf(m.mmh));
   chartGeom = { W, xs, ys };
   const line = smoothPath(xs, ys);
   const area = `${line}L${W},${H}L0,${H}Z`;
-  const guides = GUIDES.map(([v, label]) => {
-    const y = yOf(v).toFixed(1);
-    return `<line class="guide" x1="0" x2="${W}" y1="${y}" y2="${y}"/><text class="guide-label" x="${W}" y="${(y - 3).toFixed(1)}" text-anchor="end">${label}</text>`;
+  // Gestrichelte Grenzen zwischen den Stufen, Beschriftung mittig im jeweiligen Band
+  const guides = BANDS.map(([lo, hi, label], k) => {
+    const yLo = k === 0 ? BASE : yOf(lo);
+    const yHi = yOf(hi);
+    const line = k ? `<line class="guide" x1="0" x2="${W}" y1="${yLo.toFixed(1)}" y2="${yLo.toFixed(1)}"/>` : '';
+    return `${line}<text class="guide-label" x="${W}" y="${((yLo + yHi) / 2).toFixed(1)}" text-anchor="end" dominant-baseline="middle">${label}</text>`;
   }).join('');
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
     <defs>
