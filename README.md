@@ -19,6 +19,11 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 - **Mit Push-Server** (`push-worker/`, Cloudflare Worker, kostenlos): Warnung ca. 15 Min vor dem Regen, auch bei geschlossener App. Einrichtung: [push-worker/ANLEITUNG.md](push-worker/ANLEITUNG.md), danach die Worker-Adresse in `app.js` bei `PUSH_URL` eintragen.
 - **Ohne Push-Server**: Warnung nur, solange die App geöffnet ist.
 
+## Gestaltung
+- Angelehnt an Apples eigene Apps: Systemschrift (SF Pro), iOS-Systemfarben, Hell/Dunkel automatisch, Dynamic Type (Textgröße aus den iPhone-Einstellungen), Uhrzeiten mit Ziffern gleicher Breite.
+- Farbe nur als Information: Grundzustand neutral, Blau erscheint nur bei Regen.
+- Die Uhrzeit ist die Hauptinformation („Trocken bis 23:40“, „Regen ab 21:55“). Bei Trockenheit zeigt die Zeitleiste nur eine graue Linie, die Kurve erscheint erst bei Regen; ihre Höhe zeigt die Stärke (eine Farbe, keine Legende).
+
 ## Regenanimation
 - Bei Regen erscheinen Tropfen auf einer Glasscheibe, die haften, zusammenlaufen und mit Spur abperlen. Anzahl und Größe folgen der aktuellen Regenintensität (mm/h). Code: `window-rain.js` (Canvas 2D, keine externen Bibliotheken).
 - Ein-/Ausschalten: Ortsangabe (Zahnrad) antippen → „Regenanimation“. Standard: an. Die Wahl wird auf dem Gerät gespeichert.

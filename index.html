@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Regenzeit</title>
   <meta name="description" content="Minutengenau: Wann regnet es – und wie lange?" />
-  <meta name="theme-color" content="#0A0D14" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#D9DDE4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
   <script>
     // Farbschema vor dem ersten Zeichnen setzen (kein Aufblitzen).
     (function () {
@@ -23,19 +23,14 @@
   <link rel="apple-touch-icon" href="icons/icon-180.png" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="glow" aria-hidden="true"></div>
   <canvas class="pane" aria-hidden="true"></canvas>
 
   <header class="top">
     <button id="locBtn" class="loc" aria-label="Ort und Einstellungen">
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
       <span id="locName">Standort …</span>
       <svg class="gear" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.6 7.6 0 0 0 .06-.94 7.6 7.6 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2.5h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.67 8.98a.5.5 0 0 0 .12.64l2.03 1.58a7.6 7.6 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>
     </button>
@@ -49,28 +44,19 @@
         <p class="kicker" id="kicker">Moment …</p>
         <h1 class="big" id="big"><span class="skeleton"></span></h1>
         <p class="sub" id="sub"></p>
-        <p class="tag" id="tag"></p>
       </div>
 
-      <div class="card chart-card">
-        <div class="chart-head">
-          <span class="chart-title">Minute für Minute</span>
-          <span class="scrub-info" id="scrubInfo"></span>
-        </div>
-        <div class="chart" id="chart" role="img" aria-label="Regenintensität Minute für Minute"></div>
+      <div class="timeline">
+        <span class="scrub-info" id="scrubInfo" aria-live="polite"></span>
+        <div class="chart" id="chart" role="img" aria-label="Regen Minute für Minute"></div>
         <div class="axis" id="axis"></div>
-        <div class="legend">
-          <span><i class="l-light"></i>leicht</span>
-          <span><i class="l-moderate"></i>mäßig</span>
-          <span><i class="l-heavy"></i>stark</span>
-          <span><i class="l-extreme"></i>heftig</span>
-        </div>
       </div>
+
+      <p class="note" id="tag"></p>
 
       <div class="foot">
-        <button id="alertBtn" class="chip" aria-pressed="false">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>
-          <span id="alertLabel">Regen-Alarm aus</span>
+        <button id="alertBtn" class="alarm" role="switch" aria-checked="false">
+          <span>Regen-Alarm</span><span class="switch" aria-hidden="true"><i></i></span>
         </button>
         <button id="refreshBtn" class="meta" aria-label="Aktualisieren"><span id="updated">–</span></button>
       </div>

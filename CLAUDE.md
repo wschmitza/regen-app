@@ -8,4 +8,4 @@
 - Offen, Rückmeldung des Nutzers steht aus: Apple Developer Program, Bundle-ID, Datenschutz-URL.
 - Geplante Schritte: Capacitor-Hülle, @capacitor/geolocation, Regen-Alarm im nativen Build zunächst
   ausblenden (später APNs statt Web-Push im push-worker), ITSAppUsesNonExemptEncryption=NO,
-  PrivacyInfo.xcprivacy, App-Icon 1024×1024, Fonts/Leaflet lokal einbinden.
+  PrivacyInfo.xcprivacy, App-Icon 1024×1024, Leaflet lokal einbinden (Webfonts entfallen, App nutzt die Systemschrift).
