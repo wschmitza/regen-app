@@ -122,12 +122,37 @@ function heroMessage(kicker, word, sub, state = 'error') {
 }
 
 // ---------------------------------------------------------------------------
-// Zeitleiste: trocken → dünne graue Linie mit Vermerk; Regen → Minutenbalken in Blau,
+// Zeitleiste: trocken → dünne graue Linie mit Vermerk; Regen → Kurve in Blau,
 // deren Höhe die Stärke zeigt (logarithmisch, wie man Regen empfindet).
 let chartMinutes = [];
-let chartGeom = null; // { W, xs } für den Finger-Cursor
+let chartGeom = null; // { W, xs, ys } für den Finger-Cursor
 
 const GUIDES = [[2.5, 'mäßig'], [10, 'stark']];
+
+// Monotone kubische Interpolation (Fritsch–Carlson): glatte Kurve ohne Überschwinger unter die Nulllinie.
+function smoothPath(xs, ys) {
+  const n = xs.length;
+  if (n < 2) return '';
+  const d = [];
+  const m = new Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  m[0] = d[0];
+  m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / d[i];
+    const b = m[i + 1] / d[i];
+    const h = a * a + b * b;
+    if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+  }
+  let p = `M${xs[0].toFixed(2)},${ys[0].toFixed(2)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const dx = (xs[i + 1] - xs[i]) / 3;
+    p += `C${(xs[i] + dx).toFixed(2)},${(ys[i] + m[i] * dx).toFixed(2)} ${(xs[i + 1] - dx).toFixed(2)},${(ys[i + 1] - m[i + 1] * dx).toFixed(2)} ${xs[i + 1].toFixed(2)},${ys[i + 1].toFixed(2)}`;
+  }
+  return p;
+}
 
 function renderChart() {
   const el = $('#chart');
@@ -140,34 +165,41 @@ function renderChart() {
   const dry = !min.some((m) => m.mmh >= RAIN_MIN);
   el.classList.toggle('dry', dry);
   axis.innerHTML = `<span>jetzt</span>${dry ? '<span class="mid">trocken</span>' : ''}<span>${fmtTime(min[n - 1].t)}</span>`;
-  const xs = min.map((_, i) => ((i + 0.5) / n) * W);
-  chartGeom = { W, xs };
+  const xs = min.map((_, i) => (n > 1 ? (i / (n - 1)) * W : 0));
 
   if (dry) {
+    chartGeom = { W, xs };
     el.innerHTML = '<div class="line"></div><div class="cursor-mark" id="cursor"></div>';
     return;
   }
 
+  // Kurve: Höhe = Stärke (logarithmisch), eine Farbe; Fläche darunter blasst nach unten aus.
   const H = el.clientHeight || 96;
   const maxLog = Math.log1p(30);
-  const hOf = (v) => (v < RAIN_MIN ? 0 : 3 + (H - 4) * Math.min(1, Math.log1p(v) / maxLog));
-  const step = W / n;
-  const bw = Math.max(1, step * 0.66);
-  let bars = '';
-  min.forEach((m, i) => {
-    const h = hOf(m.mmh);
-    if (!h) return;
-    bars += `<rect class="bar" x="${(xs[i] - bw / 2).toFixed(2)}" y="${(H - h).toFixed(2)}" width="${bw.toFixed(2)}" height="${(h + 1).toFixed(2)}" rx="${Math.min(bw / 2, 1.5).toFixed(2)}"/>`;
-  });
+  const BASE = H - 1.5; // Nulllinie
+  const yOf = (v) => (v < RAIN_MIN ? BASE : BASE - (4 + (BASE - 8) * Math.min(1, Math.log1p(v) / maxLog)));
+  const ys = min.map((m) => yOf(m.mmh));
+  chartGeom = { W, xs, ys };
+  const line = smoothPath(xs, ys);
+  const area = `${line}L${W},${H}L0,${H}Z`;
   const guides = GUIDES.map(([v, label]) => {
-    const y = (H - hOf(v)).toFixed(1);
+    const y = yOf(v).toFixed(1);
     return `<line class="guide" x1="0" x2="${W}" y1="${y}" y2="${y}"/><text class="guide-label" x="${W}" y="${(y - 3).toFixed(1)}" text-anchor="end">${label}</text>`;
   }).join('');
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="fade-top"/><stop offset="1" class="fade-bottom"/></linearGradient>
+      <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="${H}" x2="0" y2="0">
+        <stop offset="0" class="ink-dry"/><stop offset="${((H - BASE + 1.5) / H).toFixed(3)}" class="ink-dry"/>
+        <stop offset="${((H - BASE + 3) / H).toFixed(3)}" class="ink-rain"/><stop offset="1" class="ink-rain"/>
+      </linearGradient>
+    </defs>
     ${guides}
-    <line class="base" x1="0" x2="${W}" y1="${H - 0.5}" y2="${H - 0.5}"/>
-    ${bars}
+    <line class="base" x1="0" x2="${W}" y1="${BASE}" y2="${BASE}"/>
+    <path class="area" d="${area}" fill="url(#fade)"/>
+    <path class="curve" d="${line}" stroke="url(#ink)"/>
     <line class="cursor" id="cursor" x1="0" x2="0" y1="0" y2="${H}"/>
+    <circle class="cursor-dot" id="cursorDot" cx="0" cy="${BASE}" r="5"/>
   </svg>`;
 }
 
@@ -178,12 +210,17 @@ function setupChartScrub() {
     if (!chartMinutes.length || !chartGeom) return;
     const r = el.getBoundingClientRect();
     const f = Math.min(0.9999, Math.max(0, (e.clientX - r.left) / r.width));
-    const i = Math.floor(f * chartMinutes.length);
+    const i = Math.round(f * (chartMinutes.length - 1));
     const m = chartMinutes[i];
     const cur = $('#cursor');
     if (cur) {
       const x = chartGeom.xs[i];
-      if (cur.tagName === 'line') { cur.setAttribute('x1', x); cur.setAttribute('x2', x); } else cur.style.left = `${x}px`;
+      if (cur.tagName === 'line') {
+        cur.setAttribute('x1', x);
+        cur.setAttribute('x2', x);
+        const dot = $('#cursorDot');
+        if (dot && chartGeom.ys) { dot.setAttribute('cx', x); dot.setAttribute('cy', chartGeom.ys[i]); }
+      } else cur.style.left = `${x}px`;
     }
     el.classList.add('scrubbing');
     const lvl = intensity(m.mmh);

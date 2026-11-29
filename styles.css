@@ -155,7 +155,7 @@ main { position: fixed; inset: 0; }
 .skeleton { display: inline-block; width: 2.6em; height: 0.75em; border-radius: 0.1em; background: var(--fill-2); animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.4; } }
 
-/* Zeitleiste: trocken = dünne graue Linie, Regen = Balken (Höhe = Stärke) */
+/* Zeitleiste: trocken = dünne graue Linie, Regen = Kurve (Höhe = Stärke) */
 .timeline { position: relative; margin-top: 28px; }
 .timeline:has(.chart:empty) { visibility: hidden; }
 .scrub-info {
@@ -171,7 +171,13 @@ main { position: fixed; inset: 0; }
 .chart.dry { height: 24px; display: flex; align-items: center; }
 .chart .line { width: 100%; height: 3px; border-radius: 2px; background: var(--gray-4); }
 .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.chart .bar { fill: var(--blue); }
+.chart .curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart .ink-dry { stop-color: var(--gray-4); }
+.chart .ink-rain { stop-color: var(--blue); }
+.chart .fade-top { stop-color: var(--blue); stop-opacity: 0.35; }
+.chart .fade-bottom { stop-color: var(--blue); stop-opacity: 0.04; }
+.chart .cursor-dot { fill: var(--blue); stroke: var(--bg); stroke-width: 2.5; opacity: 0; }
+.chart.scrubbing .cursor-dot { opacity: 1; }
 .chart .base { stroke: var(--gray-4); stroke-width: 1; }
 .chart .guide { stroke: var(--separator); stroke-width: 1; stroke-dasharray: 2 3; }
 .chart .guide-label { fill: var(--label-3); font-size: 0.65rem; font-family: var(--font); }
