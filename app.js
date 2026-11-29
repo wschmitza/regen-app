@@ -53,7 +53,7 @@ function bigNumber(min) {
 const tagFor = (kategorie) => spruch(kategorie, { temp: S.temp });
 
 // ---------------------------------------------------------------------------
-// Hero
+// Hero: Die Uhrzeit ist die eigentliche Nachricht („Trocken bis 23:40“).
 function renderHero() {
   const a = S.analysis;
   const kicker = $('#kicker');
@@ -68,30 +68,26 @@ function renderHero() {
   if ((a.kind !== 'dry') && (lvl.key === 'heavy' || lvl.key === 'extreme')) state = 'heavy';
 
   if (a.kind === 'dry') {
-    kicker.textContent = 'Die nächsten 2 Stunden';
-    big.textContent = 'Trocken.';
-    big.classList.add('word');
-    sub.innerHTML = `Kein Tropfen bis mindestens <b>${fmtTime(a.horizon)}</b>.`;
+    kicker.textContent = 'Trocken bis';
+    big.textContent = fmtTime(a.horizon);
+    sub.textContent = '';
     tag.textContent = tagFor('dry');
   } else if (a.kind === 'coming') {
-    kicker.textContent = `${ADJ[lvl.key]} Regen in`;
-    big.innerHTML = bigNumber(a.startIn);
-    sub.innerHTML = a.openEnd
-      ? `Ab <b>${fmtTime(a.startTime)}</b> – und hält danach erst mal an.`
-      : `Ab <b>${fmtTime(a.startTime)}</b> · etwa <b>${fmtDur(a.duration)}</b> lang.`;
+    kicker.textContent = `${ADJ[lvl.key]} Regen ab`;
+    big.textContent = fmtTime(a.startTime);
+    sub.textContent = `in ${fmtDur(a.startIn)} · ${a.openEnd ? 'hält danach an' : `etwa ${fmtDur(a.duration)} lang`}`;
     tag.textContent = tagFor(state === 'heavy' ? 'heavyComing' : a.startIn <= 10 ? 'comingSoon' : 'comingLater');
   } else if (a.kind === 'raining') {
     const nowLvl = intensity(a.now);
-    kicker.textContent = `${ADJ[nowLvl.key]} Regen – noch`;
-    big.innerHTML = bigNumber(a.endIn);
-    sub.innerHTML = `Gegen <b>${fmtTime(a.endTime)}</b> ist Schluss.`;
+    kicker.textContent = `${ADJ[nowLvl.key]} Regen bis`;
+    big.textContent = fmtTime(a.endTime);
+    sub.textContent = `noch ${fmtDur(a.endIn)}`;
     tag.textContent = tagFor(['light', 'moderate', 'heavy', 'extreme'].includes(nowLvl.key) ? nowLvl.key : 'moderate');
   } else if (a.kind === 'raining-long') {
     const nowLvl = intensity(a.now);
-    kicker.textContent = `${ADJ[nowLvl.key]} Regen`;
-    big.textContent = 'Dauer­regen.';
-    big.classList.add('word');
-    sub.innerHTML = `Kein Ende vor <b>${fmtTime(a.horizon)}</b> in Sicht.`;
+    kicker.textContent = `${ADJ[nowLvl.key]} Regen bis mindestens`;
+    big.textContent = fmtTime(a.horizon);
+    sub.textContent = 'Dauerregen – kein Ende in Sicht.';
     tag.textContent = tagFor('long');
   }
   document.body.dataset.state = state;
@@ -99,21 +95,15 @@ function renderHero() {
   fitHero();
 }
 
-// Große Überschrift so weit verkleinern, dass sie nicht unter die Ortsauswahl rutscht
-// und (im Querformat) nicht unten über den Rand hinausragt.
+// Große Uhrzeit so weit verkleinern, dass der Bildschirm nicht überläuft
+// (große Dynamic-Type-Stufen, kleine Geräte, Querformat).
 function fitHero() {
   const big = $('#big');
-  const kicker = $('#kicker');
-  const top = document.querySelector('.top');
-  big.style.fontSize = '';
-  if (!kicker.offsetParent) return; // Radar-Ansicht aktiv
-  const hero = $('#hero');
   const view = $('#view-now');
-  const limit = top.getBoundingClientRect().bottom + 6;
-  const floor = view.getBoundingClientRect().bottom - parseFloat(getComputedStyle(view).paddingBottom) + 1;
-  const tooBig = () => kicker.getBoundingClientRect().top < limit || hero.getBoundingClientRect().bottom > floor;
+  big.style.fontSize = '';
+  if (!view.classList.contains('active')) return;
   let size = parseFloat(getComputedStyle(big).fontSize);
-  while (tooBig() && size > 40) {
+  while (view.scrollHeight > view.clientHeight + 1 && size > 36) {
     size -= 4;
     big.style.fontSize = size + 'px';
   }
@@ -132,115 +122,68 @@ function heroMessage(kicker, word, sub, state = 'error') {
 }
 
 // ---------------------------------------------------------------------------
-// Minuten-Chart
-const COLORS = () => {
-  const cs = getComputedStyle(document.documentElement);
-  return {
-    none: cs.getPropertyValue('--c-none').trim(),
-    light: cs.getPropertyValue('--c-light').trim(),
-    moderate: cs.getPropertyValue('--c-moderate').trim(),
-    heavy: cs.getPropertyValue('--c-heavy').trim(),
-    extreme: cs.getPropertyValue('--c-extreme').trim(),
-  };
-};
-
+// Zeitleiste: trocken → dünne graue Linie mit Vermerk; Regen → Minutenbalken in Blau,
+// deren Höhe die Stärke zeigt (logarithmisch, wie man Regen empfindet).
 let chartMinutes = [];
-let chartGeom = null; // { W, H, xs, ys } für den Finger-Cursor
+let chartGeom = null; // { W, xs } für den Finger-Cursor
 
-// Monotone kubische Interpolation (Fritsch–Carlson): glatte Kurve ohne Überschwinger unter die Nulllinie.
-function smoothPath(xs, ys) {
-  const n = xs.length;
-  if (n < 2) return '';
-  const d = [];
-  const m = new Array(n).fill(0);
-  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
-  m[0] = d[0];
-  m[n - 1] = d[n - 2];
-  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
-  for (let i = 0; i < n - 1; i++) {
-    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
-    const a = m[i] / d[i];
-    const b = m[i + 1] / d[i];
-    const h = a * a + b * b;
-    if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
-  }
-  let p = `M${xs[0].toFixed(2)},${ys[0].toFixed(2)}`;
-  for (let i = 0; i < n - 1; i++) {
-    const dx = (xs[i + 1] - xs[i]) / 3;
-    p += `C${(xs[i] + dx).toFixed(2)},${(ys[i] + m[i] * dx).toFixed(2)} ${(xs[i + 1] - dx).toFixed(2)},${(ys[i + 1] - m[i + 1] * dx).toFixed(2)} ${xs[i + 1].toFixed(2)},${ys[i + 1].toFixed(2)}`;
-  }
-  return p;
-}
+const GUIDES = [[2.5, 'mäßig'], [10, 'stark']];
 
 function renderChart() {
   const el = $('#chart');
+  const axis = $('#axis');
   const min = minuteSeries(S.points);
   chartMinutes = min;
-  const W = el.clientWidth || 320;
-  const H = el.clientHeight || 112;
-  if (!min.length) { el.innerHTML = ''; $('#axis').innerHTML = ''; chartGeom = null; return; }
+  if (!min.length) { el.innerHTML = ''; axis.innerHTML = ''; chartGeom = null; return; }
   const n = min.length;
-  const c = COLORS();
+  const W = el.clientWidth || 320;
+  const dry = !min.some((m) => m.mmh >= RAIN_MIN);
+  el.classList.toggle('dry', dry);
+  axis.innerHTML = `<span>jetzt</span>${dry ? '<span class="mid">trocken</span>' : ''}<span>${fmtTime(min[n - 1].t)}</span>`;
+  const xs = min.map((_, i) => ((i + 0.5) / n) * W);
+  chartGeom = { W, xs };
+
+  if (dry) {
+    el.innerHTML = '<div class="line"></div><div class="cursor-mark" id="cursor"></div>';
+    return;
+  }
+
+  const H = el.clientHeight || 96;
   const maxLog = Math.log1p(30);
-  const BASE = H - 2; // Nulllinie
-  const yOf = (v) => (v < RAIN_MIN ? BASE : BASE - (6 + (BASE - 10) * Math.min(1, Math.log1p(v) / maxLog)));
-  const xs = min.map((_, i) => (n > 1 ? (i / (n - 1)) * W : 0));
-  const ys = min.map((m) => yOf(m.mmh));
-  chartGeom = { W, H, xs, ys };
-
-  // Farbverlauf nach Höhe: die Kurve färbt sich je nach Intensität (trocken → leicht → mäßig → stark → heftig).
-  const off = (y) => Math.max(0, Math.min(1, (H - y) / H)).toFixed(3);
-  const edge = (v) => yOf(v);
-  const stops = [
-    [off(BASE + 0.5), c.none], [off(BASE - 2), c.none],
-    [off(BASE - 4), c.light], [off(edge(2.5) + 2), c.light],
-    [off(edge(2.5) - 2), c.moderate], [off(edge(10) + 2), c.moderate],
-    [off(edge(10) - 2), c.heavy], [off(edge(25) + 2), c.heavy],
-    [off(edge(25) - 2), c.extreme], ['1', c.extreme],
-  ].map(([o, col]) => `<stop offset="${o}" stop-color="${col}"/>`).join('');
-  const line = smoothPath(xs, ys);
-  const area = `${line}L${W},${H}L0,${H}Z`;
-  const guides = [2.5, 10]
-    .map((v) => `<line x1="0" x2="${W}" y1="${yOf(v).toFixed(1)}" y2="${yOf(v).toFixed(1)}" stroke="${c.none}" stroke-dasharray="2 4"/>`)
-    .join('');
+  const hOf = (v) => (v < RAIN_MIN ? 0 : 3 + (H - 4) * Math.min(1, Math.log1p(v) / maxLog));
+  const step = W / n;
+  const bw = Math.max(1, step * 0.66);
+  let bars = '';
+  min.forEach((m, i) => {
+    const h = hOf(m.mmh);
+    if (!h) return;
+    bars += `<rect class="bar" x="${(xs[i] - bw / 2).toFixed(2)}" y="${(H - h).toFixed(2)}" width="${bw.toFixed(2)}" height="${(h + 1).toFixed(2)}" rx="${Math.min(bw / 2, 1.5).toFixed(2)}"/>`;
+  });
+  const guides = GUIDES.map(([v, label]) => {
+    const y = (H - hOf(v)).toFixed(1);
+    return `<line class="guide" x1="0" x2="${W}" y1="${y}" y2="${y}"/><text class="guide-label" x="${W}" y="${(y - 3).toFixed(1)}" text-anchor="end">${label}</text>`;
+  }).join('');
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    <defs>
-      <linearGradient id="rg" gradientUnits="userSpaceOnUse" x1="0" y1="${H}" x2="0" y2="0">${stops}</linearGradient>
-      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
-      <mask id="fm"><rect width="${W}" height="${H}" fill="url(#fade)"/></mask>
-    </defs>
     ${guides}
-    <path d="${area}" fill="url(#rg)" mask="url(#fm)"/>
-    <path d="${line}" fill="none" stroke="url(#rg)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-    <line class="cursor" id="cursor" x1="0" x2="0" y1="-6" y2="${H}"/>
-    <circle class="cursor-dot" id="cursorDot" cx="0" cy="${BASE}" r="5"/>
+    <line class="base" x1="0" x2="${W}" y1="${H - 0.5}" y2="${H - 0.5}"/>
+    ${bars}
+    <line class="cursor" id="cursor" x1="0" x2="0" y1="0" y2="${H}"/>
   </svg>`;
-
-  // Achse: Jetzt + alle 30 Min
-  let axis = `<span style="left:0">Jetzt</span>`;
-  for (let m = 30; m < n - 8; m += 30) axis += `<span style="left:${xs[m].toFixed(1)}px">${fmtTime(min[m].t)}</span>`;
-  axis += `<span style="left:100%">${fmtTime(min[n - 1].t)}</span>`;
-  $('#axis').innerHTML = axis;
 }
 
 function setupChartScrub() {
   const el = $('#chart');
   const info = $('#scrubInfo');
   const move = (e) => {
-    if (!chartMinutes.length) return;
+    if (!chartMinutes.length || !chartGeom) return;
     const r = el.getBoundingClientRect();
     const f = Math.min(0.9999, Math.max(0, (e.clientX - r.left) / r.width));
-    const i = Math.round(f * (chartMinutes.length - 1));
+    const i = Math.floor(f * chartMinutes.length);
     const m = chartMinutes[i];
     const cur = $('#cursor');
-    const dot = $('#cursorDot');
-    if (cur && chartGeom) {
+    if (cur) {
       const x = chartGeom.xs[i];
-      cur.setAttribute('x1', x);
-      cur.setAttribute('x2', x);
-      dot.setAttribute('cx', x);
-      dot.setAttribute('cy', chartGeom.ys[i]);
-      dot.setAttribute('fill', COLORS()[intensity(m.mmh).key]);
+      if (cur.tagName === 'line') { cur.setAttribute('x1', x); cur.setAttribute('x2', x); } else cur.style.left = `${x}px`;
     }
     el.classList.add('scrubbing');
     const lvl = intensity(m.mmh);
@@ -257,7 +200,7 @@ function setupChartScrub() {
 function renderUpdated() {
   if (!S.radar) return;
   const lastObs = [...S.radar.frames].reverse().find((f) => f.observed);
-  $('#updated').textContent = `Radar ${lastObs ? fmtTime(lastObs.time) : '–'} · DWD`;
+  $('#updated').textContent = `DWD-Radar ${lastObs ? fmtTime(lastObs.time) : '–'}`;
 }
 
 function renderNow() {
@@ -577,8 +520,7 @@ const alertOn = () => store.get('alert', false) && alertSupported() && Notificat
 
 function renderAlertBtn() {
   const on = alertOn();
-  $('#alertBtn').setAttribute('aria-pressed', String(on));
-  $('#alertLabel').textContent = on ? 'Regen-Alarm an' : 'Regen-Alarm aus';
+  $('#alertBtn').setAttribute('aria-checked', String(on));
 }
 
 function b64uToBytes(s) {

@@ -1,4 +1,4 @@
-// Sprüche für das gelbe Etikett auf dem Jetzt-Bildschirm.
+// Sprüche für die Zeile unter der Zeitleiste auf dem Jetzt-Bildschirm.
 // Ausgewählt nach Wetterlage (inkl. Intensität), Tageszeit und – wo sinnvoll – Temperatur.
 //
 // Tageszeiten (Ortszeit des Geräts):
