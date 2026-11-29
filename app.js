@@ -164,12 +164,20 @@ function renderChart() {
   const W = el.clientWidth || 320;
   const dry = !min.some((m) => m.mmh >= RAIN_MIN);
   el.classList.toggle('dry', dry);
-  axis.innerHTML = `<span>jetzt</span>${dry ? '<span class="mid">trocken</span>' : ''}<span>${fmtTime(min[n - 1].t)}</span>`;
   const xs = min.map((_, i) => (n > 1 ? (i / (n - 1)) * W : 0));
+  // Achse: jetzt, dann alle 30 Min, am Ende das Vorhersageende
+  let ax = '<span style="left:0">jetzt</span>';
+  const gap = 3.6 * parseFloat(getComputedStyle(axis).fontSize); // Platz für eine Uhrzeit
+  for (let m = 30; m < n; m += 30) {
+    if (W - xs[m] < gap) break; // nicht mit der Endzeit kollidieren
+    ax += `<span style="left:${xs[m].toFixed(1)}px">${fmtTime(min[m].t)}</span>`;
+  }
+  ax += `<span style="left:100%">${fmtTime(min[n - 1].t)}</span>`;
+  axis.innerHTML = ax;
 
   if (dry) {
     chartGeom = { W, xs };
-    el.innerHTML = '<div class="line"></div><div class="cursor-mark" id="cursor"></div>';
+    el.innerHTML = '<span class="dry-label">trocken</span><div class="line"></div><div class="cursor-mark" id="cursor"></div>';
     return;
   }
 
