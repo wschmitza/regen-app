@@ -130,7 +130,7 @@ main { position: fixed; inset: 0; }
 }
 /* Überschrift immer auf derselben Höhe (trocken wie bei Regen);
    Zeitleiste und Spruch sitzen unten über der Fußzeile. */
-#view-now::before { content: ''; flex: 0 1 18vh; min-height: 0; }
+#view-now::before { content: ''; flex: 0 1 11vh; min-height: 0; }
 /* etwas Luft unter dem Spruch, damit Zeitleiste und Spruch nicht ganz unten kleben */
 #view-now::after { content: ''; flex: 0 1 7vh; min-height: 0; order: 1; }
 #view-now > .foot { order: 2; }
