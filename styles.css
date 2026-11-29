@@ -188,7 +188,7 @@ main { position: fixed; inset: 0; }
 .chart.scrubbing .cursor-dot { opacity: 1; }
 .chart .base { stroke: var(--gray-4); stroke-width: 1; }
 .chart .guide { stroke: var(--separator); stroke-width: 1; stroke-dasharray: 2 3; }
-.chart .guide-label { fill: var(--label-2); font-size: 0.7rem; font-family: var(--font); }
+.chart .guide-label { fill: var(--label-2); font-size: 0.75rem; font-weight: 600; font-family: var(--font); }
 .chart .cursor { stroke: var(--label); stroke-width: 1; opacity: 0; }
 .chart.scrubbing .cursor { opacity: 0.6; }
 .chart .cursor-mark { position: absolute; bottom: -1.5px; width: 2px; height: 14px; margin-left: -1px; border-radius: 1px; background: var(--label); opacity: 0; }
