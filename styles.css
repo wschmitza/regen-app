@@ -131,6 +131,9 @@ main { position: fixed; inset: 0; }
 /* Überschrift immer auf derselben Höhe (trocken wie bei Regen);
    Zeitleiste und Spruch sitzen unten über der Fußzeile. */
 #view-now::before { content: ''; flex: 0 1 18vh; min-height: 0; }
+/* etwas Luft unter dem Spruch, damit Zeitleiste und Spruch nicht ganz unten kleben */
+#view-now::after { content: ''; flex: 0 1 7vh; min-height: 0; order: 1; }
+#view-now > .foot { order: 2; }
 
 .kicker {
   margin: 0;
@@ -171,7 +174,7 @@ main { position: fixed; inset: 0; }
   color: var(--label-2);
   font-variant-numeric: tabular-nums;
 }
-.chart { position: relative; height: 96px; touch-action: none; }
+.chart { position: relative; height: 150px; touch-action: none; }
 .chart.dry { height: 40px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; padding-bottom: 4px; }
 .chart .dry-label { font-size: 0.8rem; color: var(--label-2); }
 .chart .line { width: 100%; height: 3px; border-radius: 2px; background: var(--gray-4); }
@@ -185,7 +188,7 @@ main { position: fixed; inset: 0; }
 .chart.scrubbing .cursor-dot { opacity: 1; }
 .chart .base { stroke: var(--gray-4); stroke-width: 1; }
 .chart .guide { stroke: var(--separator); stroke-width: 1; stroke-dasharray: 2 3; }
-.chart .guide-label { fill: var(--label-3); font-size: 0.65rem; font-family: var(--font); }
+.chart .guide-label { fill: var(--label-2); font-size: 0.7rem; font-family: var(--font); }
 .chart .cursor { stroke: var(--label); stroke-width: 1; opacity: 0; }
 .chart.scrubbing .cursor { opacity: 0.6; }
 .chart .cursor-mark { position: absolute; bottom: -1.5px; width: 2px; height: 14px; margin-left: -1px; border-radius: 1px; background: var(--label); opacity: 0; }
@@ -451,7 +454,7 @@ main { position: fixed; inset: 0; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (min-height: 820px) {
-  .chart:not(.dry) { height: 116px; }
+  .chart:not(.dry) { height: 170px; }
 }
 
 /* Querformat (Smartphone gedreht): Überschrift links, Zeitleiste und Alarm rechts */
@@ -464,7 +467,7 @@ main { position: fixed; inset: 0; }
     max-width: 980px;
     padding: calc(var(--safe-top) + 56px) calc(var(--safe-right) + 20px) calc(var(--safe-bottom) + 64px) calc(var(--safe-left) + 20px);
   }
-  #view-now::before { display: none; }
+  #view-now::before, #view-now::after { display: none; }
   .hero { grid-column: 1; grid-row: 1 / span 4; align-self: center; }
   .timeline { grid-column: 2; grid-row: 2; margin-top: 0; padding-top: 22px; }
   .note { grid-column: 2; grid-row: 3; margin-top: 14px; }

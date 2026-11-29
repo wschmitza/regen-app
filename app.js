@@ -127,7 +127,8 @@ function heroMessage(kicker, word, sub, state = 'error') {
 let chartMinutes = [];
 let chartGeom = null; // { W, xs, ys } für den Finger-Cursor
 
-const GUIDES = [[2.5, 'mäßig'], [10, 'stark']];
+// Stärkestufen wie in radar.js/intensity(): Grenzen in mm/h und Beschriftung je Band
+const BANDS = [[RAIN_MIN, 2.5, 'leicht'], [2.5, 10, 'mäßig'], [10, 25, 'stark'], [25, 60, 'heftig']];
 
 // Monotone kubische Interpolation (Fritsch–Carlson): glatte Kurve ohne Überschwinger unter die Nulllinie.
 function smoothPath(xs, ys) {
@@ -183,16 +184,19 @@ function renderChart() {
 
   // Kurve: Höhe = Stärke (logarithmisch), eine Farbe; Fläche darunter blasst nach unten aus.
   const H = el.clientHeight || 96;
-  const maxLog = Math.log1p(30);
+  const maxLog = Math.log1p(60);
   const BASE = H - 1.5; // Nulllinie
   const yOf = (v) => (v < RAIN_MIN ? BASE : BASE - (4 + (BASE - 8) * Math.min(1, Math.log1p(v) / maxLog)));
   const ys = min.map((m) => yOf(m.mmh));
   chartGeom = { W, xs, ys };
   const line = smoothPath(xs, ys);
   const area = `${line}L${W},${H}L0,${H}Z`;
-  const guides = GUIDES.map(([v, label]) => {
-    const y = yOf(v).toFixed(1);
-    return `<line class="guide" x1="0" x2="${W}" y1="${y}" y2="${y}"/><text class="guide-label" x="${W}" y="${(y - 3).toFixed(1)}" text-anchor="end">${label}</text>`;
+  // Gestrichelte Grenzen zwischen den Stufen, Beschriftung mittig im jeweiligen Band
+  const guides = BANDS.map(([lo, hi, label], k) => {
+    const yLo = k === 0 ? BASE : yOf(lo);
+    const yHi = yOf(hi);
+    const line = k ? `<line class="guide" x1="0" x2="${W}" y1="${yLo.toFixed(1)}" y2="${yLo.toFixed(1)}"/>` : '';
+    return `${line}<text class="guide-label" x="${W}" y="${((yLo + yHi) / 2).toFixed(1)}" text-anchor="end" dominant-baseline="middle">${label}</text>`;
   }).join('');
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
     <defs>
