@@ -13,7 +13,7 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 ## Aufs iPhone bringen
 1. Ordner per HTTPS hosten, z. B. mit GitHub Pages (Settings → Pages → Branch wählen). Die App liegt dann unter `https://wschmitza.github.io/regen-app/`.
 2. In Safari öffnen → Teilen → „Zum Home-Bildschirm“.
-3. Standort erlauben, optional „Regen-Alarm“ antippen.
+3. Standort erlauben, optional in den Einstellungen (Zahnrad oben rechts) den „Regen-Alarm“ einschalten.
 
 ## Regen-Alarm
 - **Mit Push-Server** (`push-worker/`, Cloudflare Worker, kostenlos): Warnung ca. 15 Min vor dem Regen, auch bei geschlossener App. Einrichtung: [push-worker/ANLEITUNG.md](push-worker/ANLEITUNG.md), danach die Worker-Adresse in `app.js` bei `PUSH_URL` eintragen.
@@ -22,9 +22,12 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 ## Gestaltung
 - Angelehnt an Apples eigene Apps: Systemschrift (SF Pro), iOS-Systemfarben, Hell/Dunkel automatisch, Dynamic Type (Textgröße aus den iPhone-Einstellungen), Uhrzeiten mit Ziffern gleicher Breite.
 - Farbe nur als Information: Grundzustand neutral, Blau erscheint nur bei Regen.
-- Die Uhrzeit ist die Hauptinformation („Trocken bis 23:40“, „Regen ab 21:55“). Bei Trockenheit zeigt die Zeitleiste nur eine graue Linie, die Kurve erscheint erst bei Regen; ihre Höhe zeigt die Stärke, beschriftet mit leicht – mäßig – stark – heftig (eine Farbe, keine Farblegende).
+- Die Uhrzeit ist die Hauptinformation („Trocken bis mindestens 23:40“, „Regen ab 21:55“). Bei Trockenheit zeigt die Zeitleiste nur eine graue Linie, die Kurve erscheint erst bei Regen; ihre Höhe zeigt die Stärke, beschriftet mit leicht – mäßig – stark – heftig (eine Farbe, keine Farblegende).
+
+## Einstellungen
+Vollbild-Seite hinter dem Zahnrad oben rechts: Ort (GPS oder Suche), Regen-Alarm, Erscheinungsbild (Auto/Hell/Dunkel), Regenanimation sowie Kurzhinweise zu Datenschutz und Datenquellen. Eine ausführliche Datenschutzerklärung (z. B. für TestFlight/App Store) steht noch aus.
 
 ## Regenanimation
 - Bei Regen erscheinen Tropfen auf einer Glasscheibe, die haften, zusammenlaufen und mit Spur abperlen. Anzahl und Größe folgen der aktuellen Regenintensität (mm/h). Code: `window-rain.js` (Canvas 2D, keine externen Bibliotheken).
-- Ein-/Ausschalten: Ortsangabe (Zahnrad) antippen → „Regenanimation“. Standard: an. Die Wahl wird auf dem Gerät gespeichert.
+- Ein-/Ausschalten: Zahnrad oben rechts → Einstellungen → „Regenanimation“. Standard: an. Die Wahl wird auf dem Gerät gespeichert.
 - Vorschau ohne echten Regen: `?regen=<mm/h>` an die Adresse hängen, z. B. `…/regen-app/?regen=1` (leicht), `?regen=8` (mäßig), `?regen=40` (heftig).

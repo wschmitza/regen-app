@@ -30,11 +30,12 @@
   <canvas class="pane" aria-hidden="true"></canvas>
 
   <header class="top">
-    <button id="locBtn" class="loc" aria-label="Ort und Einstellungen">
-      <span id="locName">Standort …</span>
-      <svg class="gear" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.6 7.6 0 0 0 .06-.94 7.6 7.6 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2.5h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.67 8.98a.5.5 0 0 0 .12.64l2.03 1.58a7.6 7.6 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>
+    <button id="locBtn" class="loc" aria-label="Ort wählen">
+      <span id="locName">Standort …</span><span id="temp" class="temp"></span>
     </button>
-    <span id="temp" class="temp"></span>
+    <button id="setBtn" class="set" aria-label="Einstellungen">
+      <svg class="gear" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.6 7.6 0 0 0 .06-.94 7.6 7.6 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2.5h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.67 8.98a.5.5 0 0 0 .12.64l2.03 1.58a7.6 7.6 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>
+    </button>
   </header>
 
   <main>
@@ -51,15 +52,10 @@
         <div class="chart" id="chart" role="img" aria-label="Regen Minute für Minute"></div>
         <div class="axis" id="axis"></div>
       </div>
+      <button id="refreshBtn" class="stamp" aria-label="Radardaten aktualisieren"><span id="updated">DWD-Radar –</span></button>
 
       <p class="note" id="tag"></p>
 
-      <div class="foot">
-        <button id="alertBtn" class="alarm" role="switch" aria-checked="false">
-          <span>Regen-Alarm</span><span class="switch" aria-hidden="true"><i></i></span>
-        </button>
-        <button id="refreshBtn" class="meta" aria-label="Aktualisieren"><span id="updated">–</span></button>
-      </div>
     </section>
 
     <!-- Bildschirm 2: Radar -->
@@ -89,29 +85,61 @@
     <span class="pill" aria-hidden="true"></span>
   </nav>
 
-  <dialog id="locSheet" class="sheet">
+  <dialog id="locSheet" class="sheet" aria-labelledby="setTitle">
     <form method="dialog" class="sheet-inner" id="locForm">
-      <div class="sheet-grab"></div>
-      <h2>Wo willst du's wissen?</h2>
-      <button type="button" id="useGps" class="gps">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21 3 3 10.5l7.5 3L13.5 21 21 3Z"/></svg>
-        Mein Standort
-      </button>
-      <input id="search" type="search" placeholder="Stadt suchen …" autocomplete="off" enterkeyhint="search" />
-      <ul id="results" class="results"></ul>
-      <div class="setting">
-        <span>Darstellung</span>
-        <div class="seg" id="themeSeg" role="group" aria-label="Darstellung">
-          <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
-          <button type="button" data-theme="light" aria-pressed="false">Hell</button>
-          <button type="button" data-theme="dark" aria-pressed="false">Dunkel</button>
+      <div class="sheet-bar">
+        <button value="cancel" class="done">Fertig</button>
+      </div>
+      <h2 id="setTitle">Einstellungen</h2>
+
+      <h3 class="group-title">Ort</h3>
+      <div class="group">
+        <button type="button" id="useGps" class="row gps">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21 3 3 10.5l7.5 3L13.5 21 21 3Z"/></svg>
+          Mein Standort
+        </button>
+        <div class="row"><input id="search" type="search" placeholder="Stadt suchen …" autocomplete="off" enterkeyhint="search" aria-label="Stadt suchen" /></div>
+        <ul id="results" class="results"></ul>
+      </div>
+
+      <h3 class="group-title">Mitteilungen</h3>
+      <div class="group">
+        <div class="row setting">
+          <span id="alertLabel">Regen-Alarm</span>
+          <button type="button" id="alertBtn" class="switch" role="switch" aria-checked="false" aria-labelledby="alertLabel"><i></i></button>
         </div>
       </div>
-      <div class="setting">
-        <span id="animLabel">Regenanimation</span>
-        <button type="button" id="animSwitch" class="switch" role="switch" aria-checked="true" aria-labelledby="animLabel"><i></i></button>
+      <p class="group-note">Mitteilung etwa 15 Minuten vor dem Regen. Auf dem iPhone nur, wenn Regenzeit zum Home-Bildschirm hinzugefügt wurde.</p>
+
+      <h3 class="group-title">Darstellung</h3>
+      <div class="group">
+        <div class="row setting">
+          <span>Erscheinungsbild</span>
+          <div class="seg" id="themeSeg" role="group" aria-label="Erscheinungsbild">
+            <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
+            <button type="button" data-theme="light" aria-pressed="false">Hell</button>
+            <button type="button" data-theme="dark" aria-pressed="false">Dunkel</button>
+          </div>
+        </div>
+        <div class="row setting">
+          <span id="animLabel">Regenanimation</span>
+          <button type="button" id="animSwitch" class="switch" role="switch" aria-checked="true" aria-labelledby="animLabel"><i></i></button>
+        </div>
       </div>
-      <button value="cancel" class="close">Schließen</button>
+
+      <h3 class="group-title">Datenschutz</h3>
+      <div class="group text">
+        <p>Dein GPS-Standort wird auf dem Gerät auf etwa 1 km gerundet, bevor er an Radar-, Ortsnamen- oder Push-Dienst geht. Die genaue Position bleibt auf dem Gerät und setzt nur den Punkt auf der Karte.</p>
+        <p>Einstellungen und der zuletzt gewählte Ort werden nur auf diesem Gerät gespeichert. Es gibt kein Konto und keine Analyse- oder Werbedienste.</p>
+        <p>Für den Regen-Alarm speichert der Push-Dienst den gerundeten Ort samt Ortsnamen und die Push-Adresse des Geräts – bis der Alarm ausgeschaltet wird oder die Push-Adresse ungültig ist.</p>
+      </div>
+
+      <h3 class="group-title">Datenquellen</h3>
+      <div class="group text">
+        <p>Regenradar und Temperatur: Deutscher Wetterdienst (DWD), abgerufen über Bright Sky</p>
+        <p>Karte: © OpenStreetMap-Mitwirkende</p>
+        <p>Ortssuche: Open-Meteo · Ortsname: BigDataCloud</p>
+      </div>
     </form>
   </dialog>
 

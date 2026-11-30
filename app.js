@@ -53,7 +53,7 @@ function bigNumber(min) {
 const tagFor = (kategorie) => spruch(kategorie, { temp: S.temp });
 
 // ---------------------------------------------------------------------------
-// Hero: Die Uhrzeit ist die eigentliche Nachricht („Trocken bis 23:40“).
+// Hero: Die Uhrzeit ist die eigentliche Nachricht („Trocken bis mindestens 23:40“).
 function renderHero() {
   const a = S.analysis;
   const kicker = $('#kicker');
@@ -68,7 +68,7 @@ function renderHero() {
   if ((a.kind !== 'dry') && (lvl.key === 'heavy' || lvl.key === 'extreme')) state = 'heavy';
 
   if (a.kind === 'dry') {
-    kicker.textContent = 'Trocken bis';
+    kicker.textContent = 'Trocken bis mindestens';
     big.textContent = fmtTime(a.horizon);
     sub.textContent = '';
     tag.textContent = tagFor('dry');
@@ -178,14 +178,14 @@ function renderChart() {
 
   if (dry) {
     chartGeom = { W, xs };
-    el.innerHTML = '<span class="dry-label">trocken</span><div class="line"></div><div class="cursor-mark" id="cursor"></div>';
+    el.innerHTML = '<span class="dry-label">Kein Niederschlag</span><div class="line"></div><div class="cursor-mark" id="cursor"></div>';
     return;
   }
 
   // Kurve: Höhe = Stärke (logarithmisch), eine Farbe; Fläche darunter blasst nach unten aus.
   const H = el.clientHeight || 96;
   const maxLog = Math.log1p(60);
-  const BASE = H - 1.5; // Nulllinie
+  const BASE = H - 0.5; // Nulllinie = Zeitachse
   const yOf = (v) => (v < RAIN_MIN ? BASE : BASE - (4 + (BASE - 8) * Math.min(1, Math.log1p(v) / maxLog)));
   const ys = min.map((m) => yOf(m.mmh));
   chartGeom = { W, xs, ys };
@@ -289,7 +289,7 @@ async function load({ quiet = false } = {}) {
     if (err.name === 'AbortError') return;
     console.error(err);
     if (!S.points.length) {
-      heroMessage('Funkloch?', 'Kein Radar.', 'Die Radardaten kommen gerade nicht durch. Tipp unten auf die Uhrzeit, um es nochmal zu versuchen.');
+      heroMessage('Funkloch?', 'Kein Radar.', 'Die Radardaten kommen gerade nicht durch. Tipp auf „DWD-Radar“, um es nochmal zu versuchen.');
     } else if (!quiet) toast('Aktualisieren hat nicht geklappt.');
   } finally {
     S.loading = false;
@@ -371,6 +371,7 @@ function openSheet() {
 
 function setupSheet() {
   $('#locBtn').addEventListener('click', openSheet);
+  $('#setBtn').addEventListener('click', openSheet);
   $('#useGps').addEventListener('click', () => { $('#locSheet').close(); locate({ interactive: true }); });
   let t;
   let ctrl;
@@ -673,6 +674,9 @@ async function checkAlert() {
 let toastTimer;
 function toast(msg) {
   const t = $('#toast');
+  // Bei geöffnetem Einstellungsblatt (Regen-Alarm) muss die Meldung im Blatt liegen, sonst verdeckt es sie.
+  const host = $('#locSheet').open ? $('#locSheet') : document.body;
+  if (t.parentNode !== host) host.appendChild(t);
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
