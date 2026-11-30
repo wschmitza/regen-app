@@ -56,9 +56,6 @@
       <p class="note" id="tag"></p>
 
       <div class="foot">
-        <button id="alertBtn" class="alarm" role="switch" aria-checked="false">
-          <span>Regen-Alarm</span><span class="switch" aria-hidden="true"><i></i></span>
-        </button>
         <button id="refreshBtn" class="meta" aria-label="Aktualisieren"><span id="updated">–</span></button>
       </div>
     </section>
@@ -100,6 +97,10 @@
       </button>
       <input id="search" type="search" placeholder="Stadt suchen …" autocomplete="off" enterkeyhint="search" />
       <ul id="results" class="results"></ul>
+      <div class="setting">
+        <span id="alertLabel">Regen-Alarm<small>Mitteilung etwa 15 Min vor dem Regen</small></span>
+        <button type="button" id="alertBtn" class="switch" role="switch" aria-checked="false" aria-labelledby="alertLabel"><i></i></button>
+      </div>
       <div class="setting">
         <span>Darstellung</span>
         <div class="seg" id="themeSeg" role="group" aria-label="Darstellung">

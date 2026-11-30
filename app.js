@@ -674,6 +674,9 @@ async function checkAlert() {
 let toastTimer;
 function toast(msg) {
   const t = $('#toast');
+  // Bei geöffnetem Einstellungsblatt (Regen-Alarm) muss die Meldung im Blatt liegen, sonst verdeckt es sie.
+  const host = $('#locSheet').open ? $('#locSheet') : document.body;
+  if (t.parentNode !== host) host.appendChild(t);
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);

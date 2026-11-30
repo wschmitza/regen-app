@@ -214,20 +214,16 @@ main { position: fixed; inset: 0; }
 .axis span:last-child { transform: translateX(-100%); }
 
 /* Spruch: klein, normale Textfarbe */
-.note { margin: 14px 0 0; font-size: 1rem; line-height: 1.35; }
+.note { margin: 26px 0 0; font-size: 1rem; line-height: 1.35; }
 .note:empty { display: none; }
 
 /* Fußzeile: Regen-Alarm-Schalter · Radarstand */
 .foot {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 18px;
+  justify-content: center;
+  padding-top: 12px;
 }
-.alarm { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 1rem; }
-.alarm > span:first-child { white-space: nowrap; }
-.meta { font-size: 0.8rem; color: var(--label-2); text-align: right; min-height: 44px; font-variant-numeric: tabular-nums; }
+.meta { font-size: 0.8rem; color: var(--label-2); text-align: center; min-height: 44px; font-variant-numeric: tabular-nums; }
 #refreshBtn.loading { opacity: 0.5; }
 
 /* iOS-Schalter (Regen-Alarm, Regenanimation) */
@@ -435,6 +431,7 @@ main { position: fixed; inset: 0; }
 .results .meta { min-height: 0; padding: 8px 6px; }
 
 .setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 2px; font-size: 1rem; }
+.setting small { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--label-2); }
 .seg { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--fill-2); }
 .seg button { padding: 6px 14px; border-radius: 7px; font-size: 0.8rem; font-weight: 500; }
 .seg button[aria-pressed='true'] { background: var(--seg-on); font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04); }
@@ -463,7 +460,7 @@ main { position: fixed; inset: 0; }
 
 /* Kleine Displays (iPhone SE): Graph niedriger, damit nichts unter die Tab-Leiste rutscht */
 @media (max-height: 620px) {
-  .chart { height: 104px; }
+  .chart { height: 120px; }
   #view-now::before { flex-basis: 6vh; }
 }
 @media (min-height: 820px) {
@@ -483,7 +480,7 @@ main { position: fixed; inset: 0; }
   #view-now::before, #view-now::after { display: none; }
   .hero { grid-column: 1; grid-row: 1 / span 4; align-self: center; }
   .timeline { grid-column: 2; grid-row: 2; margin-top: 0; padding-top: 22px; }
-  .note { grid-column: 2; grid-row: 3; margin-top: 14px; }
+  .note { grid-column: 2; grid-row: 3; margin-top: 16px; }
   .foot { grid-column: 2; grid-row: 4; align-self: end; }
   .chart:not(.dry) { height: clamp(56px, 100vh - 300px, 96px); }
   .big { font-size: min(26vw, 26vh); }

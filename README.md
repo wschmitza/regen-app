@@ -13,7 +13,7 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 ## Aufs iPhone bringen
 1. Ordner per HTTPS hosten, z. B. mit GitHub Pages (Settings → Pages → Branch wählen). Die App liegt dann unter `https://wschmitza.github.io/regen-app/`.
 2. In Safari öffnen → Teilen → „Zum Home-Bildschirm“.
-3. Standort erlauben, optional „Regen-Alarm“ antippen.
+3. Standort erlauben, optional in den Einstellungen (Zahnrad) den „Regen-Alarm“ einschalten.
 
 ## Regen-Alarm
 - **Mit Push-Server** (`push-worker/`, Cloudflare Worker, kostenlos): Warnung ca. 15 Min vor dem Regen, auch bei geschlossener App. Einrichtung: [push-worker/ANLEITUNG.md](push-worker/ANLEITUNG.md), danach die Worker-Adresse in `app.js` bei `PUSH_URL` eintragen.
