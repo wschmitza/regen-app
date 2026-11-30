@@ -111,10 +111,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   font-weight: 600;
 }
 .loc #locName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.temp { flex: none; font-size: 1rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-body.on-radar .temp { display: none; }
-.loc .gear { flex: none; margin-left: 8px; color: var(--label-2); }
-body.on-radar .loc { padding: 6px 12px; border-radius: 999px; background: var(--material); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.temp { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
+.temp:not(:empty)::before { content: '\00a0·\00a0'; }
+/* Zahnrad rechts: öffnet die Einstellungen */
+.set { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; color: var(--label); }
+body.on-radar .loc, body.on-radar .set { background: var(--material); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+body.on-radar .loc { padding: 6px 12px; border-radius: 999px; }
+body.on-radar .set { border-radius: 50%; margin-right: 0; }
 
 main { position: fixed; inset: 0; }
 .view { position: absolute; inset: 0; display: none; }
@@ -130,7 +133,7 @@ main { position: fixed; inset: 0; }
 }
 /* Überschrift immer auf derselben Höhe (trocken wie bei Regen);
    Zeitleiste und Spruch sitzen unten über der Fußzeile. */
-#view-now::before { content: ''; flex: 0 1 11vh; min-height: 0; }
+#view-now::before { content: ''; flex: 0 0 11vh; min-height: 0; }
 /* etwas Luft unter dem Spruch, damit Zeitleiste und Spruch nicht ganz unten kleben */
 #view-now::after { content: ''; flex: 0 1 7vh; min-height: 0; order: 1; }
 #view-now > .foot { order: 2; }
@@ -175,33 +178,38 @@ main { position: fixed; inset: 0; }
   font-variant-numeric: tabular-nums;
 }
 .chart { position: relative; height: 150px; touch-action: none; }
-.chart.dry { height: 40px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; padding-bottom: 4px; }
+/* Trocken: gleiche Höhe wie die Kurve, damit die Überschrift in beiden Zuständen gleich steht */
+.chart.dry { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; }
 .chart .dry-label { font-size: 0.8rem; color: var(--label-2); }
-.chart .line { width: 100%; height: 3px; border-radius: 2px; background: var(--gray-4); }
+/* Zeitachse: dünne Linie in Textfarbe (hell: schwarz) mit Strichen zu den Uhrzeiten */
+.chart .line { width: 100%; height: 1px; background: var(--label); }
 .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .chart .curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.chart .ink-dry { stop-color: var(--gray-4); }
+.chart .ink-dry { stop-color: var(--label); stop-opacity: 0; }
 .chart .ink-rain { stop-color: var(--blue); }
 .chart .fade-top { stop-color: var(--blue); stop-opacity: 0.35; }
 .chart .fade-bottom { stop-color: var(--blue); stop-opacity: 0.04; }
 .chart .cursor-dot { fill: var(--blue); stroke: var(--bg); stroke-width: 2.5; opacity: 0; }
 .chart.scrubbing .cursor-dot { opacity: 1; }
-.chart .base { stroke: var(--gray-4); stroke-width: 1; }
+.chart .base { stroke: var(--label); stroke-width: 1; }
 .chart .guide { stroke: var(--separator); stroke-width: 1; stroke-dasharray: 2 3; }
 .chart .guide-label { fill: var(--label-2); font-size: 0.75rem; font-weight: 600; font-family: var(--font); }
 .chart .cursor { stroke: var(--label); stroke-width: 1; opacity: 0; }
 .chart.scrubbing .cursor { opacity: 0.6; }
-.chart .cursor-mark { position: absolute; bottom: -1.5px; width: 2px; height: 14px; margin-left: -1px; border-radius: 1px; background: var(--label); opacity: 0; }
+.chart .cursor-mark { position: absolute; bottom: -7px; width: 2px; height: 14px; margin-left: -1px; border-radius: 1px; background: var(--label); opacity: 0; }
 .chart.scrubbing .cursor-mark { opacity: 0.7; }
 .axis {
   position: relative;
-  height: 1.3em;
-  margin-top: 6px;
+  height: calc(1.3em + 9px);
+  margin-top: 0;
   font-size: 0.8rem;          /* Footnote */
   color: var(--label-2);
   font-variant-numeric: tabular-nums;
 }
-.axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.axis span { position: absolute; top: 9px; transform: translateX(-50%); white-space: nowrap; }
+.axis span::before { content: ''; position: absolute; top: -9px; left: 50%; width: 1px; height: 6px; background: var(--label); }
+.axis span:first-child::before { left: 0; }
+.axis span:last-child::before { left: auto; right: 0; }
 .axis span:first-child { transform: none; color: var(--label); font-weight: 600; }
 .axis span:last-child { transform: translateX(-100%); }
 
@@ -453,6 +461,11 @@ main { position: fixed; inset: 0; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* Kleine Displays (iPhone SE): Graph niedriger, damit nichts unter die Tab-Leiste rutscht */
+@media (max-height: 620px) {
+  .chart { height: 104px; }
+  #view-now::before { flex-basis: 6vh; }
+}
 @media (min-height: 820px) {
   .chart:not(.dry) { height: 170px; }
 }
