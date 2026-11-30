@@ -289,7 +289,7 @@ async function load({ quiet = false } = {}) {
     if (err.name === 'AbortError') return;
     console.error(err);
     if (!S.points.length) {
-      heroMessage('Funkloch?', 'Kein Radar.', 'Die Radardaten kommen gerade nicht durch. Tipp unten auf die Uhrzeit, um es nochmal zu versuchen.');
+      heroMessage('Funkloch?', 'Kein Radar.', 'Die Radardaten kommen gerade nicht durch. Tipp auf „DWD-Radar“, um es nochmal zu versuchen.');
     } else if (!quiet) toast('Aktualisieren hat nicht geklappt.');
   } finally {
     S.loading = false;
