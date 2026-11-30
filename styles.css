@@ -213,14 +213,14 @@ main { position: fixed; inset: 0; }
 .axis span:last-child { transform: translateX(-100%); }
 
 /* Spruch: klein, normale Textfarbe */
-.note { margin: 22px 0 0; font-size: 1rem; line-height: 1.35; }
+.note { margin: 30px 0 0; font-size: 1.06rem; line-height: 1.35; }
 .note:empty { display: none; }
 
 /* Fußzeile: Regen-Alarm-Schalter · Radarstand */
 /* Radarstand rechts unter der Zeitachse; Tippen aktualisiert */
 .stamp {
   align-self: flex-end;
-  margin-top: 2px;
+  margin-top: 8px;
   padding: 4px 0 4px 12px;
   font-size: 0.7rem;
   color: var(--label-2);
@@ -425,6 +425,9 @@ main { position: fixed; inset: 0; }
 }
 .sheet-bar { display: flex; justify-content: flex-end; min-height: 44px; align-items: center; }
 .done { color: var(--blue); font-weight: 600; font-size: 1rem; padding: 10px 4px; }
+/* Beim Öffnen bekommt die Überschrift den Fokus (nicht „Fertig“) – kein Fokusrahmen sichtbar */
+.sheet h2:focus { outline: none; }
+.sheet button:focus:not(:focus-visible) { outline: none; }
 .sheet h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 2rem; font-weight: 700; }
 .group-title { margin: 24px 16px 6px; font-size: 0.8rem; font-weight: 400; color: var(--label-2); text-transform: uppercase; letter-spacing: 0.02em; }
 .group { border-radius: 10px; background: var(--bg); overflow: hidden; }
