@@ -96,14 +96,18 @@ function renderHero() {
 }
 
 // Große Uhrzeit so weit verkleinern, dass der Bildschirm nicht überläuft
-// (große Dynamic-Type-Stufen, kleine Geräte, Querformat).
+// (kleine Geräte, Querformat). Untergrenze: Die Uhrzeit bleibt klar größer als die
+// Überschrift darüber (HIG „Typography“: Hierarchie bleibt bei großen Textgrößen erhalten).
+// Was dann noch nicht passt, scrollt (#view-now ist scrollbar) – statt die Hauptinformation zu verkleinern.
 function fitHero() {
   const big = $('#big');
   const view = $('#view-now');
   big.style.fontSize = '';
   if (!view.classList.contains('active')) return;
   let size = parseFloat(getComputedStyle(big).fontSize);
-  while (view.scrollHeight > view.clientHeight + 1 && size > 36) {
+  const kicker = parseFloat(getComputedStyle($('#kicker')).fontSize);
+  const floor = Math.max(36, kicker * 1.9);
+  while (view.scrollHeight > view.clientHeight + 1 && size > floor) {
     size -= 4;
     big.style.fontSize = size + 'px';
   }
@@ -166,10 +170,12 @@ function renderChart() {
   const dry = !min.some((m) => m.mmh >= RAIN_MIN);
   el.classList.toggle('dry', dry);
   const xs = min.map((_, i) => (n > 1 ? (i / (n - 1)) * W : 0));
-  // Achse: jetzt, dann alle 30 Min, am Ende das Vorhersageende
+  // Achse: jetzt, dann alle 30 Min (bei großer Schrift seltener, damit sich nichts überlappt), am Ende das Vorhersageende
   let ax = '<span style="left:0">jetzt</span>';
   const gap = 3.6 * parseFloat(getComputedStyle(axis).fontSize); // Platz für eine Uhrzeit
-  for (let m = 30; m < n; m += 30) {
+  let step = 30;
+  while (n > 1 && step < n && (step * W) / (n - 1) < gap) step += 30;
+  for (let m = step; m < n; m += step) {
     if (W - xs[m] < gap) break; // nicht mit der Endzeit kollidieren
     ax += `<span style="left:${xs[m].toFixed(1)}px">${fmtTime(min[m].t)}</span>`;
   }
@@ -258,6 +264,9 @@ function renderNow() {
   renderHero();
   renderChart();
   renderUpdated();
+  // VoiceOver: Die Grafik sagt dasselbe wie der Bildschirm (nicht nur „Regen Minute für Minute“).
+  const sub = $('#sub').textContent;
+  $('#chart').setAttribute('aria-label', `Regenverlauf: ${$('#kicker').textContent} ${$('#big').textContent}${sub ? ', ' + sub : ''}`);
   checkAlert();
 }
 
@@ -290,7 +299,7 @@ async function load({ quiet = false } = {}) {
     console.error(err);
     if (!S.points.length) {
       heroMessage('Funkloch?', 'Kein Radar.', 'Die Radardaten kommen gerade nicht durch. Tipp auf „DWD-Radar“, um es nochmal zu versuchen.');
-    } else if (!quiet) toast('Aktualisieren hat nicht geklappt.');
+    } else if (!quiet) toast('Aktualisieren fehlgeschlagen – versuch’s gleich nochmal.');
   } finally {
     S.loading = false;
     $('#refreshBtn').classList.remove('loading');
@@ -369,7 +378,57 @@ function openSheet() {
   if (!d.open) d.showModal();
 }
 
+// Sheet mit Animation schließen (Fertig, Wischen, Tippen auf den Hintergrund, Esc).
+function closeSheet() {
+  const d = $('#locSheet');
+  if (!d.open || d.classList.contains('closing')) return;
+  d.classList.add('closing');
+  const done = () => {
+    if (!d.classList.contains('closing')) return;
+    d.classList.remove('closing');
+    d.style.transform = '';
+    d.close();
+  };
+  d.addEventListener('animationend', done, { once: true });
+  setTimeout(done, 450); // Sicherheitsnetz, falls die Animation ausfällt
+}
+
+// Wischen nach unten an Griff und Titel schließt das Sheet (HIG „Sheets“).
+function setupSheetGestures() {
+  const d = $('#locSheet');
+  let id = null, y0 = 0, dy = 0, t0 = 0;
+  const start = (e) => {
+    if (e.target.closest('button')) return; // „Fertig“ bleibt antippbar
+    id = e.pointerId; y0 = e.clientY; dy = 0; t0 = e.timeStamp;
+    d.classList.add('dragging');
+    e.currentTarget.setPointerCapture(id);
+  };
+  const move = (e) => {
+    if (e.pointerId !== id) return;
+    dy = Math.max(0, e.clientY - y0);
+    d.style.transform = `translateY(${dy}px)`;
+  };
+  const end = (e) => {
+    if (e.pointerId !== id) return;
+    id = null;
+    d.classList.remove('dragging');
+    const speed = dy / Math.max(1, e.timeStamp - t0);
+    if (dy > 120 || (speed > 0.6 && dy > 30)) closeSheet();
+    else d.style.transform = '';
+  };
+  for (const el of [$('#sheetBar'), $('#setTitle')]) {
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+  d.addEventListener('click', (e) => { if (e.target === d && e.clientY < d.getBoundingClientRect().top) closeSheet(); });
+  d.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(); });
+  d.querySelector('.done').addEventListener('click', (e) => { e.preventDefault(); closeSheet(); });
+}
+
 function setupSheet() {
+  setupSheetGestures();
   $('#locBtn').addEventListener('click', openSheet);
   $('#setBtn').addEventListener('click', openSheet);
   $('#useGps').addEventListener('click', () => { $('#locSheet').close(); locate({ interactive: true }); });
@@ -547,7 +606,7 @@ function showView(name) {
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${name}`));
   document.body.classList.toggle('on-radar', name === 'radar');
   if (name === 'radar') {
-    if (typeof L === 'undefined') { toast('Kartenbibliothek konnte nicht geladen werden – Verbindung prüfen.'); return; }
+    if (typeof L === 'undefined') { toast('Karte nicht verfügbar – prüf die Verbindung.'); return; }
     if (!map) initMap();
     else map.invalidateSize();
     if (mapData) showFrame(mapData.nowIndex);
