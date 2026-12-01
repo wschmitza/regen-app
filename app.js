@@ -96,14 +96,18 @@ function renderHero() {
 }
 
 // Große Uhrzeit so weit verkleinern, dass der Bildschirm nicht überläuft
-// (große Dynamic-Type-Stufen, kleine Geräte, Querformat).
+// (kleine Geräte, Querformat). Untergrenze: Die Uhrzeit bleibt klar größer als die
+// Überschrift darüber (HIG „Typography“: Hierarchie bleibt bei großen Textgrößen erhalten).
+// Was dann noch nicht passt, scrollt (#view-now ist scrollbar) – statt die Hauptinformation zu verkleinern.
 function fitHero() {
   const big = $('#big');
   const view = $('#view-now');
   big.style.fontSize = '';
   if (!view.classList.contains('active')) return;
   let size = parseFloat(getComputedStyle(big).fontSize);
-  while (view.scrollHeight > view.clientHeight + 1 && size > 36) {
+  const kicker = parseFloat(getComputedStyle($('#kicker')).fontSize);
+  const floor = Math.max(36, kicker * 1.9);
+  while (view.scrollHeight > view.clientHeight + 1 && size > floor) {
     size -= 4;
     big.style.fontSize = size + 'px';
   }
@@ -166,10 +170,12 @@ function renderChart() {
   const dry = !min.some((m) => m.mmh >= RAIN_MIN);
   el.classList.toggle('dry', dry);
   const xs = min.map((_, i) => (n > 1 ? (i / (n - 1)) * W : 0));
-  // Achse: jetzt, dann alle 30 Min, am Ende das Vorhersageende
+  // Achse: jetzt, dann alle 30 Min (bei großer Schrift seltener, damit sich nichts überlappt), am Ende das Vorhersageende
   let ax = '<span style="left:0">jetzt</span>';
   const gap = 3.6 * parseFloat(getComputedStyle(axis).fontSize); // Platz für eine Uhrzeit
-  for (let m = 30; m < n; m += 30) {
+  let step = 30;
+  while (n > 1 && step < n && (step * W) / (n - 1) < gap) step += 30;
+  for (let m = step; m < n; m += step) {
     if (W - xs[m] < gap) break; // nicht mit der Endzeit kollidieren
     ax += `<span style="left:${xs[m].toFixed(1)}px">${fmtTime(min[m].t)}</span>`;
   }
@@ -258,6 +264,9 @@ function renderNow() {
   renderHero();
   renderChart();
   renderUpdated();
+  // VoiceOver: Die Grafik sagt dasselbe wie der Bildschirm (nicht nur „Regen Minute für Minute“).
+  const sub = $('#sub').textContent;
+  $('#chart').setAttribute('aria-label', `Regenverlauf: ${$('#kicker').textContent} ${$('#big').textContent}${sub ? ', ' + sub : ''}`);
   checkAlert();
 }
 

@@ -7,7 +7,9 @@
   --bg: #ffffff;              /* systemBackground */
   --bg-2: #f2f2f7;            /* secondarySystemBackground */
   --label: #000000;
-  --label-2: rgba(60, 60, 67, 0.6);  /* secondaryLabel */
+  /* secondaryLabel: Apples Wert wäre 0.6 (3,4:1 auf Weiß). Die HIG verlangen für Text bis 17 pt 4,5:1
+     (accessibility.md › Vision) – daher 0.76 → 5,3:1. Dunkel bleibt bei Apples Wert (6,4:1). */
+  --label-2: rgba(60, 60, 67, 0.76);
   --label-3: rgba(60, 60, 67, 0.3);  /* tertiaryLabel */
   --separator: rgba(60, 60, 67, 0.29);
   --fill: rgba(120, 120, 128, 0.2);  /* systemFill */
@@ -15,6 +17,7 @@
   --gray: #8e8e93;            /* systemGray */
   --gray-4: #d1d1d6;          /* systemGray4 */
   --blue: #007aff;            /* systemBlue – nur für Regen und Bedienelemente */
+  --blue-text: #0066d6;       /* Blau für Fließtext-Links: 5,4:1 auf Weiß (systemBlue hat nur 4,0:1) */
   --green: #34c759;           /* systemGreen – iOS-Schalter */
   --seg-on: #ffffff;
   --material: rgba(255, 255, 255, 0.78);
@@ -45,6 +48,7 @@
   --fill-2: rgba(118, 118, 128, 0.24);
   --gray-4: #3a3a3c;
   --blue: #0a84ff;
+  --blue-text: #0a84ff;
   --green: #30d158;
   --seg-on: #636366;
   --material: rgba(28, 28, 30, 0.78);
@@ -129,8 +133,14 @@ main { position: fixed; inset: 0; }
   padding: calc(var(--safe-top) + 64px) calc(var(--safe-right) + 20px) calc(var(--safe-bottom) + 76px) calc(var(--safe-left) + 20px);
   max-width: 600px;
   margin: 0 auto;
-  overflow: hidden;
+  /* Passt bei sehr großer Schrift nicht alles auf den Bildschirm, scrollt der Inhalt
+     (statt die Uhrzeit zu verkleinern) – Dynamic Type bis 200 % und mehr. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
+#view-now > * { flex-shrink: 0; }
 /* Überschrift immer auf derselben Höhe (trocken wie bei Regen);
    Zeitleiste und Spruch sitzen unten über der Fußzeile. */
 #view-now::before { content: ''; flex: 0 0 11vh; min-height: 0; }
@@ -218,11 +228,15 @@ main { position: fixed; inset: 0; }
 
 /* Fußzeile: Regen-Alarm-Schalter · Radarstand */
 /* Radarstand rechts unter der Zeitachse; Tippen aktualisiert */
+/* Trefferfläche 44 pt hoch (HIG: 44×44 Standard, 28×28 Minimum); die Schrift bleibt optisch, wo sie war. */
 .stamp {
   align-self: flex-end;
-  margin-top: 8px;
-  padding: 4px 0 4px 12px;
-  font-size: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -6px 0 -14px;
+  padding: 0 0 0 16px;
+  font-size: 0.8rem;
   color: var(--label-2);
   font-variant-numeric: tabular-nums;
 }
@@ -343,7 +357,7 @@ main { position: fixed; inset: 0; }
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
 }
 .scrub input::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
-.scrub-labels { position: relative; display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--label-2); margin-top: -2px; font-variant-numeric: tabular-nums; }
+.scrub-labels { position: relative; display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--label-2); margin-top: -2px; font-variant-numeric: tabular-nums; }
 .scrub-labels .now-label { position: absolute; top: 0; transform: translateX(-50%); color: var(--label); font-weight: 600; }
 
 .me {
@@ -359,6 +373,7 @@ main { position: fixed; inset: 0; }
 
 /* --- Umschalter Jetzt/Radar (iOS-Segmented-Control) ----------------------- */
 .tabs {
+  --tab-w: min(max(104px, 6.5rem), 44vw);   /* wächst mit der Textgröße, bleibt aber auf dem Bildschirm */
   position: fixed;
   z-index: 30;
   left: 50%;
@@ -376,11 +391,12 @@ main { position: fixed; inset: 0; }
 .tabs button {
   position: relative;
   z-index: 1;
-  width: 104px;
+  width: var(--tab-w);
+  min-height: 44px;          /* HIG: Standardgröße 44 pt */
   padding: 6px 0;
   border-radius: 7px;
   font-weight: 500;
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   color: var(--label);
 }
 .tabs button.active { font-weight: 600; }
@@ -388,14 +404,14 @@ main { position: fixed; inset: 0; }
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 104px;
+  width: var(--tab-w);
   bottom: 2px;
   border-radius: 7px;
   background: var(--seg-on);
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
   transition: transform 0.25s ease;
 }
-.tabs.second .pill { transform: translateX(104px); }
+.tabs.second .pill { transform: translateX(var(--tab-w)); }
 
 /* --- Ort & Einstellungen (Blatt) ------------------------------------------- */
 /* Einstellungen: Vollbild-Seite im Stil der iOS-Einstellungen (gruppierte Listen) */
@@ -437,7 +453,7 @@ main { position: fixed; inset: 0; }
 .row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 16px; font-size: 1rem; }
 /* Trennlinien zwischen Zeilen, links eingerückt wie in iOS */
 .row + .row, .group .results li { background-image: linear-gradient(var(--separator), var(--separator)); background-size: calc(100% - 16px) 0.5px; background-position: 16px 0; background-repeat: no-repeat; }
-.gps { width: 100%; color: var(--blue); text-align: left; }
+.gps { width: 100%; color: var(--blue-text); text-align: left; }
 #search { width: 100%; padding: 8px 0; border: 0; outline: none; background: transparent; color: var(--text); font: inherit; user-select: text; -webkit-user-select: text; }
 #search::placeholder { color: var(--label-3); }
 .results { list-style: none; margin: 0; padding: 0; max-height: 40vh; overflow: auto; }
@@ -448,7 +464,7 @@ main { position: fixed; inset: 0; }
 .group.text { padding: 4px 16px; }
 .group.text p { margin: 8px 0; font-size: 0.88rem; line-height: 1.4; color: var(--label); }
 .seg { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--fill-2); }
-.seg button { padding: 6px 14px; border-radius: 7px; font-size: 0.8rem; font-weight: 500; }
+.seg button { min-height: 32px; padding: 6px 14px; border-radius: 7px; font-size: 0.8rem; font-weight: 500; }
 .seg button[aria-pressed='true'] { background: var(--seg-on); font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04); }
 
 /* --- Hinweis-Einblendung ------------------------------------------------- */
@@ -501,6 +517,25 @@ main { position: fixed; inset: 0; }
   .big { font-size: min(26vw, 26vh); }
 }
 
+/* Bewegung reduzieren (HIG „Accessibility“ › Cognitive): Übergänge in x/y/z-Richtung werden zu Überblendungen. */
+@keyframes fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .me, .skeleton { animation: none; }
+  .sheet[open] { animation: fade 0.2s ease; }
+  .tabs .pill, .switch, .switch i { transition: none; }
+  .toast { transform: translate(-50%, 0); transition: opacity 0.2s; }
+}
+
+/* Kontrast erhöhen (iOS: Einstellungen › Bedienungshilfen › Anzeige & Textgröße) */
+@media (prefers-contrast: more) {
+  :root { --label-2: rgba(60, 60, 67, 0.92); --separator: rgba(60, 60, 67, 0.6); --blue-text: #004fa3; --fill: rgba(120, 120, 128, 0.32); }
+  :root[data-scheme='dark'] { --label-2: rgba(235, 235, 245, 0.88); --separator: rgba(150, 150, 160, 0.7); --blue-text: #409cff; --fill: rgba(120, 120, 128, 0.5); }
+  .chart .guide { stroke-dasharray: none; }
+}
+
+/* Transparenz reduzieren: Glasflächen werden deckend */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --material: #f2f2f7; }
+  :root[data-scheme='dark'] { --material: #1c1c1e; }
+  .loc, .set, .tabs, .fab, .radar-ctrl, .radar-time, .toast { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
