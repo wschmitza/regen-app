@@ -130,7 +130,7 @@ main { position: fixed; inset: 0; }
 /* --- Jetzt ---------------------------------------------------------------- */
 #view-now {
   flex-direction: column;
-  padding: calc(var(--safe-top) + 64px) calc(var(--safe-right) + 20px) calc(var(--safe-bottom) + 76px) calc(var(--safe-left) + 20px);
+  padding: calc(var(--safe-top) + 64px) calc(var(--safe-right) + 20px) calc(var(--safe-bottom) + 92px) calc(var(--safe-left) + 20px);
   max-width: 600px;
   margin: 0 auto;
   /* Passt bei sehr großer Schrift nicht alles auf den Bildschirm, scrollt der Inhalt
@@ -257,7 +257,7 @@ main { position: fixed; inset: 0; }
   background: transparent !important;
   color: var(--label-2) !important;
   font-size: 9px;
-  margin-bottom: calc(var(--safe-bottom) + 172px) !important;
+  margin-bottom: calc(var(--safe-bottom) + 188px) !important;
 }
 .leaflet-control-attribution a { color: inherit !important; }
 .radar-layer { image-rendering: auto; transition: none; }
@@ -289,7 +289,7 @@ main { position: fixed; inset: 0; }
   z-index: 1000;
   -webkit-transform: translateZ(0);
   right: 16px;
-  bottom: calc(var(--safe-bottom) + 176px);
+  bottom: calc(var(--safe-bottom) + 192px);
   width: 46px;
   height: 46px;
   display: grid;
@@ -307,7 +307,7 @@ main { position: fixed; inset: 0; }
   -webkit-transform: translateZ(0);
   left: 16px;
   right: 16px;
-  bottom: calc(var(--safe-bottom) + 84px);
+  bottom: calc(var(--safe-bottom) + 100px);
   display: flex;
   align-items: center;
   gap: 14px;
@@ -371,57 +371,71 @@ main { position: fixed; inset: 0; }
 }
 @keyframes ping { to { box-shadow: 0 0 0 18px transparent, 0 1px 4px rgba(0, 0, 0, 0.3); } }
 
-/* --- Umschalter Jetzt/Radar (iOS-Segmented-Control) ----------------------- */
+/* --- Tab-Leiste: schwebende Glaskapsel mit Symbol und Beschriftung (HIG „Tab bars“) ---------- */
 .tabs {
-  --tab-w: min(max(104px, 6.5rem), 44vw);   /* wächst mit der Textgröße, bleibt aber auf dem Bildschirm */
+  --tab-w: min(max(96px, 6rem), 44vw);      /* wächst mit der Textgröße, bleibt aber auf dem Bildschirm */
   position: fixed;
   z-index: 30;
   left: 50%;
-  bottom: calc(var(--safe-bottom) + 12px);
+  bottom: calc(var(--safe-bottom) + 8px);
   transform: translateX(-50%);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: 2px;
-  border-radius: 9px;
+  padding: 4px;
+  border-radius: 999px;
   background: var(--material);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 0 0 0.5px var(--separator), 0 8px 24px rgba(0, 0, 0, 0.12);
 }
-.tabs::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--fill-2); pointer-events: none; }
 .tabs button {
   position: relative;
   z-index: 1;
   width: var(--tab-w);
-  min-height: 44px;          /* HIG: Standardgröße 44 pt */
-  padding: 6px 0;
-  border-radius: 7px;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 0 3px;
+  border-radius: 999px;
+  font-size: 0.72rem;         /* 12 pt, über dem Minimum von 11 pt */
   font-weight: 500;
-  font-size: 0.88rem;
-  color: var(--label);
+  line-height: 1.15;
+  color: var(--label-2);
+  transition: color 0.2s;
 }
-.tabs button.active { font-weight: 600; }
+.tabs button svg { display: block; }
+.tabs button svg .fill { fill: transparent; transition: fill 0.2s; }
+.tabs button.active { color: var(--blue-text); font-weight: 600; }
+.tabs button.active svg .fill { fill: currentColor; }
+/* Hervorhebung der gewählten Position gleitet zwischen den Tabs */
 .tabs .pill {
   position: absolute;
-  top: 2px;
-  left: 2px;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
   width: var(--tab-w);
-  bottom: 2px;
-  border-radius: 7px;
-  background: var(--seg-on);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
-  transition: transform 0.25s ease;
+  border-radius: 999px;
+  background: var(--fill-2);
+  transition: transform 0.3s cubic-bezier(0.3, 0.9, 0.3, 1);
 }
 .tabs.second .pill { transform: translateX(var(--tab-w)); }
 
 /* --- Ort & Einstellungen (Blatt) ------------------------------------------- */
 /* Einstellungen: Vollbild-Seite im Stil der iOS-Einstellungen (gruppierte Listen) */
+/* Page-Sheet: der Rand oben lässt die App darunter durchscheinen (abgedunkelt), runde obere Ecken,
+   Griff zum Wischen (HIG „Sheets“: grabber, Wischen zum Schließen). */
 .sheet {
   width: 100%;
-  height: 100%;
+  height: calc(100% - var(--safe-top) - 10px);
   max-width: none;
   max-height: none;
-  margin: 0;
+  margin: auto 0 0;
   padding: 0;
+  border-radius: 28px 28px 0 0;
+  touch-action: pan-y;
   border: 0;
   background: var(--bg-2);
   color: var(--text);
@@ -432,14 +446,21 @@ main { position: fixed; inset: 0; }
 .sheet::backdrop { background: rgba(0, 0, 0, 0.4); }
 .sheet[open] { animation: up 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
 @keyframes up { from { transform: translateY(100%); } }
+.sheet.closing { animation: down 0.22s cubic-bezier(0.4, 0, 1, 1) forwards; }
+.sheet.closing::backdrop { opacity: 0; transition: opacity 0.22s; }
+@keyframes down { to { transform: translateY(100%); } }
+.sheet.dragging { transition: none; }
+.sheet:not(.dragging) { transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1); }
 .sheet-inner {
   display: flex;
   flex-direction: column;
   max-width: 640px;
   margin: 0 auto;
-  padding: calc(var(--safe-top) + 6px) calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 32px) calc(var(--safe-left) + 16px);
+  padding: 8px calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 32px) calc(var(--safe-left) + 16px);
 }
-.sheet-bar { display: flex; justify-content: flex-end; min-height: 44px; align-items: center; }
+.sheet-bar { position: relative; display: flex; justify-content: flex-end; min-height: 44px; align-items: center; touch-action: none; }
+.grabber { position: absolute; top: 4px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--label-3); }
+#locSheet h2 { touch-action: none; }
 .done { color: var(--blue); font-weight: 600; font-size: 1rem; padding: 10px 4px; }
 /* Beim Öffnen bekommt die Überschrift den Fokus (nicht „Fertig“) – kein Fokusrahmen sichtbar */
 .sheet h2:focus { outline: none; }
@@ -506,9 +527,11 @@ main { position: fixed; inset: 0; }
     grid-template-rows: 1fr auto auto auto 1fr;
     column-gap: 32px;
     max-width: 980px;
-    padding: calc(var(--safe-top) + 56px) calc(var(--safe-right) + 20px) calc(var(--safe-bottom) + 64px) calc(var(--safe-left) + 20px);
+    padding: calc(var(--safe-top) + 56px) calc(var(--safe-right) + 20px) calc(var(--safe-bottom) + 72px) calc(var(--safe-left) + 20px);
   }
   #view-now::before, #view-now::after { display: none; }
+  .tabs button { flex-direction: row; min-height: 44px; gap: 6px; }
+  .tabs .pill { top: 4px; bottom: 4px; }
   .hero { grid-column: 1; grid-row: 1 / span 5; align-self: center; }
   .timeline { grid-column: 2; grid-row: 2; margin-top: 0; padding-top: 22px; }
   .stamp { grid-column: 2; grid-row: 3; justify-self: end; }
@@ -519,9 +542,12 @@ main { position: fixed; inset: 0; }
 
 /* Bewegung reduzieren (HIG „Accessibility“ › Cognitive): Übergänge in x/y/z-Richtung werden zu Überblendungen. */
 @keyframes fade { from { opacity: 0; } }
+@keyframes fadeout { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .me, .skeleton { animation: none; }
   .sheet[open] { animation: fade 0.2s ease; }
+  .sheet.closing { animation: fadeout 0.15s ease forwards; }
+  .sheet:not(.dragging) { transition: none; }
   .tabs .pill, .switch, .switch i { transition: none; }
   .toast { transform: translate(-50%, 0); transition: opacity 0.2s; }
 }

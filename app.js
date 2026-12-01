@@ -299,7 +299,7 @@ async function load({ quiet = false } = {}) {
     console.error(err);
     if (!S.points.length) {
       heroMessage('Funkloch?', 'Kein Radar.', 'Die Radardaten kommen gerade nicht durch. Tipp auf „DWD-Radar“, um es nochmal zu versuchen.');
-    } else if (!quiet) toast('Aktualisieren hat nicht geklappt.');
+    } else if (!quiet) toast('Aktualisieren fehlgeschlagen – versuch’s gleich nochmal.');
   } finally {
     S.loading = false;
     $('#refreshBtn').classList.remove('loading');
@@ -378,7 +378,57 @@ function openSheet() {
   if (!d.open) d.showModal();
 }
 
+// Sheet mit Animation schließen (Fertig, Wischen, Tippen auf den Hintergrund, Esc).
+function closeSheet() {
+  const d = $('#locSheet');
+  if (!d.open || d.classList.contains('closing')) return;
+  d.classList.add('closing');
+  const done = () => {
+    if (!d.classList.contains('closing')) return;
+    d.classList.remove('closing');
+    d.style.transform = '';
+    d.close();
+  };
+  d.addEventListener('animationend', done, { once: true });
+  setTimeout(done, 450); // Sicherheitsnetz, falls die Animation ausfällt
+}
+
+// Wischen nach unten an Griff und Titel schließt das Sheet (HIG „Sheets“).
+function setupSheetGestures() {
+  const d = $('#locSheet');
+  let id = null, y0 = 0, dy = 0, t0 = 0;
+  const start = (e) => {
+    if (e.target.closest('button')) return; // „Fertig“ bleibt antippbar
+    id = e.pointerId; y0 = e.clientY; dy = 0; t0 = e.timeStamp;
+    d.classList.add('dragging');
+    e.currentTarget.setPointerCapture(id);
+  };
+  const move = (e) => {
+    if (e.pointerId !== id) return;
+    dy = Math.max(0, e.clientY - y0);
+    d.style.transform = `translateY(${dy}px)`;
+  };
+  const end = (e) => {
+    if (e.pointerId !== id) return;
+    id = null;
+    d.classList.remove('dragging');
+    const speed = dy / Math.max(1, e.timeStamp - t0);
+    if (dy > 120 || (speed > 0.6 && dy > 30)) closeSheet();
+    else d.style.transform = '';
+  };
+  for (const el of [$('#sheetBar'), $('#setTitle')]) {
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+  d.addEventListener('click', (e) => { if (e.target === d && e.clientY < d.getBoundingClientRect().top) closeSheet(); });
+  d.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(); });
+  d.querySelector('.done').addEventListener('click', (e) => { e.preventDefault(); closeSheet(); });
+}
+
 function setupSheet() {
+  setupSheetGestures();
   $('#locBtn').addEventListener('click', openSheet);
   $('#setBtn').addEventListener('click', openSheet);
   $('#useGps').addEventListener('click', () => { $('#locSheet').close(); locate({ interactive: true }); });
@@ -556,7 +606,7 @@ function showView(name) {
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${name}`));
   document.body.classList.toggle('on-radar', name === 'radar');
   if (name === 'radar') {
-    if (typeof L === 'undefined') { toast('Kartenbibliothek konnte nicht geladen werden – Verbindung prüfen.'); return; }
+    if (typeof L === 'undefined') { toast('Karte nicht verfügbar – prüf die Verbindung.'); return; }
     if (!map) initMap();
     else map.invalidateSize();
     if (mapData) showFrame(mapData.nowIndex);
