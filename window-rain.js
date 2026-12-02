@@ -4,6 +4,7 @@
 //
 // API:  rainWindow.set({ on, mmh })   – ein-/ausblenden, Intensität setzen
 //       rainWindow.enable(bool)       – Effekt grundsätzlich an/aus (Einstellung „Animation“)
+//       rainWindow.tilt(bool)         – Tropfen folgen der Neigung des Geräts (Lagesensor)
 
 const reducedMq = matchMedia('(prefers-reduced-motion: reduce)');
 const SPRITE = 128;          // Kantenlänge des Tropfen-Sprites
@@ -14,6 +15,8 @@ let drops = [];
 let sprite = null, spriteScheme = '';
 let enabled = true, visible = false, level = 0;
 let raf = 0, lastT = 0, spawnAcc = 0, microAcc = 0, hideTimer = 0;
+// Schwerkraft in Bildschirmkoordinaten: Richtung (gx, gy, Einheitsvektor) und Stärke gm (0 = Gerät liegt flach)
+let gx = 0, gy = 1, gm = 1, tgx = 0, tgy = 1, tgm = 1, tiltOn = false;
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -123,7 +126,8 @@ const f = () => clamp(Math.log1p(level) / Math.log1p(50), 0.06, 1);
 const areaScale = () => (W * H) / (390 * 844); // bezogen auf ein iPhone-Display
 
 function newDrop(x, y, r) {
-  return { x, y, r, vy: 0, vx: 0, moving: false, trailAt: y, life: rand(0, 1), shift: rand(-1, 1) };
+  // vy: Tempo entlang der Schwerkraft, trav: zurückgelegter Weg (für die Spur)
+  return { x, y, r, vy: 0, vx: 0, moving: false, trav: 0, trailAt: 0, life: rand(0, 1), shift: rand(-1, 1) };
 }
 
 function spawn(dt) {
@@ -154,9 +158,14 @@ function spawn(dt) {
   }
 }
 
-function drawDrop(g, x, y, r, sx = 1, sy = 1) {
+function drawDrop(g, x, y, r, sx = 1, sy = 1, rot = 0) {
   const s = (r / SPRITE_R) * SPRITE;
-  g.drawImage(sprite, x - (s * sx) / 2, y - (s * sy) / 2, s * sx, s * sy);
+  if (!rot) { g.drawImage(sprite, x - (s * sx) / 2, y - (s * sy) / 2, s * sx, s * sy); return; }
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  g.drawImage(sprite, -(s * sx) / 2, -(s * sy) / 2, s * sx, s * sy);
+  g.restore();
 }
 
 // ---------------------------------------------------------------------------
@@ -167,19 +176,23 @@ function step(dt) {
   const trail = [];
   for (const p of drops) {
     if (!p.moving) {
-      if (p.r > SLIDE_R && Math.random() < dt * (0.25 + 0.9 * k) * (p.r / 10)) { p.moving = true; p.vy = 0.4; p.trailAt = p.y; }
+      // Liegt das Gerät flach (gm klein), reißen sich kaum Tropfen los
+      if (p.r > SLIDE_R && Math.random() < dt * (0.25 + 0.9 * k) * (p.r / 10) * gm) { p.moving = true; p.vy = 0.4; p.trailAt = p.trav; }
       continue;
     }
     // Schwerkraft gegen Haftreibung; kleine Tropfen bleiben eher hängen
-    const g = 900 * (p.r / 14) ** 1.4;
+    const g = 900 * (p.r / 14) ** 1.4 * gm;
     p.vy = clamp(p.vy + g * dt - p.vy * 1.8 * dt, 0, 700);
-    // Unregelmäßiges Glas: leichtes Schlingern, gelegentlich kurzes Stocken
+    if (p.vy < 2 && gm < 0.15) { p.moving = false; p.vy = 0; continue; } // flach: Tropfen bleibt liegen
+    // Unregelmäßiges Glas: leichtes Schlingern (quer zur Laufrichtung), gelegentlich kurzes Stocken
     p.life += dt;
     p.vx = Math.sin(p.life * 3 + p.shift * 6) * 0.15 * p.vy * (Math.random() < 0.02 ? 3 : 1);
     if (Math.random() < dt * 0.6 && p.r < SLIDE_R * 1.6) p.vy *= 0.2;
     const ox = p.x, oy = p.y;
-    p.y += p.vy * dt;
-    p.x += p.vx * dt;
+    // Laufrichtung = Schwerkraft (gx, gy), Schlingern senkrecht dazu (-gy, gx)
+    p.x += (gx * p.vy - gy * p.vx) * dt;
+    p.y += (gy * p.vy + gx * p.vx) * dt;
+    p.trav += p.vy * dt;
     // Abperlende Tropfen räumen den feinen Beschlag weg (klare Bahn)
     mctx.save();
     mctx.globalCompositeOperation = 'destination-out';
@@ -188,10 +201,11 @@ function step(dt) {
     mctx.beginPath(); mctx.moveTo(ox, oy); mctx.lineTo(p.x, p.y); mctx.stroke();
     mctx.restore();
     // Spur aus kleinen Resttröpfchen
-    if (p.y - p.trailAt > p.r * rand(1.4, 3.2)) {
-      p.trailAt = p.y;
+    if (p.trav - p.trailAt > p.r * rand(1.4, 3.2)) {
+      p.trailAt = p.trav;
       const tr = p.r * rand(0.16, 0.32);
-      if (tr > 0.9) trail.push(newDrop(p.x + rand(-0.3, 0.3) * p.r, p.y - p.r * 1.1, tr));
+      const side = rand(-0.3, 0.3) * p.r;
+      if (tr > 0.9) trail.push(newDrop(p.x - gx * p.r * 1.1 - gy * side, p.y - gy * p.r * 1.1 + gx * side, tr));
       p.r *= 0.985;
       if (p.r < SLIDE_R * 0.7) { p.moving = false; p.vy = 0; }
     }
@@ -214,7 +228,7 @@ function step(dt) {
       }
     }
   }
-  drops = drops.filter((p) => !p.dead && p.y - p.r < H + 20);
+  drops = drops.filter((p) => !p.dead && p.y - p.r < H + 20 && p.y + p.r > -20 && p.x - p.r < W + 20 && p.x + p.r > -20);
 
   // Beschlag „verdunstet“ sehr langsam, damit sich die Scheibe nicht völlig zusetzt
   mctx.save();
@@ -229,8 +243,9 @@ function render() {
   ctx.drawImage(micro, 0, 0, W, H);
   for (const p of drops) {
     // Bewegte Tropfen werden länglich: oben schmaler Kopf, gestreckter Körper
+    // (Streckung entlang der Laufrichtung, daher bei geneigtem Gerät gedreht)
     const st = p.moving ? clamp(p.vy / 500, 0, 0.35) : 0;
-    drawDrop(ctx, p.x, p.y, p.r, 1 - st * 0.35, 1 + st);
+    drawDrop(ctx, p.x, p.y, p.r, 1 - st * 0.35, 1 + st, st && (gx || gy !== 1) ? Math.atan2(-gx, gy) : 0);
   }
 }
 
@@ -238,6 +253,11 @@ function frame(t) {
   raf = requestAnimationFrame(frame);
   const dt = Math.min(0.05, (t - lastT) / 1000 || 0.016);
   lastT = t;
+  // Sensorwerte weich nachführen, damit die Tropfen nicht zittern
+  const a = Math.min(1, dt * 5);
+  const nx = gx * gm + (tgx * tgm - gx * gm) * a, ny = gy * gm + (tgy * tgm - gy * gm) * a;
+  gm = Math.hypot(nx, ny);
+  if (gm > 1e-3) { gx = nx / gm; gy = ny / gm; }
   ensureSprite();
   spawn(dt);
   step(dt);
@@ -264,7 +284,30 @@ function start() {
 }
 function stop() { cancelAnimationFrame(raf); raf = 0; }
 
+// ---------------------------------------------------------------------------
+// Lagesensor: Neigung (beta/gamma) → Richtung der Schwerkraft auf dem Bildschirm.
+// Schwerkraft im Gerätesystem: (cosβ·sinγ, −sinβ, …); Bildschirm-y zeigt nach unten.
+// Anschließend um den Drehwinkel des Bildschirms (Quer-/Hochformat) zurückdrehen.
+function onOrient(e) {
+  if (e.beta == null || e.gamma == null) return;
+  const b = (e.beta * Math.PI) / 180, c = (e.gamma * Math.PI) / 180;
+  const dx = Math.cos(b) * Math.sin(c), dy = Math.sin(b);
+  const ang = (((screen.orientation?.angle ?? window.orientation ?? 0) * Math.PI) / 180);
+  const sx = dx * Math.cos(ang) + dy * Math.sin(ang);
+  const sy = -dx * Math.sin(ang) + dy * Math.cos(ang);
+  const m = Math.hypot(sx, sy);
+  tgm = clamp(m, 0, 1);
+  if (m > 1e-3) { tgx = sx / m; tgy = sy / m; }
+}
+function resetGravity() { gx = tgx = 0; gy = tgy = 1; gm = tgm = 1; }
+
 export const rainWindow = {
+  tilt(v) {
+    if (v === tiltOn) return;
+    tiltOn = v;
+    if (v) addEventListener('deviceorientation', onOrient);
+    else { removeEventListener('deviceorientation', onOrient); resetGravity(); }
+  },
   set({ on, mmh = 0 }) {
     level = Math.max(0, mmh || 0);
     const show = enabled && on;

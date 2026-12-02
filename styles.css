@@ -491,6 +491,7 @@ main { position: fixed; inset: 0; }
 .results small { color: var(--label-2); margin-left: 6px; }
 .results .meta { min-height: 0; padding: 10px 16px; color: var(--label-2); font-size: 0.88rem; }
 .setting { justify-content: space-between; }
+.row[hidden] { display: none; }
 .group.text { padding: 4px 16px; }
 .group.text p { margin: 8px 0; font-size: 0.88rem; line-height: 1.4; color: var(--label); }
 .seg { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--fill-2); }

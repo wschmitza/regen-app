@@ -766,6 +766,48 @@ function setupAnim() {
     store.set('anim', store.get('anim', true) === false);
     applyAnim();
   });
+  setupTilt();
+}
+
+// Tropfen folgen der Neigung: Lagesensor (deviceorientation). iOS verlangt seit 13 eine
+// Erlaubnis, die nur nach einem Fingertipp abgefragt werden darf.
+const needsMotionPermission = () => typeof DeviceOrientationEvent?.requestPermission === 'function';
+async function askMotionPermission() {
+  if (!needsMotionPermission()) return true;
+  try { return (await DeviceOrientationEvent.requestPermission()) === 'granted'; } catch { return false; }
+}
+function setupTilt() {
+  if (!('DeviceOrientationEvent' in window)) return;
+  const row = $('#tiltRow'), sw = $('#tiltSwitch');
+  row.hidden = false;
+  const show = (on) => sw.setAttribute('aria-checked', String(on));
+  const on = store.get('tilt', false) === true;
+  show(on);
+  if (on) {
+    rainWindow.tilt(true);
+    // Merkt sich iOS die Erlaubnis nicht über einen Neustart hinweg, kommen keine Sensordaten:
+    // dann beim ersten Fingertipp erneut fragen.
+    if (needsMotionPermission()) {
+      let got = false;
+      const seen = () => { got = true; };
+      addEventListener('deviceorientation', seen, { once: true });
+      const retry = async () => {
+        if (got || store.get('tilt', false) !== true) return;
+        await askMotionPermission();
+      };
+      document.addEventListener('click', retry, { once: true, capture: true });
+    }
+  }
+  sw.addEventListener('click', async () => {
+    const want = sw.getAttribute('aria-checked') !== 'true';
+    if (want && !(await askMotionPermission())) {
+      toast('Bewegung und Ausrichtung nicht erlaubt – in den Safari-Einstellungen freigeben.');
+      return;
+    }
+    store.set('tilt', want);
+    show(want);
+    rainWindow.tilt(want);
+  });
 }
 
 // ---------------------------------------------------------------------------
