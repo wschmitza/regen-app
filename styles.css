@@ -171,6 +171,10 @@ main { position: fixed; inset: 0; }
   font-variant-numeric: tabular-nums;
 }
 .sub:empty { display: none; }
+/* Kleine graue Schrift: Hof in Hintergrundfarbe, damit Tropfen der Scheibe nicht über den Buchstaben flimmern */
+.sub, .scrub-info, .chart .dry-label {
+  text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg), 0 0 6px var(--bg);
+}
 .skeleton { display: inline-block; width: 2.6em; height: 0.75em; border-radius: 0.1em; background: var(--fill-2); animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.4; } }
 
@@ -196,6 +200,8 @@ main { position: fixed; inset: 0; }
 .chart .curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .chart .ink-dry { stop-color: var(--label); stop-opacity: 0; }
 .chart .ink-rain { stop-color: var(--blue); }
+/* deckender Untergrund unter der Fläche: Regentropfen der Scheibe laufen nicht durch den Graphen */
+.chart .area-bg { fill: var(--bg); }
 .chart .fade-top { stop-color: var(--blue); stop-opacity: 0.35; }
 .chart .fade-bottom { stop-color: var(--blue); stop-opacity: 0.04; }
 .chart .cursor-dot { fill: var(--blue); stroke: var(--bg); stroke-width: 2.5; opacity: 0; }
