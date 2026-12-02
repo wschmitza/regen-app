@@ -174,7 +174,7 @@ main { position: fixed; inset: 0; }
 }
 .sub:empty { display: none; }
 /* Kleine graue Schrift: Hof in Hintergrundfarbe, damit Tropfen der Scheibe nicht über den Buchstaben flimmern */
-.sub, .scrub-info, .chart .dry-label {
+.sub, .scrub-info, .chart .dry-label, .stamp {
   text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg), 0 0 6px var(--bg);
 }
 .skeleton { display: inline-block; width: 2.6em; height: 0.75em; border-radius: 0.1em; background: var(--fill-2); animation: pulse 1.2s ease-in-out infinite; }
