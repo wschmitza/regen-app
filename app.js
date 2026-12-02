@@ -212,10 +212,10 @@ function renderChart() {
         <stop offset="${((H - BASE + 3) / H).toFixed(3)}" class="ink-rain"/><stop offset="1" class="ink-rain"/>
       </linearGradient>
     </defs>
-    ${guides}
     <line class="base" x1="0" x2="${W}" y1="${BASE}" y2="${BASE}"/>
     <path class="area-bg" d="${area}"/>
     <path class="area" d="${area}" fill="url(#fade)"/>
+    ${guides}
     <path class="curve" d="${line}" stroke="url(#ink)"/>
     <line class="cursor" id="cursor" x1="0" x2="0" y1="0" y2="${H}"/>
     <circle class="cursor-dot" id="cursorDot" cx="0" cy="${BASE}" r="5"/>
