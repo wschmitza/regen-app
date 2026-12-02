@@ -214,6 +214,7 @@ function renderChart() {
     </defs>
     ${guides}
     <line class="base" x1="0" x2="${W}" y1="${BASE}" y2="${BASE}"/>
+    <path class="area-bg" d="${area}"/>
     <path class="area" d="${area}" fill="url(#fade)"/>
     <path class="curve" d="${line}" stroke="url(#ink)"/>
     <line class="cursor" id="cursor" x1="0" x2="0" y1="0" y2="${H}"/>

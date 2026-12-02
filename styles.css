@@ -196,6 +196,8 @@ main { position: fixed; inset: 0; }
 .chart .curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .chart .ink-dry { stop-color: var(--label); stop-opacity: 0; }
 .chart .ink-rain { stop-color: var(--blue); }
+/* deckender Untergrund unter der Fläche: Regentropfen der Scheibe laufen nicht durch den Graphen */
+.chart .area-bg { fill: var(--bg); }
 .chart .fade-top { stop-color: var(--blue); stop-opacity: 0.35; }
 .chart .fade-bottom { stop-color: var(--blue); stop-opacity: 0.04; }
 .chart .cursor-dot { fill: var(--blue); stroke: var(--bg); stroke-width: 2.5; opacity: 0; }
