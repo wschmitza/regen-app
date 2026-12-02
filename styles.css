@@ -120,8 +120,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* Zahnrad rechts: öffnet die Einstellungen */
 .set { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; color: var(--label); }
 body.on-radar .loc, body.on-radar .set { background: var(--material); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
-body.on-radar .loc { padding: 6px 12px; border-radius: 999px; }
-body.on-radar .set { border-radius: 50%; margin-right: 0; }
+/* Die Kapsel wächst nach außen (negativer Rand = Polster), damit Ortsname und Zahnrad
+   auf beiden Seiten exakt an derselben Stelle bleiben wie auf „Jetzt“. */
+body.on-radar .loc { padding: 6px 12px; margin-left: -12px; border-radius: 999px; }
+body.on-radar .set { border-radius: 50%; }
 
 main { position: fixed; inset: 0; }
 .view { position: absolute; inset: 0; display: none; }
