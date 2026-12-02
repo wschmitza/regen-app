@@ -9,3 +9,5 @@
 - Geplante Schritte: Capacitor-Hülle, @capacitor/geolocation, Regen-Alarm im nativen Build zunächst
   ausblenden (später APNs statt Web-Push im push-worker), ITSAppUsesNonExemptEncryption=NO,
   PrivacyInfo.xcprivacy, App-Icon 1024×1024, Leaflet lokal einbinden (Webfonts entfallen, App nutzt die Systemschrift).
+- Querformat: In der PWA nicht sperrbar (iOS ignoriert Manifest/orientation.lock). In der nativen App
+  Hochformat sperren, plus Schalter „Querformat“ in den Einstellungen (Standard aus) – Wunsch des Nutzers.

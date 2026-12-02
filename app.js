@@ -268,7 +268,7 @@ function renderNow() {
   // VoiceOver: Die Grafik sagt dasselbe wie der Bildschirm (nicht nur „Regen Minute für Minute“).
   const sub = $('#sub').textContent;
   $('#chart').setAttribute('aria-label', `Regenverlauf: ${$('#kicker').textContent} ${$('#big').textContent}${sub ? ', ' + sub : ''}`);
-  checkAlert();
+  if (forcedRain == null) checkAlert();
 }
 
 // ---------------------------------------------------------------------------
@@ -291,7 +291,7 @@ async function load({ quiet = false } = {}) {
     ]);
     if (ctrl.signal.aborted) return;
     S.radar = radar;
-    S.points = pointSeries(radar);
+    S.points = forcedRain != null ? simulatedPoints(forcedRain) : pointSeries(radar);
     S.lastLoad = Date.now();
     renderNow();
     if (map && (!mapData || mapData.home)) setMapData(radar, true);
@@ -748,6 +748,19 @@ function toast(msg) {
 // Zum Ausprobieren ohne echten Regen: ?regen=<mm/h>, z. B. …/index.html?regen=8
 const RAIN_STATES = ['raining', 'raining-long', 'heavy'];
 const forcedRain = (() => { const v = parseFloat(new URLSearchParams(location.search).get('regen')); return v > 0 ? v : null; })();
+// Vorschau per ?regen=<mm/h>: ein erfundener Schauer statt der echten Lage, damit Ansage,
+// Kurve und Tropfen zusammenpassen. Regnet seit 20 Min, jetzt mit der gewählten Stärke,
+// kurz darauf am stärksten (≈ 1,2-fach) und nach 35 Min vorbei.
+function simulatedPoints(mmh) {
+  const now = Math.floor(Date.now() / 300e3) * 300e3;
+  const k = 1 / Math.sin((Math.PI * 20) / 55);
+  const out = [];
+  for (let m = -60; m <= 120; m += 5) {
+    const v = m > -20 && m < 35 ? mmh * k * Math.sin((Math.PI * (m + 20)) / 55) : 0;
+    out.push({ time: now + m * 60e3, observed: m <= 0, mmh: v });
+  }
+  return out;
+}
 function syncRain() {
   const a = S.analysis;
   const on = forcedRain != null || RAIN_STATES.includes(document.body.dataset.state);
