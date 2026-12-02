@@ -127,7 +127,40 @@ const areaScale = () => (W * H) / (390 * 844); // bezogen auf ein iPhone-Display
 
 function newDrop(x, y, r) {
   // vy: Tempo entlang der Schwerkraft, trav: zurückgelegter Weg (für die Spur)
-  return { x, y, r, vy: 0, vx: 0, moving: false, trav: 0, trailAt: 0, life: rand(0, 1), shift: rand(-1, 1) };
+  // vr: gezeichneter Radius (folgt r weich nach dem Verschmelzen), wob: Nachschwappen 1 → 0
+  return { x, y, r, vr: r, vy: 0, vx: 0, moving: false, trav: 0, trailAt: 0, life: rand(0, 1), shift: rand(-1, 1), wob: 0, wdx: 0, wdy: 0 };
+}
+
+// Größter Tropfenradius: dicke Tropfen entstehen erst durch Zusammenfließen
+const MAX_R = () => 20 + 8 * f();
+
+// Zwei Tropfen fließen zusammen: Wasser bleibt erhalten, der Schwerpunkt wandert zum
+// kleineren hin, und der große Tropfen schwappt kurz in diese Richtung nach.
+function merge(big, small) {
+  const a = big.r * big.r, b = small.r * small.r;
+  const dx = small.x - big.x, dy = small.y - big.y, d = Math.hypot(dx, dy) || 1;
+  big.x += (dx * b) / (a + b);
+  big.y += (dy * b) / (a + b);
+  big.r = Math.min(MAX_R(), Math.sqrt(a + b));
+  big.wob = 1; big.wdx = dx / d; big.wdy = dy / d;
+  small.dead = true;
+}
+
+// Neuer Tropfen: landet er auf einem bestehenden, fließen beide zusammen
+function addDrop(n) {
+  for (const q of drops) {
+    if (q.dead) continue;
+    const dx = q.x - n.x, dy = q.y - n.y, rr = (q.r + n.r) * 0.7;
+    if (Math.abs(dx) > rr || Math.abs(dy) > rr || dx * dx + dy * dy > rr * rr) continue;
+    const [big, small] = q.r >= n.r ? [q, n] : [n, q];
+    merge(big, small);
+    if (big === n) drops.push(n);
+    // schwer genug geworden: perlt sofort ab
+    if (!big.moving && big.r > (5.2 - 1.2 * f()) * 1.7 && gm > 0.15) { big.moving = true; big.vy = 15; big.trailAt = big.trav; }
+    if (small === q) drops = drops.filter((p) => !p.dead);
+    return;
+  }
+  drops.push(n);
 }
 
 function spawn(dt) {
@@ -140,7 +173,7 @@ function spawn(dt) {
     // bei Starkregen kommen dafür mehr Tropfen.
     const span = 7 + 13 * Math.min(k, 0.56) + 4 * Math.max(0, k - 0.56);
     const r = 2.6 + Math.random() ** 2.6 * span;
-    drops.push(newDrop(rand(0, W), rand(-10, H * 0.98), r));
+    addDrop(newDrop(rand(0, W), rand(-10, H * 0.98), r));
   }
   // Feiner Sprühnebel: winzige Tröpfchen, direkt in die Zwischenebene gemalt
   // Bei leichtem Regen deutlich weniger Beschlag, damit sich stärkerer Regen abhebt
@@ -221,12 +254,18 @@ function step(dt) {
       if (Math.abs(dy) > p.r + q.r || Math.abs(dx) > p.r + q.r) continue;
       if (dx * dx + dy * dy < ((p.r + q.r) * 0.7) ** 2) {
         const [big, small] = p.r >= q.r ? [p, q] : [q, p];
-        big.r = Math.min(13 + 5 * f(), Math.sqrt(big.r * big.r + small.r * small.r * 0.85));
+        const vy = Math.max(p.vy, q.vy) * 0.8 + 20;
+        merge(big, small);
         big.moving = true;
-        big.vy = Math.max(p.vy, q.vy) * 0.8 + 20;
-        small.dead = true;
+        big.vy = vy;
       }
     }
+  }
+  // Gezeichnete Größe wächst in ~0,15 s nach, Nachschwappen klingt ab
+  const ease = Math.min(1, dt * 14);
+  for (const p of drops) {
+    p.vr += (p.r - p.vr) * ease;
+    if (p.wob) p.wob = Math.max(0, p.wob - dt * 3.5);
   }
   drops = drops.filter((p) => !p.dead && p.y - p.r < H + 20 && p.y + p.r > -20 && p.x - p.r < W + 20 && p.x + p.r > -20);
 
@@ -245,7 +284,10 @@ function render() {
     // Bewegte Tropfen werden länglich: oben schmaler Kopf, gestreckter Körper
     // (Streckung entlang der Laufrichtung, daher bei geneigtem Gerät gedreht)
     const st = p.moving ? clamp(p.vy / 500, 0, 0.35) : 0;
-    drawDrop(ctx, p.x, p.y, p.r, 1 - st * 0.35, 1 + st, st && (gx || gy !== 1) ? Math.atan2(-gx, gy) : 0);
+    // Nachschwappen: gedämpfte Schwingung zum geschluckten Tropfen hin
+    const w = p.wob ? Math.sin((1 - p.wob) * Math.PI * 3) * p.wob : 0;
+    const vr = p.vr * (1 + 0.08 * w);
+    drawDrop(ctx, p.x + p.wdx * w * p.vr * 0.25, p.y + p.wdy * w * p.vr * 0.25, vr, 1 - st * 0.35, 1 + st, st && (gx || gy !== 1) ? Math.atan2(-gx, gy) : 0);
   }
 }
 
@@ -270,7 +312,7 @@ function renderStatic() {
   drops = [];
   mctx.clearRect(0, 0, W, H);
   for (let i = 0; i < 40; i++) spawn(0.1);
-  drops.forEach((p) => { p.moving = false; });
+  drops.forEach((p) => { p.moving = false; p.vr = p.r; p.wob = 0; });
   render();
 }
 
