@@ -283,7 +283,6 @@ async function load({ quiet = false } = {}) {
   S.ctrl?.abort();
   const ctrl = (S.ctrl = new AbortController());
   S.loading = true;
-  $('#refreshBtn').classList.add('loading');
   try {
     const [radar] = await Promise.all([
       fetchRadar(lat, lon, { signal: ctrl.signal }),
@@ -293,18 +292,48 @@ async function load({ quiet = false } = {}) {
     S.radar = radar;
     S.points = forcedRain != null ? simulatedPoints(forcedRain) : pointSeries(radar);
     S.lastLoad = Date.now();
+    hideBanner('load');
     renderNow();
     if (map && (!mapData || mapData.home)) setMapData(radar, true);
+    return true;
   } catch (err) {
     if (err.name === 'AbortError') return;
     console.error(err);
     if (!S.points.length) {
-      heroMessage('Funkloch?', 'Kein Radar.', 'Die Radardaten kommen gerade nicht durch. Tipp auf „DWD-Radar“, um es nochmal zu versuchen.');
-    } else if (!quiet) toast('Aktualisieren fehlgeschlagen – versuch’s gleich nochmal.');
+      heroMessage('Funkloch?', 'Kein Radar.', 'Die Radardaten kommen gerade nicht durch. Zieh die Seite nach unten, um es nochmal zu versuchen.');
+    } else if (!quiet || Date.now() - S.lastLoad > 15 * 60e3) {
+      // Wichtig: Die angezeigte Vorhersage ist dann nicht mehr aktuell – Banner bleibt, bis es wieder klappt.
+      const stand = new Date(S.lastLoad).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      banner('load', 'Aktualisieren fehlgeschlagen', `Angezeigt wird der Stand von ${stand} Uhr.`, { label: 'Erneut', run: manualRefresh });
+    }
   } finally {
     S.loading = false;
-    $('#refreshBtn').classList.remove('loading');
   }
+  return false;
+}
+
+/** Vom Nutzer ausgelöstes Aktualisieren (Herunterziehen oder „Erneut“ im Banner):
+ *  sichtbare Rückmeldung am Radarstand – „Aktualisiere …“, danach kurz „✓ Aktualisiert“.
+ *  Nötig, weil der DWD nur alle 5 Min ein neues Bild liefert und die Uhrzeit sich oft nicht ändert. */
+let stampTimer;
+async function manualRefresh() {
+  const btn = $('#stamp');
+  if (btn.classList.contains('busy')) return;
+  clearTimeout(stampTimer);
+  btn.classList.remove('done');
+  btn.classList.add('busy');
+  $('#stampState').textContent = 'Aktualisiere …';
+  const t0 = Date.now();
+  if (S.loc?.gps) locate();
+  const ok = await load();
+  // Mindestdauer, damit das Aktualisieren wahrnehmbar ist
+  await new Promise((r) => setTimeout(r, Math.max(0, 700 - (Date.now() - t0))));
+  btn.classList.remove('busy');
+  if (ok) {
+    btn.classList.add('done');
+    $('#stampState').textContent = '✓ Aktualisiert';
+    stampTimer = setTimeout(() => { btn.classList.remove('done'); $('#stampState').textContent = ''; }, 2000);
+  } else $('#stampState').textContent = '';
 }
 
 async function loadTemp(lat, lon, signal) {
@@ -339,12 +368,13 @@ async function reverseName(lat, lon) {
 }
 
 function locate({ interactive = false } = {}) {
-  if (!('geolocation' in navigator)) { if (interactive) toast('Dein Browser kann keinen Standort.'); return; }
+  if (!('geolocation' in navigator)) { if (interactive) banner('geo', 'Kein Standort verfügbar', 'Dieses Gerät liefert keinen Standort – such dir einen Ort aus.'); return; }
   navigator.geolocation.getCurrentPosition(
     async (p) => {
       // Datensparsam: Für alle Anfragen wird die Position auf 0,01° gerundet (≈ 1,1 km Nord-Süd, ≈ 0,7 km Ost-West).
       // Das Radar rechnet ohnehin mit 1-km-Zellen und mittelt über 3×3 km – die Prognose bleibt gleich.
       // Die genaue Position (exact) bleibt auf dem Gerät und setzt nur den Punkt auf der Karte.
+      hideBanner('geo');
       const exact = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) };
       const lat = round2(exact.lat);
       const lon = round2(exact.lon);
@@ -366,8 +396,8 @@ function locate({ interactive = false } = {}) {
     },
     () => {
       if (interactive || !S.loc) {
-        toast('Standort nicht freigegeben – such dir einen Ort aus.');
         openSheet();
+        banner('geo', 'Standort nicht freigegeben', 'Such dir einen Ort aus oder erlaube den Standort in den iPhone-Einstellungen.');
       }
     },
     { enableHighAccuracy: false, maximumAge: 5 * 60e3, timeout: 12e3 }
@@ -607,11 +637,12 @@ function showView(name) {
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${name}`));
   document.body.classList.toggle('on-radar', name === 'radar');
   if (name === 'radar') {
-    if (typeof L === 'undefined') { toast('Karte nicht verfügbar – prüf die Verbindung.'); return; }
+    if (typeof L === 'undefined') { banner('map', 'Karte nicht verfügbar', 'Die Karte konnte nicht geladen werden – prüf die Verbindung.', { label: 'Neu laden', run: () => location.reload() }); return; }
     if (!map) initMap();
     else map.invalidateSize();
     if (mapData) showFrame(mapData.nowIndex);
   } else {
+    hideBanner('map');   // betrifft nur den Radar-Tab
     pause();
     renderChart();
     fitHero();
@@ -692,16 +723,17 @@ async function toggleAlert() {
     return;
   }
   const p = await Notification.requestPermission();
-  if (p !== 'granted') { toast('Mitteilungen sind blockiert – in den iPhone-Einstellungen erlauben.'); store.set('alert', false); renderAlertBtn(); return; }
+  if (p !== 'granted') { banner('alert', 'Mitteilungen blockiert', 'Erlaube Mitteilungen für Regenzeit in den iPhone-Einstellungen.'); store.set('alert', false); renderAlertBtn(); return; }
   store.set('alert', true);
   renderAlertBtn();
   if (pushMode()) {
     try {
       await pushSync({ test: true });
+      hideBanner('alert');
       toast('Test-Nachricht ist unterwegs – ab jetzt warne ich auch bei geschlossener App.');
     } catch (e) {
       console.error(e);
-      toast('Push-Server nicht erreichbar – versuch’s gleich nochmal.');
+      banner('alert', 'Regen-Alarm nicht eingeschaltet', 'Der Push-Dienst ist gerade nicht erreichbar.', { label: 'Erneut', run: toggleAlert });
       store.set('alert', false);
       renderAlertBtn();
     }
@@ -741,6 +773,104 @@ function toast(msg) {
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// ---------------------------------------------------------------------------
+// Banner für wichtige Fehler (HIG: Probleme, die Handeln erfordern, nicht nur kurz einblenden).
+// Bleibt stehen, bis das Problem behoben ist (hideBanner mit derselben Kennung) oder es geschlossen wird.
+let bannerKey = null;
+let bannerAction = null;
+function banner(key, title, msg, action) {
+  const b = $('#banner');
+  const host = $('#locSheet').open ? $('#locSheet').querySelector('.sheet-inner') : document.body;
+  if (b.parentNode !== host) host.insertBefore(b, host === document.body ? null : host.children[1]);
+  bannerKey = key;
+  bannerAction = action?.run || null;
+  $('#bannerTitle').textContent = title;
+  $('#bannerMsg').textContent = msg;
+  const act = $('#bannerAct');
+  act.hidden = !action;
+  act.textContent = action?.label || '';
+  b.classList.remove('closing');
+  b.hidden = true; void b.offsetWidth; b.hidden = false;   // Einblendung neu starten, damit VoiceOver neu vorliest
+  $('#toast').classList.remove('show');
+}
+function hideBanner(key) {
+  const b = $('#banner');
+  if (b.hidden || (key && key !== bannerKey)) return;
+  bannerKey = null;
+  b.classList.add('closing');
+  setTimeout(() => { if (b.classList.contains('closing')) { b.hidden = true; b.classList.remove('closing'); } }, 200);
+}
+function setupBanner() {
+  $('#bannerClose').addEventListener('click', () => hideBanner());
+  $('#bannerAct').addEventListener('click', () => { const run = bannerAction; hideBanner(); run?.(); });
+  // Beim Schließen des Einstellungsblatts das Banner zurück auf die Hauptseite holen
+  $('#locSheet').addEventListener('close', () => {
+    const b = $('#banner');
+    if (!b.hidden && b.parentNode !== document.body) document.body.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Aktualisieren durch Herunterziehen (Jetzt-Bildschirm), wie in iOS-Listen.
+// Der Graph behält seine eigene Wischgeste (Zeitpunkt abfahren), dort startet kein Ziehen.
+const PTR_MAX = 110;          // weitester Zug (px)
+const PTR_TRIGGER = 70;       // ab hier wird beim Loslassen aktualisiert
+function setupPullToRefresh() {
+  const view = $('#view-now');
+  const ptr = $('#ptr');
+  const spokes = [...ptr.querySelectorAll('line')];
+  let startY = null, dist = 0, busy = false;
+
+  const paint = (d) => {
+    view.style.transform = d ? `translateY(${d}px)` : '';
+    ptr.style.transform = `translateY(${Math.max(0, d - 40)}px)`;
+    ptr.style.opacity = String(Math.min(1, d / 40));
+    // Speichen erscheinen nacheinander mit dem Zug (wie UIRefreshControl)
+    const n = Math.round(Math.min(1, d / PTR_TRIGGER) * spokes.length);
+    spokes.forEach((l, i) => { l.style.opacity = i < n ? String(0.25 + 0.75 * ((i + 1) / spokes.length)) : '0'; });
+  };
+  const settle = (d) => {
+    view.classList.remove('pulling');
+    view.classList.add('settle');
+    paint(d);
+    setTimeout(() => view.classList.remove('settle'), 320);
+  };
+
+  view.addEventListener('touchstart', (e) => {
+    if (busy || e.touches.length !== 1 || view.scrollTop > 0 || e.target.closest('.chart')) { startY = null; return; }
+    startY = e.touches[0].clientY;
+    dist = 0;
+  }, { passive: true });
+
+  view.addEventListener('touchmove', (e) => {
+    if (startY == null) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy <= 0 || view.scrollTop > 0) { if (dist) { dist = 0; paint(0); } return; }
+    e.preventDefault();      // eigenes Ziehen statt Gummiband des Browsers
+    view.classList.add('pulling');
+    // Widerstand: je weiter, desto zäher
+    dist = PTR_MAX * (1 - Math.exp(-dy / (PTR_MAX * 1.6)));
+    paint(dist);
+  }, { passive: false });
+
+  const end = async () => {
+    if (startY == null) return;
+    startY = null;
+    if (dist < PTR_TRIGGER) { dist = 0; settle(0); return; }
+    busy = true;
+    settle(50);
+    spokes.forEach((l, i) => { l.style.opacity = String(0.25 + 0.75 * ((i + 1) / spokes.length)); });
+    ptr.classList.add('spin');
+    await manualRefresh();
+    ptr.classList.remove('spin');
+    dist = 0;
+    settle(0);
+    busy = false;
+  };
+  view.addEventListener('touchend', end);
+  view.addEventListener('touchcancel', end);
 }
 
 // ---------------------------------------------------------------------------
@@ -814,7 +944,7 @@ function setupTilt() {
   sw.addEventListener('click', async () => {
     const want = sw.getAttribute('aria-checked') !== 'true';
     if (want && !(await askMotionPermission())) {
-      toast('Bewegung und Ausrichtung nicht erlaubt – in den Safari-Einstellungen freigeben.');
+      banner('motion', 'Bewegung nicht erlaubt', 'Gib „Bewegung und Ausrichtung“ in den Safari-Einstellungen frei.');
       return;
     }
     store.set('tilt', want);
@@ -853,9 +983,10 @@ function init() {
   setupChartScrub();
   setupSheet();
   setupRadarControls();
+  setupBanner();
+  setupPullToRefresh();
   document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
   $('#alertBtn').addEventListener('click', toggleAlert);
-  $('#refreshBtn').addEventListener('click', () => load());
   renderAlertBtn();
   pushSync().catch((e) => console.warn(e));
 

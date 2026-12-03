@@ -24,6 +24,10 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 - Farbe nur als Information: Grundzustand neutral, Blau erscheint nur bei Regen.
 - Die Uhrzeit ist die Hauptinformation („Kein Regen bis mindestens 23:40“, „Regen ab 21:55“ – bewusst nicht „trocken“, weil das Radar feinen Niesel und hohe Luftfeuchte nicht erfasst). Bei Trockenheit zeigt die Zeitleiste nur eine graue Linie, die Kurve erscheint erst bei Regen; ihre Höhe zeigt die Stärke, beschriftet mit leicht – mäßig – stark – heftig (eine Farbe, keine Farblegende).
 
+## Bedienung
+- Aktualisieren: Jetzt-Seite nach unten ziehen. Unter dem Graphen steht, von wann das Radarbild ist (der DWD liefert alle 5 Minuten ein neues); die App aktualisiert außerdem regelmäßig und beim Zurückkehren von selbst.
+- Wichtige Fehler (z. B. Aktualisieren fehlgeschlagen, Standort nicht freigegeben) erscheinen als Banner, das stehen bleibt, bis das Problem behoben ist oder es geschlossen wird.
+
 ## Einstellungen
 Vollbild-Seite hinter dem Zahnrad oben rechts: Ort (GPS oder Suche), Regen-Alarm, Erscheinungsbild (Auto/Hell/Dunkel), Regenanimation sowie Kurzhinweise zu Datenschutz und Datenquellen. Eine ausführliche Datenschutzerklärung (z. B. für TestFlight/App Store) steht noch aus.
 

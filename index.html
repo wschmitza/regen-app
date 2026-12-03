@@ -39,6 +39,16 @@
     </button>
   </header>
 
+  <!-- Aktualisieren durch Herunterziehen: Aktivitätsanzeige im Stil von iOS -->
+  <div id="ptr" class="ptr" aria-hidden="true">
+    <svg viewBox="0 0 28 28" width="28" height="28"><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+      <line x1="14" y1="3" x2="14" y2="8"/><line x1="14" y1="3" x2="14" y2="8" transform="rotate(45 14 14)"/>
+      <line x1="14" y1="3" x2="14" y2="8" transform="rotate(90 14 14)"/><line x1="14" y1="3" x2="14" y2="8" transform="rotate(135 14 14)"/>
+      <line x1="14" y1="3" x2="14" y2="8" transform="rotate(180 14 14)"/><line x1="14" y1="3" x2="14" y2="8" transform="rotate(225 14 14)"/>
+      <line x1="14" y1="3" x2="14" y2="8" transform="rotate(270 14 14)"/><line x1="14" y1="3" x2="14" y2="8" transform="rotate(315 14 14)"/>
+    </g></svg>
+  </div>
+
   <main>
     <!-- Bildschirm 1: Jetzt -->
     <section id="view-now" class="view active" aria-label="Vorhersage">
@@ -55,7 +65,8 @@
         <div class="chart" id="chart" role="img" aria-label="Regen Minute für Minute"></div>
         <div class="axis" id="axis"></div>
       </div>
-      <button id="refreshBtn" class="stamp" aria-label="Radardaten aktualisieren"><span id="updated">DWD-Radar –</span></button>
+      <!-- Stand der Radardaten (nur Anzeige; aktualisiert wird durch Herunterziehen) -->
+      <p id="stamp" class="stamp"><span id="updated">DWD-Radar –</span><span id="stampState" class="stamp-state" aria-live="polite"></span></p>
 
     </section>
 
@@ -157,6 +168,16 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Banner für wichtige Fehler: bleibt stehen, bis behoben oder geschlossen -->
+  <div id="banner" class="banner" role="alert" hidden>
+    <svg class="banner-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5v4.2M12 16.9v.1"/></svg>
+    <div class="banner-text"><b id="bannerTitle"></b><span id="bannerMsg"></span></div>
+    <button type="button" id="bannerAct" class="banner-act" hidden></button>
+    <button type="button" id="bannerClose" class="banner-close" aria-label="Hinweis schließen">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script type="module" src="app.js"></script>
