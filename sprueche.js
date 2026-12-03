@@ -35,6 +35,7 @@ export const SPRUECHE = {
     { t: 'Trocken nach Hause.', z: AN },
     { t: 'Fenster kann offen bleiben.', z: N },
     { t: 'Schlaf gut – es bleibt trocken.', z: N },
+    { t: 'Kein Regen mehr in Sicht.' },
   ],
 
   // --- Regen kommt in ≤ 10 Min ------------------------------------------------
@@ -143,6 +144,24 @@ export const SPRUECHE = {
     { t: 'Regen zum Einschlafen.', z: N },
   ],
 };
+
+// Überschriften über der großen Uhrzeit. Bei „kein Regen“ bewusst ohne das Wort „trocken“:
+// Das Radar sieht nur Niederschlag ab 0,1 mm/h – feiner Niesel oder hohe Luftfeuchte
+// können es draußen trotzdem feucht machen.
+export const UEBERSCHRIFTEN = {
+  dry: [
+    'Kein Regen bis mindestens',
+    'Niederschlagsfrei bis mindestens',
+    'Keine Tropfen bis mindestens',
+  ],
+};
+
+/** Überschrift zur Lage; wechselt wie die Sprüche höchstens stündlich. */
+export function ueberschrift(kategorie, date = new Date()) {
+  const liste = UEBERSCHRIFTEN[kategorie] || [];
+  if (!liste.length) return '';
+  return liste[Math.floor(date.getTime() / 3.6e6) % liste.length];
+}
 
 export function tageszeit(date = new Date()) {
   const h = date.getHours();
