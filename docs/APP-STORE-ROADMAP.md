@@ -108,5 +108,5 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
-| 2026-12-04 | Hinweis: nativ mehr Platz unten als in der PWA (iOS-26-Fehler entfällt), Layout dann nachjustieren. |
+| 2026-12-03 | Hinweis: nativ mehr Platz unten als in der PWA (iOS-26-Fehler entfällt), Layout dann nachjustieren. |
 | 2026-12-03 | Dokument angelegt; Stand aus CLAUDE.md, Projektnotizen und Git-Historie (bis PR 23) zusammengeführt. |
