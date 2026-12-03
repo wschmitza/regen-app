@@ -198,7 +198,7 @@ const windSway = (() => {
     const w = S.wind;
     if (!w) return 0;
     const gustiness = w.gust != null ? Math.max(0, w.gust - w.speed) : w.speed * 0.5;
-    return Math.min(9, 2.5 + w.speed * 0.12 + gustiness * 0.08);   // Grad
+    return Math.min(12, 3.5 + w.speed * 0.15 + gustiness * 0.1);   // Grad
   };
   const active = () => !reduce.matches && !document.hidden && $('#wind').classList.contains('on')
     && !$('#wind').classList.contains('calm') && $('#view-now').classList.contains('active');
@@ -210,10 +210,10 @@ const windSway = (() => {
       const a = amp();
       // meist kleine Ausschläge, ab und zu ein größerer (Böe)
       target = (Math.random() * 2 - 1) * a * (Math.random() < 0.2 ? 1 : 0.5);
-      nextChange = now + 600 + Math.random() * 2200;
+      nextChange = now + 1400 + Math.random() * 3000;   // ruhiger Wechsel: alle 1,4–4,4 s
     }
-    // Feder mit Dämpfung: weiches Nachschwingen, kein Ruckeln
-    const k = 6, c = 3.2;
+    // Feder mit Dämpfung: langsames, weiches Schwingen um die Achse (träge wie eine Windfahne), kein Zittern
+    const k = 2.2, c = 1.9;
     vel += (k * (target - angle) - c * vel) * dt;
     angle += vel * dt;
     g()?.setAttribute('transform', `rotate(${angle.toFixed(2)})`);
