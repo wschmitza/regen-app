@@ -285,7 +285,9 @@ function setupChartScrub() {
 function renderUpdated() {
   if (!S.radar) return;
   const lastObs = [...S.radar.frames].reverse().find((f) => f.observed);
-  $('#updated').textContent = `DWD-Radar ${lastObs ? fmtTime(lastObs.time) : '–'}`;
+  // Alter des Radarbilds statt Uhrzeit: unter der Zeitachse stehen schon genug Uhrzeiten
+  $('#updated').textContent = lastObs ? radarAge(lastObs.time) : 'Radarbild –';
+  $('#stamp').title = lastObs ? `DWD-Radar ${fmtTime(lastObs.time)} Uhr` : '';
 }
 
 function renderNow() {
@@ -302,6 +304,13 @@ function renderNow() {
 }
 
 // ---------------------------------------------------------------------------
+function radarAge(t) {
+  const min = Math.max(0, Math.round((Date.now() - t) / 60e3));
+  if (min < 2) return 'Radarbild gerade eben';
+  if (min < 60) return `Radarbild vor ${min} Min.`;
+  return `Radarbild vor über ${Math.floor(min / 60)} Std.`;
+}
+
 // Laden
 async function load({ quiet = false } = {}) {
   if (!S.loc) return;
