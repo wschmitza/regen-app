@@ -159,16 +159,44 @@ function smoothPath(xs, ys) {
   return p;
 }
 
+// ---------------------------------------------------------------------------
+// Wind: Windrose im Graphen, nur ohne Niederschlag
+const DIRS = [['N', 'Nord'], ['NO', 'Nordost'], ['O', 'Ost'], ['SO', 'Südost'], ['S', 'Süd'], ['SW', 'Südwest'], ['W', 'West'], ['NW', 'Nordwest']];
+function windInfo() {
+  const w = S.wind;
+  if (!w) return null;
+  const kmh = Math.round(w.speed);
+  if (kmh < 2 || w.dir == null) return { calm: true, text: 'Windstill', speech: 'Windstill' };
+  const [short, long] = DIRS[Math.round(((w.dir % 360) + 360) % 360 / 45) % 8];
+  const gust = w.gust != null && w.gust >= 40 && w.gust > w.speed + 10 ? Math.round(w.gust) : null;
+  return {
+    calm: false,
+    text: `Wind aus ${short} · ${kmh} km/h${gust ? ` · Böen ${gust}` : ''}`,
+    speech: `Wind aus ${long}, ${kmh} Kilometer pro Stunde${gust ? `, Böen bis ${gust}` : ''}`,
+  };
+}
+function renderWind(dry) {
+  const el = $('#wind');
+  const info = windInfo();
+  const on = dry && !!info;
+  el.classList.toggle('on', on);
+  if (!info) return;
+  el.classList.toggle('calm', info.calm);
+  // Pfeil zeigt, wohin der Wind weht (Gegenrichtung der Herkunft)
+  if (!info.calm) el.style.setProperty('--wind-rot', `${(S.wind.dir + 180) % 360}deg`);
+}
+
 function renderChart() {
   const el = $('#chart');
   const axis = $('#axis');
   const min = minuteSeries(S.points);
   chartMinutes = min;
-  if (!min.length) { el.innerHTML = ''; axis.innerHTML = ''; chartGeom = null; return; }
+  if (!min.length) { el.innerHTML = ''; axis.innerHTML = ''; chartGeom = null; renderWind(false); return; }
   const n = min.length;
   const W = el.clientWidth || 320;
   const dry = !min.some((m) => m.mmh >= RAIN_MIN);
   el.classList.toggle('dry', dry);
+  renderWind(dry);
   const xs = min.map((_, i) => (n > 1 ? (i / (n - 1)) * W : 0));
   // Achse: jetzt, dann alle 30 Min (bei großer Schrift seltener, damit sich nichts überlappt), am Ende das Vorhersageende
   let ax = '<span style="left:0">jetzt</span>';
@@ -184,7 +212,8 @@ function renderChart() {
 
   if (dry) {
     chartGeom = { W, xs };
-    el.innerHTML = '<span class="dry-label">Kein Niederschlag</span><div class="line"></div><div class="cursor-mark" id="cursor"></div>';
+    const wi = windInfo();
+    el.innerHTML = `<span class="dry-label">Kein Niederschlag${wi ? ` <span aria-hidden="true">·</span> ${wi.text}` : ''}</span><div class="line"></div><div class="cursor-mark" id="cursor"></div>`;
     return;
   }
 
@@ -267,7 +296,8 @@ function renderNow() {
   renderUpdated();
   // VoiceOver: Die Grafik sagt dasselbe wie der Bildschirm (nicht nur „Regen Minute für Minute“).
   const sub = $('#sub').textContent;
-  $('#chart').setAttribute('aria-label', `Regenverlauf: ${$('#kicker').textContent} ${$('#big').textContent}${sub ? ', ' + sub : ''}`);
+  const wi = $('#chart').classList.contains('dry') ? windInfo() : null;
+  $('#chart').setAttribute('aria-label', `Regenverlauf: ${$('#kicker').textContent} ${$('#big').textContent}${sub ? ', ' + sub : ''}${wi ? '. ' + wi.speech : ''}`);
   if (forcedRain == null) checkAlert();
 }
 
@@ -341,10 +371,15 @@ async function loadTemp(lat, lon, signal) {
     const r = await fetch(`https://api.brightsky.dev/current_weather?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`, { signal });
     if (!r.ok) return;
     const j = await r.json();
-    const t = j.weather?.temperature;
+    const w = j.weather || {};
+    const t = w.temperature;
     S.temp = typeof t === 'number' ? t : null;
+    // Wind (10-Min-Mittel, sonst 30/60 Min): Richtung, aus der er kommt (0° = Nord), Geschwindigkeit in km/h
+    const pick = (k) => [10, 30, 60].map((m) => w[`${k}_${m}`]).find((v) => typeof v === 'number');
+    const dir = pick('wind_direction'), speed = pick('wind_speed'), gust = pick('wind_gust_speed');
+    S.wind = typeof speed === 'number' ? { dir: typeof dir === 'number' ? dir : null, speed, gust: gust ?? null } : null;
     $('#temp').textContent = typeof t === 'number' ? `${Math.round(t)}°` : '';
-  } catch { /* Temperatur ist Beiwerk */ }
+  } catch { /* Temperatur und Wind sind Beiwerk */ }
 }
 
 // ---------------------------------------------------------------------------
