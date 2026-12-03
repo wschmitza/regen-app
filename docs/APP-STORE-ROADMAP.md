@@ -1,0 +1,110 @@
+# Regenzeit – Weg in den App Store
+
+Zentrales Arbeitsdokument für den Weg von der PWA zur nativen iOS-App (TestFlight → App Store).
+Jede Sitzung setzt hier an und hält den Stand aktuell.
+
+**Stand:** 2026-12-03 · **Phase:** Vorbereitung (noch kein nativer Code im Repository)
+
+Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nutzers nötig · ⚠️ Risiko
+
+---
+
+## 1. Ausgangslage (erledigt)
+
+| | Punkt | Fundstelle |
+|---|---|---|
+| ✅ | PWA läuft auf dem iPhone (GitHub Pages, „Zum Home-Bildschirm“) | `README.md` |
+| ✅ | Datenquellen ohne API-Schlüssel: DWD-Radar über Bright Sky, OSM-Karte, Open-Meteo (Ortssuche), BigDataCloud (Ortsname) | `app.js` |
+| ✅ | Datenschutz durch Technik: GPS wird auf dem Gerät auf 0,01° (≈ 1 km) gerundet, bevor es das Gerät verlässt | `app.js`, `README.md` |
+| ✅ | Design nach Apple HIG: Kontrast, Dynamic Type, Tap-Targets, Reduce Motion, Tab-Leiste, Einstellungen als Sheet (PR 13/14) | `styles.css`, `index.html` |
+| ✅ | Regenanimation „Fenster“, abschaltbar; Lagesensor optional | `window-rain.js` |
+| ✅ | Regen-Alarm per Web-Push über Cloudflare Worker | `push-worker/` |
+| ✅ | Bewusste HIG-Abweichung: eigener Schalter Hell/Dunkel/Auto bleibt (Wunsch des Nutzers) | – |
+
+## 2. Offene Entscheidungen des Nutzers ❓
+
+| # | Entscheidung | Optionen / Hinweise |
+|---|---|---|
+| E1 | **Apple Developer Program** (99 USD/Jahr) | Als Privatperson oder als Organisation (D-U-N-S-Nummer nötig). Der gewählte Name erscheint im Store als Anbieter. |
+| E2 | **Bundle-ID** | Endgültig, nach dem ersten Upload nicht mehr änderbar. Vorschlag: `io.github.wschmitza.regenzeit` oder eine eigene Domain. |
+| E3 | **Datenschutz-URL** | Pflicht für TestFlight (externe Tester) und App Store. Naheliegend: `datenschutz.html` auf GitHub Pages. |
+| E4 | **Händlerstatus nach EU-DSA** | Apple fragt beim Veröffentlichen in der EU ab, ob der Anbieter „Trader“ ist. Wenn ja: Anschrift, Telefon, E-Mail werden im Store öffentlich angezeigt. |
+| E5 | **Preis / Monetarisierung** | Kostenlos ohne Werbung vereinfacht vieles (siehe Risiko R3 zu Open-Meteo). |
+| E6 | **Name im Store** | „Regenzeit“ auf Verfügbarkeit im App Store prüfen; Untertitel z. B. „Regen auf die Minute“. |
+
+## 3. Technische Schritte
+
+### 3.1 Native Hülle (Capacitor)
+| | Schritt | Bemerkung |
+|---|---|---|
+| ⬜ | Capacitor-Projekt anlegen (`@capacitor/core`, `@capacitor/ios`), Web-Dateien als `webDir` | Build lokal auf dem MacBook Air M4 mit Xcode |
+| ⬜ | Leaflet lokal einbinden statt `cdnjs.cloudflare.com` | Offline-Start, keine Fremdabfrage beim Start |
+| ⬜ | Service Worker im nativen Build nicht registrieren | WKWebView unter `capacitor://` braucht ihn nicht |
+| ⬜ | Erkennung „läuft nativ“ (`Capacitor.isNativePlatform()`) als Weiche für alle folgenden Punkte | |
+| ⬜ | CORS der Datendienste mit Herkunft `capacitor://localhost` testen | Bright Sky, Open-Meteo, BigDataCloud, OSM-Kacheln |
+
+### 3.2 Gerätefunktionen
+| | Schritt | Bemerkung |
+|---|---|---|
+| ⬜ | `@capacitor/geolocation` statt `navigator.geolocation` | Info.plist: `NSLocationWhenInUseUsageDescription` (deutscher Text) |
+| ⬜ | Lagesensor (Regentropfen folgen der Neigung) im WKWebView prüfen | ggf. `NSMotionUsageDescription` oder Funktion im nativen Build vereinfachen |
+| ⬜ | Hochformat sperren (Xcode: Supported Interface Orientations) | Wunsch des Nutzers |
+| ⬜ | Schalter „Querformat“ in den Einstellungen (Standard aus) | Nur im nativen Build sichtbar; in der PWA nicht sperrbar |
+| ⬜ | Regen-Alarm im nativen Build zunächst ausblenden | Web-Push funktioniert im WKWebView nicht |
+| ⬜ | Später: Regen-Alarm über APNs (`@capacitor/push-notifications`), `push-worker` um APNs-Versand erweitern | Eigenes Paket nach dem ersten TestFlight-Build |
+
+### 3.3 Pflichtangaben für Apple
+| | Schritt | Bemerkung |
+|---|---|---|
+| ⬜ | `ITSAppUsesNonExemptEncryption = NO` in Info.plist | Nur HTTPS, keine eigene Verschlüsselung → Exportkontrolle entfällt |
+| ⬜ | `PrivacyInfo.xcprivacy` (Privacy Manifest) | Kein Tracking; „Required Reason APIs“ der verwendeten Plugins prüfen |
+| ⬜ | App-Icon 1024×1024 (ohne Transparenz) | Vorhanden ist `icons/icon.svg` / `icon-512.png` |
+| ⬜ | Startbildschirm (Launch Screen) passend zu Hell/Dunkel | |
+
+### 3.4 Native Mehrwerte (stärken die Prüfung, siehe Risiko R1)
+| | Schritt | Bemerkung |
+|---|---|---|
+| ⬜ | Haptik (`@capacitor/haptics`) z. B. bei Regenbeginn in der Kurve | |
+| ⬜ | Pull-to-Refresh | |
+| ⬜ | Banner statt Toast bei wichtigen Fehlern | |
+| ⬜ | Radar-Tab-Icon ggf. durch SF Symbol ersetzen | |
+| ⬜ | Später: Widget (WidgetKit, Swift) „Regen ab …“ | Größter Mehrwert gegenüber der PWA, eigener Swift-Aufwand |
+| ⬜ | Idee zurückgestellt: animierte Amsel auf dem Jetzt-Bildschirm (nur in der App, nicht im Widget) | |
+
+## 4. Rechtliches und Store-Angaben
+
+| | Punkt | Bemerkung |
+|---|---|---|
+| ⬜ | **Datenschutzerklärung** (ausführlich, DSGVO) | Inhalte: Standort (gerundet), Datendienste als Empfänger, Push-Abo, lokale Speicherung, keine Analyse, kein Tracking |
+| ⬜ | **App-Datenschutzangaben** in App Store Connect („Nutzungsetikett“) | Voraussichtlich: Standort (ungefähr), nicht mit Identität verknüpft, kein Tracking |
+| ⬜ | **Quellenangaben / Lizenzen** in der App | DWD (Nennung der Quelle), © OpenStreetMap-Mitwirkende, Bright Sky, Open-Meteo, Leaflet (BSD-2) |
+| ⬜ | **Altersfreigabe**: Fragebogen in App Store Connect | Erwartet: 4+ |
+| ⬜ | **Kontakt / Support-URL** | Pflichtfeld im Store |
+| ⬜ | Impressumspflicht prüfen (abhängig von E4/E5) | |
+
+## 5. Risiken ⚠️
+
+| # | Risiko | Gegenmaßnahme |
+|---|---|---|
+| R1 | **Ablehnung nach Guideline 4.2 (Minimum Functionality)**: Apple lehnt Apps ab, die nur eine Website verpacken. | Native Funktionen nutzen (Standort nativ, Haptik, APNs-Alarm, mittelfristig Widget); App vollständig offline startfähig. |
+| R2 | **OSM-Kachelserver** (`tile.openstreetmap.org`): Nutzungsrichtlinie der OSMF begrenzt die Nutzung durch Apps und verlangt u. a. korrekte Quellenangabe. | Richtlinie vor dem Store-Start prüfen; Alternative: Kachel-Anbieter mit klaren Bedingungen. |
+| R3 | **Open-Meteo**: freie API nur für nicht-kommerzielle Nutzung. | Bei kostenloser App ohne Werbung unkritisch; sonst kommerziellen Tarif prüfen. |
+| R4 | **Abhängigkeit von Bright Sky** (freier Dienst, keine Zusage zur Verfügbarkeit). | Fehlerzustand sauber anzeigen; langfristig DWD-Daten ggf. selbst aufbereiten. |
+| R5 | **Web-Push entfällt im nativen Build** → Funktionsverlust bis APNs fertig. | In TestFlight bewusst ohne Alarm starten (siehe 3.2). |
+
+## 6. Reihenfolge (Vorschlag)
+
+1. **E1–E3 klären** (Developer Program, Bundle-ID, Datenschutz-URL) → blockiert alles Weitere.
+2. **Capacitor-Hülle + Geolocation + Hochformat** → erster lokaler Build im Simulator / auf dem iPhone.
+3. **Pflichtangaben** (Info.plist, Privacy Manifest, Icon, Datenschutzerklärung).
+4. **TestFlight intern** (ohne Beta-Prüfung durch Apple).
+5. **Native Mehrwerte** (Haptik, Pull-to-Refresh, Querformat-Schalter).
+6. **TestFlight extern** (mit Beta-Prüfung) → Feedback der Testpersonen.
+7. **APNs-Regen-Alarm**, danach **App-Store-Einreichung**.
+8. Später: Widget.
+
+## 7. Änderungsprotokoll
+
+| Datum | Änderung |
+|---|---|
+| 2026-12-03 | Dokument angelegt; Stand aus CLAUDE.md, Projektnotizen und Git-Historie (bis PR 23) zusammengeführt. |
