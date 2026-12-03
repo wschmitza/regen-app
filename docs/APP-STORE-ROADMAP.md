@@ -42,6 +42,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 | ⬜ | Service Worker im nativen Build nicht registrieren | WKWebView unter `capacitor://` braucht ihn nicht |
 | ⬜ | Erkennung „läuft nativ“ (`Capacitor.isNativePlatform()`) als Weiche für alle folgenden Punkte | |
 | ⬜ | CORS der Datendienste mit Herkunft `capacitor://localhost` testen | Bright Sky, Open-Meteo, BigDataCloud, OSM-Kacheln |
+| ⬜ | Layout unten im nativen Build prüfen | Die PWA unter iOS 26 verliert unten Platz (WebKit-Fehler im Vollbildmodus); nativ entfällt das. Der Graph wächst automatisch mit (150–320 px, Windrose max. 230 px) – ggf. Obergrenzen und Abstand zur Tab-Leiste nachjustieren |
 
 ### 3.2 Gerätefunktionen
 | | Schritt | Bemerkung |
@@ -107,4 +108,5 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-03 | Hinweis: nativ mehr Platz unten als in der PWA (iOS-26-Fehler entfällt), Layout dann nachjustieren. |
 | 2026-12-03 | Dokument angelegt; Stand aus CLAUDE.md, Projektnotizen und Git-Historie (bis PR 23) zusammengeführt. |
