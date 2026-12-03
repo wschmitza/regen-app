@@ -312,12 +312,12 @@ async function load({ quiet = false } = {}) {
   return false;
 }
 
-/** Vom Nutzer ausgelöstes Aktualisieren (Antippen des Radarstands oder Herunterziehen):
+/** Vom Nutzer ausgelöstes Aktualisieren (Herunterziehen oder „Erneut“ im Banner):
  *  sichtbare Rückmeldung am Radarstand – „Aktualisiere …“, danach kurz „✓ Aktualisiert“.
  *  Nötig, weil der DWD nur alle 5 Min ein neues Bild liefert und die Uhrzeit sich oft nicht ändert. */
 let stampTimer;
 async function manualRefresh() {
-  const btn = $('#refreshBtn');
+  const btn = $('#stamp');
   if (btn.classList.contains('busy')) return;
   clearTimeout(stampTimer);
   btn.classList.remove('done');
@@ -987,7 +987,6 @@ function init() {
   setupPullToRefresh();
   document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
   $('#alertBtn').addEventListener('click', toggleAlert);
-  $('#refreshBtn').addEventListener('click', manualRefresh);
   renderAlertBtn();
   pushSync().catch((e) => console.warn(e));
 

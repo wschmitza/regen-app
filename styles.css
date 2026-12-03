@@ -237,8 +237,8 @@ main { position: fixed; inset: 0; }
 .note:empty { display: none; }
 
 /* Fußzeile: Regen-Alarm-Schalter · Radarstand */
-/* Radarstand rechts unter der Zeitachse; Tippen aktualisiert */
-/* Trefferfläche 44 pt hoch (HIG: 44×44 Standard, 28×28 Minimum); die Schrift bleibt optisch, wo sie war. */
+/* Radarstand rechts unter der Zeitachse (nur Anzeige; aktualisiert wird durch Herunterziehen).
+   Höhe 44 px mit negativem Rand beibehalten, damit die Schrift optisch bleibt, wo sie war. */
 .stamp {
   align-self: flex-end;
   display: inline-flex;
