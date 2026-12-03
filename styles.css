@@ -263,6 +263,9 @@ main { position: fixed; inset: 0; }
 .wind .arrow { transform: rotate(var(--wind-rot, 0deg)); transition: transform 1.2s ease; opacity: 0.85; }
 .wind .arrow .shaft { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .wind .arrow .head { fill: currentColor; }
+/* Achse in der Mitte: der Zeiger ist dort „aufgehängt“ und dreht sich sichtbar um sie */
+.wind .arrow .hub { fill: var(--bg); stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.wind .arrow #windSway { shape-rendering: geometricPrecision; }
 .wind.calm .arrow { display: none; }
 
 /* Spruch: klein, normale Textfarbe */
