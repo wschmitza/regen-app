@@ -32,7 +32,9 @@
   --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Helvetica Neue', Arial, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* iOS 26 (Home-Bildschirm-App): Die Bildfläche endet schon über dem Home-Balken, der Sicherheitsabstand
+     wäre doppelt. --vgap (per JS gemessen, sonst 0) wird abgezogen; ohne den Fehler bleibt alles wie gehabt. */
+  --safe-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--vgap, 0px)));
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   color-scheme: light;

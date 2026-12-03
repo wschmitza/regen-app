@@ -1012,7 +1012,22 @@ function setupTheme() {
   });
 }
 
+// iOS 26, Home-Bildschirm-App: Die Bildfläche endet teils vor dem unteren Bildschirmrand; der fehlende
+// Streifen liegt schon über dem Home-Balken. Seine Höhe wird vom unteren Sicherheitsabstand abgezogen
+// (CSS --vgap), damit die Tab-Leiste bis an den nutzbaren Rand rückt. Ohne den Fehler: 0, nichts ändert sich.
+function measureViewportGap() {
+  let gap = 0;
+  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (standalone && innerHeight >= innerWidth) {
+    const screenH = Math.max(screen.width, screen.height);
+    gap = Math.round(screenH - document.documentElement.clientHeight);
+    if (gap < 8 || gap > 120) gap = 0;   // unplausibel → nichts verändern
+  }
+  document.documentElement.style.setProperty('--vgap', `${gap}px`);
+}
+
 function init() {
+  measureViewportGap();
   setupTheme();
   setupAnim();
   setupChartScrub();
@@ -1042,7 +1057,7 @@ function init() {
     else renderNow();
   });
   let rz;
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { renderChart(); fitHero(); if (map) map.invalidateSize(); }, 120); });
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { measureViewportGap(); renderChart(); fitHero(); if (map) map.invalidateSize(); }, 120); });
   document.fonts?.ready.then(fitHero);
 }
 
