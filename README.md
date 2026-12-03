@@ -22,7 +22,7 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 ## Gestaltung
 - Angelehnt an Apples eigene Apps: Systemschrift (SF Pro), iOS-Systemfarben, Hell/Dunkel automatisch, Dynamic Type (Textgröße aus den iPhone-Einstellungen), Uhrzeiten mit Ziffern gleicher Breite.
 - Farbe nur als Information: Grundzustand neutral, Blau erscheint nur bei Regen.
-- Die Uhrzeit ist die Hauptinformation („Trocken bis mindestens 23:40“, „Regen ab 21:55“). Bei Trockenheit zeigt die Zeitleiste nur eine graue Linie, die Kurve erscheint erst bei Regen; ihre Höhe zeigt die Stärke, beschriftet mit leicht – mäßig – stark – heftig (eine Farbe, keine Farblegende).
+- Die Uhrzeit ist die Hauptinformation („Kein Regen bis mindestens 23:40“, „Regen ab 21:55“ – bewusst nicht „trocken“, weil das Radar feinen Niesel und hohe Luftfeuchte nicht erfasst). Bei Trockenheit zeigt die Zeitleiste nur eine graue Linie, die Kurve erscheint erst bei Regen; ihre Höhe zeigt die Stärke, beschriftet mit leicht – mäßig – stark – heftig (eine Farbe, keine Farblegende).
 
 ## Einstellungen
 Vollbild-Seite hinter dem Zahnrad oben rechts: Ort (GPS oder Suche), Regen-Alarm, Erscheinungsbild (Auto/Hell/Dunkel), Regenanimation sowie Kurzhinweise zu Datenschutz und Datenquellen. Eine ausführliche Datenschutzerklärung (z. B. für TestFlight/App Store) steht noch aus.

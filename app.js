@@ -2,7 +2,7 @@ import {
   fetchRadar, pointSeries, minuteSeries, analyze, intensity, insideGrid,
   buildImages, RAIN_MIN,
 } from './radar.js';
-import { spruch } from './sprueche.js';
+import { spruch, ueberschrift } from './sprueche.js';
 import { rainWindow } from './window-rain.js';
 
 const $ = (s) => document.querySelector(s);
@@ -53,7 +53,7 @@ function bigNumber(min) {
 const tagFor = (kategorie) => spruch(kategorie, { temp: S.temp });
 
 // ---------------------------------------------------------------------------
-// Hero: Die Uhrzeit ist die eigentliche Nachricht („Trocken bis mindestens 23:40“).
+// Hero: Die Uhrzeit ist die eigentliche Nachricht („Kein Regen bis mindestens 23:40“).
 function renderHero() {
   const a = S.analysis;
   const kicker = $('#kicker');
@@ -68,7 +68,7 @@ function renderHero() {
   if ((a.kind !== 'dry') && (lvl.key === 'heavy' || lvl.key === 'extreme')) state = 'heavy';
 
   if (a.kind === 'dry') {
-    kicker.textContent = 'Trocken bis mindestens';
+    kicker.textContent = ueberschrift('dry');
     big.textContent = fmtTime(a.horizon);
     sub.textContent = '';
     tag.textContent = tagFor('dry');
@@ -126,7 +126,7 @@ function heroMessage(kicker, word, sub, state = 'error') {
 }
 
 // ---------------------------------------------------------------------------
-// Zeitleiste: trocken → dünne graue Linie mit Vermerk; Regen → Kurve in Blau,
+// Zeitleiste: kein Regen → dünne graue Linie mit Vermerk; Regen → Kurve in Blau,
 // deren Höhe die Stärke zeigt (logarithmisch, wie man Regen empfindet).
 let chartMinutes = [];
 let chartGeom = null; // { W, xs, ys } für den Finger-Cursor
@@ -243,7 +243,7 @@ function setupChartScrub() {
     }
     el.classList.add('scrubbing');
     const lvl = intensity(m.mmh);
-    info.textContent = m.mmh < RAIN_MIN ? `${fmtTime(m.t)} · trocken` : `${fmtTime(m.t)} · ${lvl.label} · ${mmhStr(m.mmh)} mm/h`;
+    info.textContent = m.mmh < RAIN_MIN ? `${fmtTime(m.t)} · kein Regen` : `${fmtTime(m.t)} · ${lvl.label} · ${mmhStr(m.mmh)} mm/h`;
   };
   const end = () => { el.classList.remove('scrubbing'); info.textContent = ''; };
   el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); move(e); });

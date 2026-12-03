@@ -147,7 +147,7 @@ export function minuteSeries(points, now = Date.now()) {
 export const RAIN_MIN = 0.1; // mm/h – darunter gilt es als trocken
 
 export function intensity(mmh) {
-  if (mmh < RAIN_MIN) return { key: 'none', label: 'trocken' };
+  if (mmh < RAIN_MIN) return { key: 'none', label: 'kein Regen' };
   if (mmh < 2.5) return { key: 'light', label: 'leicht' };
   if (mmh < 10) return { key: 'moderate', label: 'mäßig' };
   if (mmh < 25) return { key: 'heavy', label: 'stark' };

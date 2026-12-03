@@ -15,15 +15,15 @@ const AN = ['abend', 'nacht'];
 const MTA = ['morgen', 'tag', 'abend'];
 
 export const SPRUECHE = {
-  // --- Trocken (nächste 2 Std) ----------------------------------------------
+  // --- Kein Regen (nächste 2 Std) ----------------------------------------------
   dry: [
     { t: 'Schirm bleibt zu.' },
-    { t: 'Trockener wird’s nicht.' },
+    { t: 'Schirm hat heute frei.' },
     { t: 'Petrus macht Pause.' },
     { t: 'Raus mit dir.', z: MTA },
     { t: 'Wäsche kann raus.', z: MT, minT: 5 },
     { t: 'Heute mal mit dem Rad.', z: M },
-    { t: 'Trockenen Fußes ins Büro.', z: M },
+    { t: 'Ab ins Büro – ohne Regen.', z: M },
     { t: 'Kaffee auf dem Balkon.', z: M, minT: 12 },
     { t: 'Mittagspause an der frischen Luft.', z: T },
     { t: 'Runde um den Block? Nur zu.', z: TA },
@@ -32,9 +32,10 @@ export const SPRUECHE = {
     { t: 'Grill an.', z: A, minT: 15 },
     { t: 'Feierabendbier draußen.', z: A, minT: 15 },
     { t: 'Gassi ohne Handtuch danach.', z: AN },
-    { t: 'Trocken nach Hause.', z: AN },
+    { t: 'Heimweg ohne Regen.', z: AN },
     { t: 'Fenster kann offen bleiben.', z: N },
-    { t: 'Schlaf gut – es bleibt trocken.', z: N },
+    { t: 'Schlaf gut – der Regen schläft auch.', z: N },
+    { t: 'Kein Regen mehr in Sicht.' },
   ],
 
   // --- Regen kommt in ≤ 10 Min ------------------------------------------------
@@ -143,6 +144,24 @@ export const SPRUECHE = {
     { t: 'Regen zum Einschlafen.', z: N },
   ],
 };
+
+// Überschriften über der großen Uhrzeit. Bei „kein Regen“ bewusst ohne das Wort „trocken“:
+// Das Radar sieht nur Niederschlag ab 0,1 mm/h – feiner Niesel oder hohe Luftfeuchte
+// können es draußen trotzdem feucht machen.
+export const UEBERSCHRIFTEN = {
+  dry: [
+    'Kein Regen bis mindestens',
+    'Niederschlagsfrei bis mindestens',
+    'Keine Tropfen bis mindestens',
+  ],
+};
+
+/** Überschrift zur Lage; wechselt wie die Sprüche höchstens stündlich. */
+export function ueberschrift(kategorie, date = new Date()) {
+  const liste = UEBERSCHRIFTEN[kategorie] || [];
+  if (!liste.length) return '';
+  return liste[Math.floor(date.getTime() / 3.6e6) % liste.length];
+}
 
 export function tageszeit(date = new Date()) {
   const h = date.getHours();
