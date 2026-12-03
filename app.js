@@ -283,7 +283,6 @@ async function load({ quiet = false } = {}) {
   S.ctrl?.abort();
   const ctrl = (S.ctrl = new AbortController());
   S.loading = true;
-  $('#refreshBtn').classList.add('loading');
   try {
     const [radar] = await Promise.all([
       fetchRadar(lat, lon, { signal: ctrl.signal }),
@@ -296,6 +295,7 @@ async function load({ quiet = false } = {}) {
     hideBanner('load');
     renderNow();
     if (map && (!mapData || mapData.home)) setMapData(radar, true);
+    return true;
   } catch (err) {
     if (err.name === 'AbortError') return;
     console.error(err);
@@ -304,12 +304,36 @@ async function load({ quiet = false } = {}) {
     } else if (!quiet || Date.now() - S.lastLoad > 15 * 60e3) {
       // Wichtig: Die angezeigte Vorhersage ist dann nicht mehr aktuell – Banner bleibt, bis es wieder klappt.
       const stand = new Date(S.lastLoad).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-      banner('load', 'Aktualisieren fehlgeschlagen', `Angezeigt wird der Stand von ${stand} Uhr.`, { label: 'Erneut', run: () => load() });
+      banner('load', 'Aktualisieren fehlgeschlagen', `Angezeigt wird der Stand von ${stand} Uhr.`, { label: 'Erneut', run: manualRefresh });
     }
   } finally {
     S.loading = false;
-    $('#refreshBtn').classList.remove('loading');
   }
+  return false;
+}
+
+/** Vom Nutzer ausgelöstes Aktualisieren (Antippen des Radarstands oder Herunterziehen):
+ *  sichtbare Rückmeldung am Radarstand – „Aktualisiere …“, danach kurz „✓ Aktualisiert“.
+ *  Nötig, weil der DWD nur alle 5 Min ein neues Bild liefert und die Uhrzeit sich oft nicht ändert. */
+let stampTimer;
+async function manualRefresh() {
+  const btn = $('#refreshBtn');
+  if (btn.classList.contains('busy')) return;
+  clearTimeout(stampTimer);
+  btn.classList.remove('done');
+  btn.classList.add('busy');
+  $('#stampState').textContent = 'Aktualisiere …';
+  const t0 = Date.now();
+  if (S.loc?.gps) locate();
+  const ok = await load();
+  // Mindestdauer, damit das Aktualisieren wahrnehmbar ist
+  await new Promise((r) => setTimeout(r, Math.max(0, 700 - (Date.now() - t0))));
+  btn.classList.remove('busy');
+  if (ok) {
+    btn.classList.add('done');
+    $('#stampState').textContent = '✓ Aktualisiert';
+    stampTimer = setTimeout(() => { btn.classList.remove('done'); $('#stampState').textContent = ''; }, 2000);
+  } else $('#stampState').textContent = '';
 }
 
 async function loadTemp(lat, lon, signal) {
@@ -839,11 +863,7 @@ function setupPullToRefresh() {
     settle(50);
     spokes.forEach((l, i) => { l.style.opacity = String(0.25 + 0.75 * ((i + 1) / spokes.length)); });
     ptr.classList.add('spin');
-    const t0 = Date.now();
-    if (S.loc?.gps) locate();
-    await load();
-    // Kurz sichtbar lassen, damit das Aktualisieren wahrnehmbar ist
-    await new Promise((r) => setTimeout(r, Math.max(0, 600 - (Date.now() - t0))));
+    await manualRefresh();
     ptr.classList.remove('spin');
     dist = 0;
     settle(0);
@@ -967,7 +987,7 @@ function init() {
   setupPullToRefresh();
   document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
   $('#alertBtn').addEventListener('click', toggleAlert);
-  $('#refreshBtn').addEventListener('click', () => load());
+  $('#refreshBtn').addEventListener('click', manualRefresh);
   renderAlertBtn();
   pushSync().catch((e) => console.warn(e));
 

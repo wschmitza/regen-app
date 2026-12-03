@@ -250,7 +250,20 @@ main { position: fixed; inset: 0; }
   color: var(--label-2);
   font-variant-numeric: tabular-nums;
 }
-#refreshBtn.loading { opacity: 0.5; }
+/* Rückmeldung beim Antippen: „Aktualisiere …“ mit Kreisel, danach kurz „✓ Aktualisiert“ */
+.stamp-state { display: none; align-items: center; gap: 6px; }
+.stamp.busy #updated, .stamp.done #updated { display: none; }
+.stamp.busy .stamp-state, .stamp.done .stamp-state { display: inline-flex; }
+.stamp.busy .stamp-state::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border: 1.6px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ptr-spin 0.7s linear infinite;
+}
+.stamp.done .stamp-state { color: var(--label); font-weight: 600; }
 
 /* iOS-Schalter (Regen-Alarm, Regenanimation) */
 .switch { position: relative; flex: none; display: inline-block; width: 51px; height: 31px; border-radius: 999px; background: var(--fill); transition: background 0.2s; }
@@ -613,7 +626,7 @@ main { position: fixed; inset: 0; }
   .toast { transform: translate(-50%, 0); transition: opacity 0.2s; }
   .banner { animation: fade 0.2s ease; }
   .banner.closing { animation: fadeout 0.15s ease forwards; }
-  .ptr.spin svg { animation: pulse 1.2s ease-in-out infinite; }
+  .ptr.spin svg, .stamp.busy .stamp-state::before { animation: pulse 1.2s ease-in-out infinite; }
   #view-now.settle { transition: none; }
 }
 
