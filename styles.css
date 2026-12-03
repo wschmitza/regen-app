@@ -238,8 +238,12 @@ main { position: fixed; inset: 0; }
 .wind {
   position: absolute;
   left: 50%;
-  bottom: calc(1.04rem + 9px + 36px);   /* frei: Achse + „Kein Niederschlag“ */
-  height: min(calc(100% - 30px - 1.04rem - 45px), 230px);   /* auf großen iPhones nicht zu dominant */
+  /* Senkrecht mittig im freien Feld zwischen Graph-Oberkante und „Kein Niederschlag …“,
+     mit mehr Abstand zur Infozeile (vorher 36 px, jetzt 52 px). */
+  top: 30px;
+  bottom: calc(1.04rem + 9px + 52px);
+  height: min(calc(100% - 30px - 1.04rem - 61px), 230px);   /* auf großen iPhones nicht zu dominant */
+  margin: auto 0;
   aspect-ratio: 1;
   max-width: 100%;
   transform: translateX(-50%);
