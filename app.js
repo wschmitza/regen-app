@@ -306,7 +306,7 @@ function renderNow() {
 // ---------------------------------------------------------------------------
 function radarAge(t) {
   const min = Math.max(0, Math.round((Date.now() - t) / 60e3));
-  if (min < 2) return 'Radarbild gerade eben';
+  if (min < 2) return 'Radarbild aktuell';
   if (min < 60) return `Radarbild vor ${min} Min.`;
   return `Radarbild vor über ${Math.floor(min / 60)} Std.`;
 }
