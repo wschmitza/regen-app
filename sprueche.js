@@ -15,15 +15,15 @@ const AN = ['abend', 'nacht'];
 const MTA = ['morgen', 'tag', 'abend'];
 
 export const SPRUECHE = {
-  // --- Trocken (nächste 2 Std) ----------------------------------------------
+  // --- Kein Regen (nächste 2 Std) ----------------------------------------------
   dry: [
     { t: 'Schirm bleibt zu.' },
-    { t: 'Trockener wird’s nicht.' },
+    { t: 'Schirm hat heute frei.' },
     { t: 'Petrus macht Pause.' },
     { t: 'Raus mit dir.', z: MTA },
     { t: 'Wäsche kann raus.', z: MT, minT: 5 },
     { t: 'Heute mal mit dem Rad.', z: M },
-    { t: 'Trockenen Fußes ins Büro.', z: M },
+    { t: 'Ab ins Büro – ohne Regen.', z: M },
     { t: 'Kaffee auf dem Balkon.', z: M, minT: 12 },
     { t: 'Mittagspause an der frischen Luft.', z: T },
     { t: 'Runde um den Block? Nur zu.', z: TA },
@@ -32,9 +32,9 @@ export const SPRUECHE = {
     { t: 'Grill an.', z: A, minT: 15 },
     { t: 'Feierabendbier draußen.', z: A, minT: 15 },
     { t: 'Gassi ohne Handtuch danach.', z: AN },
-    { t: 'Trocken nach Hause.', z: AN },
+    { t: 'Heimweg ohne Regen.', z: AN },
     { t: 'Fenster kann offen bleiben.', z: N },
-    { t: 'Schlaf gut – es bleibt trocken.', z: N },
+    { t: 'Schlaf gut – der Regen schläft auch.', z: N },
     { t: 'Kein Regen mehr in Sicht.' },
   ],
 

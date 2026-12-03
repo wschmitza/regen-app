@@ -126,7 +126,7 @@ function heroMessage(kicker, word, sub, state = 'error') {
 }
 
 // ---------------------------------------------------------------------------
-// Zeitleiste: trocken → dünne graue Linie mit Vermerk; Regen → Kurve in Blau,
+// Zeitleiste: kein Regen → dünne graue Linie mit Vermerk; Regen → Kurve in Blau,
 // deren Höhe die Stärke zeigt (logarithmisch, wie man Regen empfindet).
 let chartMinutes = [];
 let chartGeom = null; // { W, xs, ys } für den Finger-Cursor
@@ -243,7 +243,7 @@ function setupChartScrub() {
     }
     el.classList.add('scrubbing');
     const lvl = intensity(m.mmh);
-    info.textContent = m.mmh < RAIN_MIN ? `${fmtTime(m.t)} · trocken` : `${fmtTime(m.t)} · ${lvl.label} · ${mmhStr(m.mmh)} mm/h`;
+    info.textContent = m.mmh < RAIN_MIN ? `${fmtTime(m.t)} · kein Regen` : `${fmtTime(m.t)} · ${lvl.label} · ${mmhStr(m.mmh)} mm/h`;
   };
   const end = () => { el.classList.remove('scrubbing'); info.textContent = ''; };
   el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); move(e); });
