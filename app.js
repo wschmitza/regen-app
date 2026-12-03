@@ -184,7 +184,48 @@ function renderWind(dry) {
   el.classList.toggle('calm', info.calm);
   // Pfeil zeigt, wohin der Wind weht (Gegenrichtung der Herkunft)
   if (!info.calm) el.style.setProperty('--wind-rot', `${(S.wind.dir + 180) % 360}deg`);
+  windSway.update();
 }
+
+// Zeiger pendelt sanft und unregelmäßig wie eine Windfahne: Eine gedämpfte Feder läuft zufälligen
+// kleinen Zielwinkeln nach, die in unregelmäßigen Abständen wechseln. Ausschlag wächst mit Wind und Böen.
+// Nur sichtbar, auf „Jetzt“, ohne Windstille und ohne „Bewegung reduzieren“.
+const windSway = (() => {
+  const g = () => $('#windSway');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let raf = 0, last = 0, angle = 0, vel = 0, target = 0, nextChange = 0;
+  const amp = () => {
+    const w = S.wind;
+    if (!w) return 0;
+    const gustiness = w.gust != null ? Math.max(0, w.gust - w.speed) : w.speed * 0.5;
+    return Math.min(9, 2.5 + w.speed * 0.12 + gustiness * 0.08);   // Grad
+  };
+  const active = () => !reduce.matches && !document.hidden && $('#wind').classList.contains('on')
+    && !$('#wind').classList.contains('calm') && $('#view-now').classList.contains('active');
+  const frame = (now) => {
+    if (!active()) { raf = 0; return; }
+    const dt = Math.min(0.05, (now - (last || now)) / 1000);
+    last = now;
+    if (now >= nextChange) {
+      const a = amp();
+      // meist kleine Ausschläge, ab und zu ein größerer (Böe)
+      target = (Math.random() * 2 - 1) * a * (Math.random() < 0.2 ? 1 : 0.5);
+      nextChange = now + 600 + Math.random() * 2200;
+    }
+    // Feder mit Dämpfung: weiches Nachschwingen, kein Ruckeln
+    const k = 6, c = 3.2;
+    vel += (k * (target - angle) - c * vel) * dt;
+    angle += vel * dt;
+    g()?.setAttribute('transform', `rotate(${angle.toFixed(2)})`);
+    raf = requestAnimationFrame(frame);
+  };
+  return {
+    update() {
+      if (active()) { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+      else if (reduce.matches) { angle = vel = 0; g()?.removeAttribute('transform'); }
+    },
+  };
+})();
 
 function renderChart() {
   const el = $('#chart');
@@ -1060,6 +1101,7 @@ function init() {
   // Countdown live halten, Daten regelmäßig erneuern.
   setInterval(() => { if (!document.hidden) renderNow(); }, 30e3);
   setInterval(() => { if (!document.hidden) load({ quiet: true }); }, REFRESH_MS);
+  document.addEventListener('visibilitychange', () => windSway.update());
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { pause(); return; }
     if (Date.now() - S.lastLoad > 2 * 60e3) { if (S.loc?.gps) locate(); load({ quiet: true }); }
