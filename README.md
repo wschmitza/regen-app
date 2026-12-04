@@ -28,6 +28,9 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 - Aktualisieren: Jetzt-Seite nach unten ziehen. Unter dem Graphen steht, wie alt das Radarbild ist (z. B. „Radarinfo vor 6 Min.“) (der DWD liefert alle 5 Minuten ein neues); die App aktualisiert außerdem regelmäßig und beim Zurückkehren von selbst.
 - Wichtige Fehler (z. B. Aktualisieren fehlgeschlagen, Standort nicht freigegeben) erscheinen als Banner, das stehen bleibt, bis das Problem behoben ist oder es geschlossen wird.
 
+## Wettersymbol
+- Oben neben der Temperatur ein Symbol der aktuellen Lage (Bright Sky): Sonne, Sonne mit Wolke, Wolke, Nebel, Regen, Schnee, Gewitter. Nachts der Mond in seiner echten Phase (Sichel, Halbmond, Dreiviertel, Vollmond), aber nur, wenn er über dem Horizont steht, sonst Sterne. Phase und Mondhöhe berechnet das Gerät selbst, ohne weiteren Dienst. VoiceOver liest die Lage mit vor.
+
 ## Windrose
 - Ohne Niederschlag zeigt der Graph eine Windrose mit aktueller Windrichtung (Pfeil = wohin der Wind weht) und Windgeschwindigkeit (Bright Sky). Der Zeiger pendelt sanft um seine Achse; bei Regen blendet die Windrose aus.
 - Einstellung „Windrose nach Norden ausrichten“ (Standard aus): Die Rose dreht sich mit dem Kompass des iPhones, N zeigt nach Norden und der Pfeil in die echte Windrichtung. Braucht die Freigabe „Bewegung und Ausrichtung“; magnetisch Nord, Genauigkeit des iPhone-Kompasses (oft ±5–15°).

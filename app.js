@@ -4,6 +4,7 @@ import {
 } from './radar.js';
 import { spruch, ueberschrift } from './sprueche.js';
 import { rainWindow } from './window-rain.js';
+import { weatherSymbol } from './wetter-symbol.js';
 
 const $ = (s) => document.querySelector(s);
 const store = {
@@ -429,8 +430,21 @@ async function loadTemp(lat, lon, signal) {
     const pick = (k) => [10, 30, 60].map((m) => w[`${k}_${m}`]).find((v) => typeof v === 'number');
     const dir = pick('wind_direction'), speed = pick('wind_speed'), gust = pick('wind_gust_speed');
     S.wind = typeof speed === 'number' ? { dir: typeof dir === 'number' ? dir : null, speed, gust: gust ?? null } : null;
-    $('#temp').textContent = typeof t === 'number' ? `${Math.round(t)}°` : '';
+    S.icon = typeof w.icon === 'string' ? w.icon : null;
+    renderHeaderWeather();
   } catch { /* Temperatur und Wind sind Beiwerk */ }
+}
+
+/** Kopfzeile: Wettersymbol (Sonne, Wolke, Mond mit Phase …) und Temperatur hinter dem Ortsnamen */
+function renderHeaderWeather() {
+  const el = $('#temp');
+  const t = S.temp;
+  const pos = S.loc?.exact || S.loc;
+  const wx = weatherSymbol(S.icon, { lat: pos?.lat, lon: pos?.lon });
+  el.innerHTML = (wx ? wx.svg : '') + (typeof t === 'number' ? `${Math.round(t)}°` : '');
+  const name = $('#locName').textContent;
+  const parts = [name, wx?.label, typeof t === 'number' ? `${Math.round(t)} Grad` : null].filter(Boolean);
+  $('#locBtn').setAttribute('aria-label', `${parts.join(', ')}. Ort und Einstellungen`);
 }
 
 // ---------------------------------------------------------------------------

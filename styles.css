@@ -119,7 +119,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   font-weight: 600;
 }
 .loc #locName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--blue-text); }  /* Blau = antippbar (Ort wechseln) */
-.temp { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
+.temp { flex: none; display: inline-flex; align-items: center; font-weight: 500; font-variant-numeric: tabular-nums; }
+/* Wettersymbol vor der Temperatur: Linienstil wie Zahnrad, einfarbig */
+.wx { width: 1.3em; height: 1.3em; margin-right: 0.22em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.wx .lit, .wx .dot { fill: currentColor; stroke: none; }
+.wx .ghost { opacity: 0.35; }
 .temp:not(:empty)::before { content: '\00a0·\00a0'; }
 /* Zahnrad rechts: öffnet die Einstellungen */
 .set { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; color: var(--label); }
