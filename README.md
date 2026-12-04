@@ -28,8 +28,12 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 - Aktualisieren: Jetzt-Seite nach unten ziehen. Unter dem Graphen steht, wie alt das Radarbild ist (z. B. „Radarinfo vor 6 Min.“) (der DWD liefert alle 5 Minuten ein neues); die App aktualisiert außerdem regelmäßig und beim Zurückkehren von selbst.
 - Wichtige Fehler (z. B. Aktualisieren fehlgeschlagen, Standort nicht freigegeben) erscheinen als Banner, das stehen bleibt, bis das Problem behoben ist oder es geschlossen wird.
 
+## Windrose
+- Ohne Niederschlag zeigt der Graph eine Windrose mit aktueller Windrichtung (Pfeil = wohin der Wind weht) und Windgeschwindigkeit (Bright Sky). Der Zeiger pendelt sanft um seine Achse; bei Regen blendet die Windrose aus.
+- Einstellung „Windrose nach Norden ausrichten“ (Standard aus): Die Rose dreht sich mit dem Kompass des iPhones, N zeigt nach Norden und der Pfeil in die echte Windrichtung. Braucht die Freigabe „Bewegung und Ausrichtung“; magnetisch Nord, Genauigkeit des iPhone-Kompasses (oft ±5–15°).
+
 ## Einstellungen
-Vollbild-Seite hinter dem Zahnrad oben rechts: Ort (GPS oder Suche), Regen-Alarm, Erscheinungsbild (Auto/Hell/Dunkel), Regenanimation sowie Kurzhinweise zu Datenschutz und Datenquellen. Eine ausführliche Datenschutzerklärung (z. B. für TestFlight/App Store) steht noch aus.
+Vollbild-Seite hinter dem Zahnrad oben rechts: Ort (GPS oder Suche), Regen-Alarm, Erscheinungsbild (Auto/Hell/Dunkel), Regenanimation, Windrose nach Norden ausrichten sowie Kurzhinweise zu Datenschutz und Datenquellen. Eine ausführliche Datenschutzerklärung (z. B. für TestFlight/App Store) steht noch aus.
 
 ## Regenanimation
 - Bei Regen erscheinen Tropfen auf einer Glasscheibe, die haften, zusammenlaufen und mit Spur abperlen. Anzahl und Größe folgen der aktuellen Regenintensität (mm/h). Code: `window-rain.js` (Canvas 2D, keine externen Bibliotheken).

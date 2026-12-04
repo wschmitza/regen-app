@@ -185,6 +185,7 @@ function renderWind(dry) {
   // Pfeil zeigt, wohin der Wind weht (Gegenrichtung der Herkunft)
   if (!info.calm) el.style.setProperty('--wind-rot', `${(S.wind.dir + 180) % 360}deg`);
   windSway.update();
+  compass.update();
 }
 
 // Zeiger pendelt sanft und unregelmäßig wie eine Windfahne: Eine gedämpfte Feder läuft zufälligen
@@ -995,6 +996,7 @@ function setupAnim() {
     applyAnim();
   });
   setupTilt();
+  compass.setup();
 }
 
 // Tropfen folgen der Neigung: Lagesensor (deviceorientation). iOS verlangt seit 13 eine
@@ -1037,6 +1039,73 @@ function setupTilt() {
     rainWindow.tilt(want);
   });
 }
+
+// Windrose nach Norden ausrichten (Kompass des iPhones). Die ganze Rose samt Pfeil dreht sich so,
+// dass N nach Norden zeigt; der Pfeil zeigt dann in die echte Windrichtung. Buchstaben bleiben aufrecht.
+// Läuft nur, solange die Windrose auf „Jetzt“ sichtbar ist. Magnetisch Nord (Abweichung in DE ≈ 3–5°, vernachlässigt).
+const compass = (() => {
+  const LABELS = [[0, -53], [54, 0], [0, 54], [-54, 0]];
+  let listening = false, cur = null;
+  const on = () => store.get('compass', false) === true;
+  const visible = () => on() && !document.hidden && $('#wind').classList.contains('on') && $('#view-now').classList.contains('active');
+  const wrap = (d) => ((d + 540) % 360) - 180;          // kürzester Winkel −180…180
+  const apply = (h) => {
+    $('#windCompass')?.setAttribute('transform', h ? `rotate(${(-h).toFixed(1)})` : '');
+    $('#wind').querySelectorAll('.labels text').forEach((t, i) => {
+      const [x, y] = LABELS[i];
+      if (h) t.setAttribute('transform', `rotate(${h.toFixed(1)} ${x} ${y})`); else t.removeAttribute('transform');
+    });
+  };
+  const heading = (e) => {
+    let h = null;
+    if (typeof e.webkitCompassHeading === 'number' && !(e.webkitCompassAccuracy < 0)) h = e.webkitCompassHeading;   // iOS
+    else if (e.absolute && typeof e.alpha === 'number') h = 360 - e.alpha;                                            // Android
+    if (h == null) return null;
+    const scr = screen.orientation?.angle ?? window.orientation ?? 0;   // Querformat herausrechnen
+    return (h + scr + 360) % 360;
+  };
+  const onEvent = (e) => {
+    if (!visible()) { stop(); return; }
+    const h = heading(e);
+    if (h == null) return;
+    // Glätten: Kompasswerte rauschen; kürzester Weg über 0°/360°
+    cur = cur == null ? h : (cur + wrap(h - cur) * 0.12 + 360) % 360;
+    apply(cur);
+  };
+  // iOS liefert die Richtung in „deviceorientation“, Android in „deviceorientationabsolute“
+  const EVENTS = ['deviceorientation', 'deviceorientationabsolute'];
+  function start() { if (!listening) { EVENTS.forEach((n) => addEventListener(n, onEvent)); listening = true; } }
+  function stop() { if (listening) { EVENTS.forEach((n) => removeEventListener(n, onEvent)); listening = false; } }
+  return {
+    update() {
+      if (visible()) start(); else stop();
+      if (!on()) { cur = null; apply(0); }
+    },
+    setup() {
+      if (!('DeviceOrientationEvent' in window)) return;
+      const row = $('#compassRow'), sw = $('#compassSwitch');
+      row.hidden = false;
+      const show = (v) => sw.setAttribute('aria-checked', String(v));
+      show(on());
+      // Merkt sich iOS die Erlaubnis nicht über einen Neustart hinweg: beim ersten Fingertipp erneut fragen.
+      if (on() && needsMotionPermission()) {
+        let got = false;
+        addEventListener('deviceorientation', () => { got = true; }, { once: true });
+        document.addEventListener('click', async () => { if (!got && on()) await askMotionPermission(); }, { once: true, capture: true });
+      }
+      sw.addEventListener('click', async () => {
+        const want = sw.getAttribute('aria-checked') !== 'true';
+        if (want && !(await askMotionPermission())) {
+          banner('motion', 'Bewegung nicht erlaubt', 'Gib „Bewegung und Ausrichtung“ in den Safari-Einstellungen frei.');
+          return;
+        }
+        store.set('compass', want);
+        show(want);
+        this.update();
+      });
+    },
+  };
+})();
 
 // ---------------------------------------------------------------------------
 // Darstellung: Automatisch (System) · Hell · Dunkel
@@ -1101,7 +1170,7 @@ function init() {
   // Countdown live halten, Daten regelmäßig erneuern.
   setInterval(() => { if (!document.hidden) renderNow(); }, 30e3);
   setInterval(() => { if (!document.hidden) load({ quiet: true }); }, REFRESH_MS);
-  document.addEventListener('visibilitychange', () => windSway.update());
+  document.addEventListener('visibilitychange', () => { windSway.update(); compass.update(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { pause(); return; }
     if (Date.now() - S.lastLoad > 2 * 60e3) { if (S.loc?.gps) locate(); load({ quiet: true }); }
