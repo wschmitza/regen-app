@@ -48,7 +48,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 | | Schritt | Bemerkung |
 |---|---|---|
 | ⬜ | `@capacitor/geolocation` statt `navigator.geolocation` | Info.plist: `NSLocationWhenInUseUsageDescription` (deutscher Text) |
-| ⬜ | Lagesensor (Regentropfen folgen der Neigung) im WKWebView prüfen | ggf. `NSMotionUsageDescription` oder Funktion im nativen Build vereinfachen |
+| ⬜ | Lagesensor und Kompass (Tropfen folgen der Neigung, Windrose nach Norden) im WKWebView prüfen | ggf. `NSMotionUsageDescription` mit deutschem Hinweistext; Kompasswert (`webkitCompassHeading`) im nativen Build testen |
 | ⬜ | Hochformat sperren (Xcode: Supported Interface Orientations) | Wunsch des Nutzers |
 | ⬜ | Schalter „Querformat“ in den Einstellungen (Standard aus) | Nur im nativen Build sichtbar; in der PWA nicht sperrbar |
 | ⬜ | Regen-Alarm im nativen Build zunächst ausblenden | Web-Push funktioniert im WKWebView nicht |
@@ -108,5 +108,6 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-04 | Kompass-Ausrichtung der Windrose: Bewegungsfreigabe im nativen Build mitprüfen. |
 | 2026-12-03 | Hinweis: nativ mehr Platz unten als in der PWA (iOS-26-Fehler entfällt), Layout dann nachjustieren. |
 | 2026-12-03 | Dokument angelegt; Stand aus CLAUDE.md, Projektnotizen und Git-Historie (bis PR 23) zusammengeführt. |

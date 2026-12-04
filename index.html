@@ -65,6 +65,8 @@
         <!-- Windrose mit aktueller Windrichtung: nur ohne Niederschlag, blendet bei Regen langsam aus -->
         <div class="wind" id="wind">
         <svg viewBox="-62 -62 124 124" aria-hidden="true">
+          <!-- Kompass: dreht die ganze Rose samt Pfeil nach Norden (Einstellung, Standard aus) -->
+          <g id="windCompass">
           <g class="rose">
             <path d="M9.7 -38.8A40 40 0 0 1 38.8 -9.7M38.8 9.7A40 40 0 0 1 9.7 38.8M-9.7 38.8A40 40 0 0 1 -38.8 9.7M-38.8 -9.7A40 40 0 0 1 -9.7 -38.8"/>
             <path d="M5.9 -12.7L21.9 -21.9L12.7 -5.9M12.7 5.9L21.9 21.9L5.9 12.7M-5.9 12.7L-21.9 21.9L-12.7 5.9M-12.7 -5.9L-21.9 -21.9L-5.9 -12.7"/>
@@ -72,6 +74,7 @@
           </g>
           <g class="labels"><text x="0" y="-53">N</text><text x="54" y="0">O</text><text x="0" y="54">S</text><text x="-54" y="0">W</text></g>
           <g class="arrow" id="windArrow"><g id="windSway"><path class="shaft" d="M0 34V-26"/><path class="head" d="M0 -38L-7 -23H7Z"/></g><circle class="hub" r="3.6"/></g>
+          </g>
         </svg>
         </div>
         <div class="chart" id="chart" role="img" aria-label="Regen Minute für Minute"></div>
@@ -160,6 +163,10 @@
         <div class="row setting" id="tiltRow" hidden>
           <span id="tiltLabel">Tropfen folgen der Neigung</span>
           <button type="button" id="tiltSwitch" class="switch" role="switch" aria-checked="false" aria-labelledby="tiltLabel"><i></i></button>
+        </div>
+        <div class="row setting" id="compassRow" hidden>
+          <span id="compassLabel">Windrose nach Norden ausrichten</span>
+          <button type="button" id="compassSwitch" class="switch" role="switch" aria-checked="false" aria-labelledby="compassLabel"><i></i></button>
         </div>
       </div>
 
