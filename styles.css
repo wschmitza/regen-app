@@ -113,7 +113,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: inline-flex;
   align-items: center;
   gap: 0;
-  max-width: 75%;
+  min-width: 0;
   min-height: 44px;
   font-size: 1rem;
   font-weight: 600;
@@ -121,7 +121,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .loc-btn { display: inline-flex; align-items: center; min-width: 0; min-height: 44px; font-weight: inherit; }
 .loc #locName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--blue-text); }  /* Blau = antippbar (Ort wechseln) */
 /* Symbol und Temperatur: eigener Schalter für die Wetterdetails (Tippfläche mind. 44 pt hoch) */
-.wx-btn { flex: none; display: inline-flex; align-items: center; min-height: 44px; font-weight: inherit; border-radius: 8px; transition: opacity 0.15s; }
+/* hinter dem Ortsnamen mit Abstand (12 px Lücke zwischen den Tippflächen): große, eindeutige Tippfläche */
+.wx-btn { flex: none; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 1rem; font-weight: 500; border-radius: 999px; transition: opacity 0.15s; }
 .wx-btn:active { opacity: 0.5; }
 .wx-btn[hidden] { display: none; }
 .temp { flex: none; display: inline-flex; align-items: center; font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -129,10 +130,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .wx { width: 1.3em; height: 1.3em; margin-right: 0.22em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .wx .lit, .wx .dot { fill: currentColor; stroke: none; }
 .wx .ghost { opacity: 0.35; }
-.temp:not(:empty)::before { content: '\00a0·\00a0'; }
 /* Zahnrad rechts: öffnet die Einstellungen */
-.set { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; color: var(--label); }
-body.on-radar .loc, body.on-radar .set { background: var(--material); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.set { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; margin-right: -10px; color: var(--label); }
+body.on-radar .loc, body.on-radar .wx-btn, body.on-radar .set { background: var(--material); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
 /* Die Kapsel wächst nach außen (negativer Rand = Polster), damit Ortsname und Zahnrad
    auf beiden Seiten exakt an derselben Stelle bleiben wie auf „Jetzt“. */
 body.on-radar .loc { padding: 6px 12px; margin-left: -12px; border-radius: 999px; }

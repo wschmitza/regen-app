@@ -29,7 +29,7 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 - Wichtige Fehler (z. B. Aktualisieren fehlgeschlagen, Standort nicht freigegeben) erscheinen als Banner, das stehen bleibt, bis das Problem behoben ist oder es geschlossen wird.
 
 ## Wettersymbol
-- Oben neben der Temperatur ein Symbol der aktuellen Lage (Bright Sky): Sonne, Sonne mit Wolke, Wolke, Nebel, Regen, Schnee, Gewitter. Nachts Sterne (die Mondgrafik ist im Code erhalten und abschaltbar, `showMoon`). VoiceOver liest die Lage mit vor.
+- Oben hinter dem Ortsnamen (eigener Schalter): Symbol der aktuellen Lage mit Temperatur (Bright Sky): Sonne, Sonne mit Wolke, Wolke, Nebel, Regen, Schnee, Gewitter. Nachts Sterne (die Mondgrafik ist im Code erhalten und abschaltbar, `showMoon`). VoiceOver liest die Lage mit vor.
 - Tipp auf Symbol und Temperatur öffnet ein halbhohes Fenster mit UV-Index (aktuell und Tageshöchstwert), Luftfeuchtigkeit mit Taupunkt sowie Sonnen- und Mondauf- und -untergang und der aktuellen Mondphase (Grafik, Beleuchtung, nächster Vollmond). Sonnen- und Mondzeiten berechnet das Gerät selbst. Der Ortsname führt weiter zu Ort und Einstellungen. UV-Index vorläufig von Open-Meteo (nur beim Öffnen abgefragt, frei nur für nicht-kommerzielle Nutzung; für den Store ist Apple WeatherKit vorgesehen).
 
 ## Windrose
