@@ -4,7 +4,7 @@ import {
 } from './radar.js';
 import { spruch, ueberschrift } from './sprueche.js';
 import { rainWindow } from './window-rain.js';
-import { weatherSymbol } from './wetter-symbol.js';
+import { weatherSymbol, sunTimes } from './wetter-symbol.js';
 
 const $ = (s) => document.querySelector(s);
 const store = {
@@ -431,7 +431,9 @@ async function loadTemp(lat, lon, signal) {
     const dir = pick('wind_direction'), speed = pick('wind_speed'), gust = pick('wind_gust_speed');
     S.wind = typeof speed === 'number' ? { dir: typeof dir === 'number' ? dir : null, speed, gust: gust ?? null } : null;
     S.icon = typeof w.icon === 'string' ? w.icon : null;
+    S.wx = w;
     renderHeaderWeather();
+    if ($('#wxSheet').open) renderWxSheet();
   } catch { /* Temperatur und Wind sind Beiwerk */ }
 }
 
@@ -442,9 +444,92 @@ function renderHeaderWeather() {
   const pos = S.loc?.exact || S.loc;
   const wx = weatherSymbol(S.icon, { lat: pos?.lat, lon: pos?.lon });
   el.innerHTML = (wx ? wx.svg : '') + (typeof t === 'number' ? `${Math.round(t)}°` : '');
+  $('#wxBtn').hidden = !el.innerHTML;
   const name = $('#locName').textContent;
-  const parts = [name, wx?.label, typeof t === 'number' ? `${Math.round(t)} Grad` : null].filter(Boolean);
-  $('#locBtn').setAttribute('aria-label', `${parts.join(', ')}. Ort und Einstellungen`);
+  $('#locBtn').setAttribute('aria-label', `${name}. Ort und Einstellungen`);
+  const parts = [wx?.label, typeof t === 'number' ? `${Math.round(t)} Grad` : null].filter(Boolean);
+  $('#wxBtn').setAttribute('aria-label', `${parts.join(', ')}. Wetterdetails`);
+}
+
+// ---------------------------------------------------------------------------
+// Wetterdetails (halbhohes Blatt nach Tipp auf Symbol und Temperatur)
+// Bright Sky (DWD): Luftfeuchte, Taupunkt. Sonnenzeiten: auf dem Gerät berechnet.
+// UV-Index: nicht in Bright Sky – vorläufig Open-Meteo (frei nur für nicht-kommerzielle Nutzung; für den
+// Store-Build ist Apple WeatherKit vorgesehen, siehe docs/APP-STORE-ROADMAP.md, R3). Abfrage nur beim Öffnen.
+const UV_TTL = 20 * 60e3;
+let uv = null; // {key, t, now, max} | {key, t, error: true}
+
+const uvLevel = (v) => (v < 3 ? 'niedrig' : v < 6 ? 'mäßig' : v < 8 ? 'hoch' : v < 11 ? 'sehr hoch' : 'extrem');
+
+async function loadUv() {
+  if (!S.loc) return;
+  const { lat, lon } = S.loc;   // gerundete Position, wie bei allen Abfragen
+  const key = `${lat},${lon}`;
+  if (uv && uv.key === key && Date.now() - uv.t < UV_TTL && !uv.error) return;
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=uv_index&daily=uv_index_max&forecast_days=1&timezone=auto`);
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    uv = { key, t: Date.now(), now: j.current?.uv_index, max: j.daily?.uv_index_max?.[0] };
+  } catch {
+    uv = { key, t: Date.now(), error: true };
+  }
+  if ($('#wxSheet').open) renderWxSheet();
+}
+
+function openWxSheet() {
+  const d = $('#wxSheet');
+  renderWxSheet();
+  if (!d.open) d.showModal();
+  $('#wxTitle').focus();
+  loadUv();
+}
+
+function tile(title, value, note = '', label = '') {
+  return `<div class="tile" role="group" aria-label="${title}: ${label || value}${note ? `, ${note}` : ''}">`
+    + `<div class="tile-title" aria-hidden="true">${title}</div><div class="tile-value" aria-hidden="true">${value}</div>`
+    + `<div class="tile-note" aria-hidden="true">${note}</div></div>`;
+}
+
+function renderWxSheet() {
+  const w = S.wx || {};
+  const pos = S.loc?.exact || S.loc;
+  const sym = weatherSymbol(S.icon, { lat: pos?.lat, lon: pos?.lon });
+  const t = S.temp;
+  $('#wxTitle').textContent = S.loc?.name || 'Mein Standort';
+  $('#wxNow').innerHTML = (sym ? sym.svg : '') + `<span>${typeof t === 'number' ? `${Math.round(t)}°` : ''}</span>`
+    + (sym ? `<span class="wx-now-label">${sym.label[0].toUpperCase() + sym.label.slice(1)}</span>` : '');
+  const tiles = [];
+
+  // UV-Index
+  const uvKey = S.loc ? `${S.loc.lat},${S.loc.lon}` : '';
+  if (!uv || uv.key !== uvKey) tiles.push(tile('UV-Index', '<span class="skeleton"></span>', '', 'wird geladen'));
+  else if (uv.error || typeof uv.now !== 'number') tiles.push(tile('UV-Index', '–', 'nicht verfügbar'));
+  else {
+    const v = Math.round(uv.now);
+    const max = typeof uv.max === 'number' ? Math.round(uv.max) : null;
+    tiles.push(tile('UV-Index', `${v} <small>${uvLevel(v)}</small>`, max != null ? `heute max. ${max}` : '', `${v}, ${uvLevel(v)}`));
+  }
+
+  // Luftfeuchtigkeit
+  const rh = w.relative_humidity;
+  tiles.push(typeof rh === 'number'
+    ? tile('Luftfeuchtigkeit', `${Math.round(rh)} %`, typeof w.dew_point === 'number' ? `Taupunkt ${Math.round(w.dew_point)}°` : '', `${Math.round(rh)} Prozent`)
+    : tile('Luftfeuchtigkeit', '–'));
+
+  // Sonnenauf- und -untergang
+  const sun = pos?.lat != null ? sunTimes(new Date(), pos.lat, pos.lon) : null;
+  if (sun) {
+    const len = Math.round((sun.set - sun.rise) / 60e3);
+    tiles.push(tile('Sonnenaufgang', fmtTime(sun.rise), `Tag ${Math.floor(len / 60)} Std ${len % 60} Min`, `${fmtTime(sun.rise)} Uhr`));
+    const now = Date.now();
+    const rest = Math.round((sun.set - now) / 60e3);
+    const note = now < sun.rise ? '' : rest > 0 ? `in ${fmtDur(rest)}` : 'bereits untergegangen';
+    tiles.push(tile('Sonnenuntergang', fmtTime(sun.set), note, `${fmtTime(sun.set)} Uhr`));
+  }
+
+  $('#wxTiles').innerHTML = tiles.join('');
+  $('#wxSource').textContent = 'Wetterdaten: DWD über Bright Sky · UV-Index: Open-Meteo (CC BY 4.0) · Sonnenzeiten auf dem Gerät berechnet.';
 }
 
 // ---------------------------------------------------------------------------
@@ -510,8 +595,7 @@ function openSheet() {
 }
 
 // Sheet mit Animation schließen (Fertig, Wischen, Tippen auf den Hintergrund, Esc).
-function closeSheet() {
-  const d = $('#locSheet');
+function closeSheet(d = $('#locSheet')) {
   if (!d.open || d.classList.contains('closing')) return;
   d.classList.add('closing');
   const done = () => {
@@ -525,8 +609,7 @@ function closeSheet() {
 }
 
 // Wischen nach unten an Griff und Titel schließt das Sheet (HIG „Sheets“).
-function setupSheetGestures() {
-  const d = $('#locSheet');
+function setupSheetGestures(d, handles) {
   let id = null, y0 = 0, dy = 0, t0 = 0;
   const start = (e) => {
     if (e.target.closest('button')) return; // „Fertig“ bleibt antippbar
@@ -544,22 +627,25 @@ function setupSheetGestures() {
     id = null;
     d.classList.remove('dragging');
     const speed = dy / Math.max(1, e.timeStamp - t0);
-    if (dy > 120 || (speed > 0.6 && dy > 30)) closeSheet();
+    if (dy > 120 || (speed > 0.6 && dy > 30)) closeSheet(d);
     else d.style.transform = '';
   };
-  for (const el of [$('#sheetBar'), $('#setTitle')]) {
+  for (const el of handles) {
     el.addEventListener('pointerdown', start);
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
   }
-  d.addEventListener('click', (e) => { if (e.target === d && e.clientY < d.getBoundingClientRect().top) closeSheet(); });
-  d.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(); });
-  d.querySelector('.done').addEventListener('click', (e) => { e.preventDefault(); closeSheet(); });
+  d.addEventListener('click', (e) => { if (e.target === d && e.clientY < d.getBoundingClientRect().top) closeSheet(d); });
+  d.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(d); });
+  d.querySelector('.done').addEventListener('click', (e) => { e.preventDefault(); closeSheet(d); });
 }
 
 function setupSheet() {
-  setupSheetGestures();
+  setupSheetGestures($('#locSheet'), [$('#sheetBar'), $('#setTitle')]);
+  const wx = $('#wxSheet');
+  setupSheetGestures(wx, [wx.querySelector('.sheet-bar'), $('#wxTitle'), $('#wxNow')]);
+  $('#wxBtn').addEventListener('click', openWxSheet);
   $('#locBtn').addEventListener('click', openSheet);
   $('#setBtn').addEventListener('click', openSheet);
   $('#useGps').addEventListener('click', () => { $('#locSheet').close(); locate({ interactive: true }); });

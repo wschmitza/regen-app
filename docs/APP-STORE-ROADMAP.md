@@ -71,7 +71,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 | ⬜ | Pull-to-Refresh | |
 | ⬜ | Banner statt Toast bei wichtigen Fehlern | |
 | ⬜ | Radar-Tab-Icon ggf. durch SF Symbol ersetzen | |
-| ⬜ | Idee: Detailfenster (halbhohes Sheet, Tipp auf Wettersymbol) mit Luftfeuchte, UV-Index, Sonnenauf-/-untergang | Luftfeuchte aus Bright Sky, Sonnenzeiten auf dem Gerät berechnet; UV-Index nicht in Bright Sky → Apple WeatherKit (siehe R3), nicht Open-Meteo |
+| 🔄 | Detailfenster (halbhohes Sheet, Tipp auf Wettersymbol) mit UV-Index, Luftfeuchte, Sonnenauf-/-untergang | In der PWA umgesetzt (2026-12-05). Luftfeuchte aus Bright Sky, Sonnenzeiten auf dem Gerät berechnet; UV-Index vorläufig Open-Meteo → im Store-Build auf Apple WeatherKit umstellen (R3) |
 | ⬜ | Später: Widget (WidgetKit, Swift) „Regen ab …“ | Größter Mehrwert gegenüber der PWA, eigener Swift-Aufwand |
 | ⬜ | Idee zurückgestellt: animierte Amsel auf dem Jetzt-Bildschirm (nur in der App, nicht im Widget) | |
 
@@ -112,6 +112,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-05 | Detailfenster als Prototyp in der PWA (UV-Index vorläufig über Open-Meteo). |
 | 2026-12-05 | Open-Meteo-Kosten recherchiert (R3, E5); Ersatz durch Apple MapKit/WeatherKit empfohlen; neues Risiko R6 (BigDataCloud); Idee Detailfenster in 3.4. |
 | 2026-12-04 | Kompass-Ausrichtung der Windrose: Bewegungsfreigabe im nativen Build mitprüfen. |
 | 2026-12-03 | Hinweis: nativ mehr Platz unten als in der PWA (iOS-26-Fehler entfällt), Layout dann nachjustieren. |

@@ -30,6 +30,7 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 
 ## Wettersymbol
 - Oben neben der Temperatur ein Symbol der aktuellen Lage (Bright Sky): Sonne, Sonne mit Wolke, Wolke, Nebel, Regen, Schnee, Gewitter. Nachts der Mond in seiner echten Phase (Sichel, Halbmond, Dreiviertel, Vollmond), aber nur, wenn er über dem Horizont steht, sonst Sterne. Phase und Mondhöhe berechnet das Gerät selbst, ohne weiteren Dienst. VoiceOver liest die Lage mit vor.
+- Tipp auf Symbol und Temperatur öffnet ein halbhohes Fenster mit UV-Index (aktuell und Tageshöchstwert), Luftfeuchtigkeit mit Taupunkt sowie Sonnenauf- und -untergang. Der Ortsname führt weiter zu Ort und Einstellungen. UV-Index vorläufig von Open-Meteo (nur beim Öffnen abgefragt, frei nur für nicht-kommerzielle Nutzung; für den Store ist Apple WeatherKit vorgesehen).
 
 ## Windrose
 - Ohne Niederschlag zeigt der Graph eine Windrose mit aktueller Windrichtung (Pfeil = wohin der Wind weht) und Windgeschwindigkeit (Bright Sky). Der Zeiger pendelt sanft um seine Achse; bei Regen blendet die Windrose aus.
