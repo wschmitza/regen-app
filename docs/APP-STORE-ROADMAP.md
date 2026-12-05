@@ -3,7 +3,7 @@
 Zentrales Arbeitsdokument für den Weg von der PWA zur nativen iOS-App (TestFlight → App Store).
 Jede Sitzung setzt hier an und hält den Stand aktuell.
 
-**Stand:** 2026-12-03 · **Phase:** Vorbereitung (noch kein nativer Code im Repository)
+**Stand:** 2026-12-05 · **Phase:** Vorbereitung (noch kein nativer Code im Repository)
 
 Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nutzers nötig · ⚠️ Risiko
 
@@ -14,7 +14,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 | | Punkt | Fundstelle |
 |---|---|---|
 | ✅ | PWA läuft auf dem iPhone (GitHub Pages, „Zum Home-Bildschirm“) | `README.md` |
-| ✅ | Datenquellen ohne API-Schlüssel: DWD-Radar über Bright Sky, OSM-Karte, Open-Meteo (Ortssuche), BigDataCloud (Ortsname) | `app.js` |
+| ✅ | Datenquellen ohne API-Schlüssel: DWD-Radar, Temperatur, Wind, Wetterlage über Bright Sky; OSM-Karte; Open-Meteo (Ortssuche); BigDataCloud (Ortsname) | `app.js` |
 | ✅ | Datenschutz durch Technik: GPS wird auf dem Gerät auf 0,01° (≈ 1 km) gerundet, bevor es das Gerät verlässt | `app.js`, `README.md` |
 | ✅ | Design nach Apple HIG: Kontrast, Dynamic Type, Tap-Targets, Reduce Motion, Tab-Leiste, Einstellungen als Sheet (PR 13/14) | `styles.css`, `index.html` |
 | ✅ | Regenanimation „Fenster“, abschaltbar; Lagesensor optional | `window-rain.js` |
@@ -29,7 +29,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 | E2 | **Bundle-ID** | Endgültig, nach dem ersten Upload nicht mehr änderbar. Vorschlag: `io.github.wschmitza.regenzeit` oder eine eigene Domain. |
 | E3 | **Datenschutz-URL** | Pflicht für TestFlight (externe Tester) und App Store. Naheliegend: `datenschutz.html` auf GitHub Pages. |
 | E4 | **Händlerstatus nach EU-DSA** | Apple fragt beim Veröffentlichen in der EU ab, ob der Anbieter „Trader“ ist. Wenn ja: Anschrift, Telefon, E-Mail werden im Store öffentlich angezeigt. |
-| E5 | **Preis / Monetarisierung** | Kostenlos ohne Werbung vereinfacht vieles (siehe Risiko R3 zu Open-Meteo). |
+| E5 | **Preis / Monetarisierung** | Ziel des Nutzers: kommerzielle Nutzung. Kaufpreis, Abo oder Werbung machen Open-Meteo kostenpflichtig (siehe R3); kostenlos ohne Werbung, ggf. mit Spende, wäre dort kostenfrei. |
 | E6 | **Name im Store** | „Regenzeit“ auf Verfügbarkeit im App Store prüfen; Untertitel z. B. „Regen auf die Minute“. |
 
 ## 3. Technische Schritte
@@ -42,6 +42,8 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 | ⬜ | Service Worker im nativen Build nicht registrieren | WKWebView unter `capacitor://` braucht ihn nicht |
 | ⬜ | Erkennung „läuft nativ“ (`Capacitor.isNativePlatform()`) als Weiche für alle folgenden Punkte | |
 | ⬜ | CORS der Datendienste mit Herkunft `capacitor://localhost` testen | Bright Sky, Open-Meteo, BigDataCloud, OSM-Kacheln |
+| ⬜ | Ortssuche nativ über Apple MapKit (`MKLocalSearch`) statt Open-Meteo-Geocoding | Kostenlos, kein Schlüssel; beseitigt R3 für die Ortssuche. In der PWA bleibt Open-Meteo |
+| ⬜ | Ortsname nativ über Apple (`CLGeocoder`) statt BigDataCloud | Kostenlos; erspart die Prüfung der BigDataCloud-Bedingungen (R6) |
 | ⬜ | Layout unten im nativen Build prüfen | Die PWA unter iOS 26 verliert unten Platz (WebKit-Fehler im Vollbildmodus); nativ entfällt das. Der Graph wächst automatisch mit (150–320 px, Windrose max. 230 px) – ggf. Obergrenzen und Abstand zur Tab-Leiste nachjustieren |
 
 ### 3.2 Gerätefunktionen
@@ -69,6 +71,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 | ⬜ | Pull-to-Refresh | |
 | ⬜ | Banner statt Toast bei wichtigen Fehlern | |
 | ⬜ | Radar-Tab-Icon ggf. durch SF Symbol ersetzen | |
+| 🔄 | Detailfenster (halbhohes Sheet, Tipp auf Wettersymbol) mit UV-Index, Luftfeuchte, Sonnenauf-/-untergang | In der PWA umgesetzt (2026-12-05). Luftfeuchte aus Bright Sky, Sonnenzeiten auf dem Gerät berechnet; UV-Index vorläufig Open-Meteo → im Store-Build auf Apple WeatherKit umstellen (R3) |
 | ⬜ | Später: Widget (WidgetKit, Swift) „Regen ab …“ | Größter Mehrwert gegenüber der PWA, eigener Swift-Aufwand |
 | ⬜ | Idee zurückgestellt: animierte Amsel auf dem Jetzt-Bildschirm (nur in der App, nicht im Widget) | |
 
@@ -89,9 +92,10 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 |---|---|---|
 | R1 | **Ablehnung nach Guideline 4.2 (Minimum Functionality)**: Apple lehnt Apps ab, die nur eine Website verpacken. | Native Funktionen nutzen (Standort nativ, Haptik, APNs-Alarm, mittelfristig Widget); App vollständig offline startfähig. |
 | R2 | **OSM-Kachelserver** (`tile.openstreetmap.org`): Nutzungsrichtlinie der OSMF begrenzt die Nutzung durch Apps und verlangt u. a. korrekte Quellenangabe. | Richtlinie vor dem Store-Start prüfen; Alternative: Kachel-Anbieter mit klaren Bedingungen. |
-| R3 | **Open-Meteo**: freie API nur für nicht-kommerzielle Nutzung. | Bei kostenloser App ohne Werbung unkritisch; sonst kommerziellen Tarif prüfen. |
+| R3 | **Open-Meteo**: freie API nur für nicht-kommerzielle Nutzung. Kommerziell = Abo, Werbung, Kaufpreis, kommerzielle Produkte; Spenden sind erlaubt. Tarife (Stand 2026-12-05): Standard 29 USD/Monat (1 Mio. Abfragen, kommerzielle Lizenz), Professional 99 USD/Monat (5 Mio.); monatlich kündbar, Schweizer Recht, Quellenangabe CC BY 4.0 Pflicht. Heute nur für die Ortssuche genutzt (wenige Abfragen). | **Empfehlung:** Open-Meteo im nativen Build ganz ersetzen – Ortssuche über Apple MapKit (3.1), zusätzliche Wetterwerte wie UV-Index über **Apple WeatherKit** (500.000 Abfragen/Monat im Developer Program enthalten; Apple-Quellenangabe und signierter Schlüssel nötig, ggf. über den Cloudflare Worker). Nur falls doch Open-Meteo: Tarif Standard reicht für ca. 6.500 täglich aktive Nutzer (bei 5 Öffnungen/Tag). |
 | R4 | **Abhängigkeit von Bright Sky** (freier Dienst, keine Zusage zur Verfügbarkeit). | Fehlerzustand sauber anzeigen; langfristig DWD-Daten ggf. selbst aufbereiten. |
 | R5 | **Web-Push entfällt im nativen Build** → Funktionsverlust bis APNs fertig. | In TestFlight bewusst ohne Alarm starten (siehe 3.2). |
+| R6 | **BigDataCloud** (Ortsname aus GPS): Bedingungen für kommerzielle Nutzung noch nicht geprüft. | Im nativen Build durch Apple `CLGeocoder` ersetzen (3.1); sonst Bedingungen vor dem Store-Start prüfen. |
 
 ## 6. Reihenfolge (Vorschlag)
 
@@ -108,6 +112,8 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-05 | Detailfenster als Prototyp in der PWA (UV-Index vorläufig über Open-Meteo). |
+| 2026-12-05 | Open-Meteo-Kosten recherchiert (R3, E5); Ersatz durch Apple MapKit/WeatherKit empfohlen; neues Risiko R6 (BigDataCloud); Idee Detailfenster in 3.4. |
 | 2026-12-04 | Kompass-Ausrichtung der Windrose: Bewegungsfreigabe im nativen Build mitprüfen. |
 | 2026-12-03 | Hinweis: nativ mehr Platz unten als in der PWA (iOS-26-Fehler entfällt), Layout dann nachjustieren. |
 | 2026-12-03 | Dokument angelegt; Stand aus CLAUDE.md, Projektnotizen und Git-Historie (bis PR 23) zusammengeführt. |

@@ -110,3 +110,26 @@ export function weatherSymbol(icon, { lat, lon, date = new Date() } = {}) {
     label,
   };
 }
+
+// --- Sonnenauf- und -untergang (Formeln nach SunCalc, Genauigkeit ~1 Min) ------
+const J2000 = 2451545;
+/** @returns {{rise: Date, set: Date} | null}  null bei Polartag/-nacht */
+export function sunTimes(date, lat, lon) {
+  const e = RAD * 23.4397;
+  const lw = RAD * -lon, phi = RAD * lat;
+  const d = date / 86400000 - 0.5 + 2440588 - J2000;
+  const n = Math.round(d - 0.0009 - lw / (2 * Math.PI));
+  const ds = 0.0009 + lw / (2 * Math.PI) + n;
+  const M = RAD * (357.5291 + 0.98560028 * ds);
+  const C = RAD * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+  const L = M + C + RAD * 102.9372 + Math.PI;
+  const dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const transit = (x) => J2000 + x + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+  const cosW = (Math.sin(RAD * -0.833) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec));
+  if (cosW < -1 || cosW > 1) return null;
+  const w = Math.acos(cosW);
+  const jNoon = transit(ds);
+  const jSet = transit(0.0009 + (w + lw) / (2 * Math.PI) + n);
+  const toDate = (j) => new Date((j + 0.5 - 2440588) * 86400000);
+  return { rise: toDate(jNoon - (jSet - jNoon)), set: toDate(jSet) };
+}

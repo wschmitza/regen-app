@@ -30,9 +30,11 @@
   <canvas class="pane" aria-hidden="true"></canvas>
 
   <header class="top">
-    <button id="locBtn" class="loc" aria-label="Ort und Einstellungen">
-      <span id="locName">Standort …</span><span id="temp" class="temp"></span>
-    </button>
+    <!-- Ortsname → Ort und Einstellungen; Wettersymbol und Temperatur → Wetterdetails -->
+    <div class="loc">
+      <button id="locBtn" class="loc-btn" aria-label="Ort und Einstellungen"><span id="locName">Standort …</span></button>
+      <button id="wxBtn" class="wx-btn" aria-label="Wetterdetails" hidden><span id="temp" class="temp"></span></button>
+    </div>
     <button id="setBtn" class="set" aria-label="Einstellungen">
       <!-- Zahnrad als Umriss (Strichstärke passt zur Schrift), eigene Zeichnung im Stil der Symbolik von iOS -->
       <svg class="gear" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9.72 4.64 10.27 1.95h3.46l.55 2.69 1.31.55 2.3-1.52 2.44 2.44-1.52 2.3.55 1.31 2.69.55v3.46l-2.69.55-.55 1.31 1.52 2.3-2.44 2.44-2.3-1.52-1.31.55-.55 2.69h-3.46l-.55-2.69-1.31-.55-2.3 1.52-2.44-2.44 1.52-2.3-.55-1.31-2.69-.55v-3.46l2.69-.55.55-1.31-1.52-2.3 2.44-2.44 2.3 1.52Z"/><circle cx="12" cy="12" r="3.2"/></svg>
@@ -118,6 +120,20 @@
     </button>
     <span class="pill" aria-hidden="true"></span>
   </nav>
+
+  <!-- Wetterdetails: halbhohes Blatt (HIG „Sheets“, mittlere Höhe) -->
+  <dialog id="wxSheet" class="sheet compact" aria-labelledby="wxTitle">
+    <div class="sheet-inner">
+      <div class="sheet-bar">
+        <span class="grabber" aria-hidden="true"></span>
+        <button type="button" class="done">Fertig</button>
+      </div>
+      <h2 id="wxTitle" tabindex="-1">Wetter</h2>
+      <p id="wxNow" class="wx-now"></p>
+      <div id="wxTiles" class="tiles"></div>
+      <p id="wxSource" class="group-note"></p>
+    </div>
+  </dialog>
 
   <dialog id="locSheet" class="sheet" aria-labelledby="setTitle">
     <form method="dialog" class="sheet-inner" id="locForm">
