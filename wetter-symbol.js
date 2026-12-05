@@ -61,23 +61,24 @@ const PHASE_NAMES = [
   [0.03, 'Neumond'], [0.22, 'zunehmende Mondsichel'], [0.28, 'zunehmender Halbmond'], [0.47, 'zunehmender Mond'],
   [0.53, 'Vollmond'], [0.72, 'abnehmender Mond'], [0.78, 'abnehmender Halbmond'], [0.97, 'abnehmende Mondsichel'], [1.01, 'Neumond'],
 ];
-const phaseName = (p) => PHASE_NAMES.find(([lim]) => p < lim)[1];
+export const phaseName = (p) => PHASE_NAMES.find(([lim]) => p < lim)[1];
 
 /**
  * @param {string} icon  Bright-Sky-Kennung (clear-day, partly-cloudy-night, cloudy, fog, rain, …)
  * @returns {{svg: string, label: string} | null}
  */
-export function weatherSymbol(icon, { lat, lon, date = new Date() } = {}) {
+export function weatherSymbol(icon, { lat, lon, date = new Date(), showMoon = false } = {}) {
   if (!icon) return null;
   const p = moonPhase(date);
-  const moonUp = lat != null && moonAltitude(date, lat, lon) > -0.5;
+  // Mondgrafik im Symbol derzeit aus (Mond steht im Detailfenster); mit showMoon: true wieder aktiv.
+  const moonUp = showMoon && lat != null && moonAltitude(date, lat, lon) > -0.5;
   let body, label;
   switch (icon) {
     case 'clear-day':
       body = sun(12, 12, 4.2); label = 'sonnig'; break;
     case 'clear-night':
       if (moonUp) { body = moon(12, 12, 7.5, p); label = `klar, ${phaseName(p)}`; }
-      else { body = star(9, 9, 3.2) + star(16.5, 15.5, 2.3); label = 'klare Nacht'; }
+      else { body = star(9, 9, 3.2) + star(16.5, 15.5, 2.3); label = 'klar'; }
       break;
     case 'partly-cloudy-day':
       body = behindCloud(sun(16, 8.5, 3.2)); label = 'teils bewölkt'; break;
@@ -132,4 +133,48 @@ export function sunTimes(date, lat, lon) {
   const jSet = transit(0.0009 + (w + lw) / (2 * Math.PI) + n);
   const toDate = (j) => new Date((j + 0.5 - 2440588) * 86400000);
   return { rise: toDate(jNoon - (jSet - jNoon)), set: toDate(jSet) };
+}
+
+/** Mondgrafik allein (z. B. für die Kachel „Mondphase“) */
+export const moonSvg = (p = moonPhase()) =>
+  `<svg class="wx" viewBox="0 0 24 24" aria-hidden="true">${moon(12, 12, 9, p)}</svg>`;
+/** beleuchteter Anteil der Mondscheibe 0…1 */
+export const moonIllumination = (p = moonPhase()) => illumination(p);
+/** nächster Vollmond ab date */
+export function nextFullMoon(date = new Date()) {
+  const p = moonPhase(date);
+  const days = (((0.5 - p) + 1) % 1) * SYNODIC;
+  return new Date(+date + days * 86400000);
+}
+
+// --- Mondauf- und -untergang (Verfahren nach SunCalc: stündliche Höhen, quadratisch interpoliert) ---
+const refraction = (h) => (h < 0 ? 0 : 0.0002967 / Math.tan(h * RAD + 0.00312536 / (h * RAD + 0.08901179)) / RAD);
+/** @returns {{rise: Date|null, set: Date|null, alwaysUp?: boolean, alwaysDown?: boolean}} für den Kalendertag von date (Ortszeit des Geräts) */
+export function moonTimes(date, lat, lon) {
+  const t = new Date(date); t.setHours(0, 0, 0, 0);
+  const hc = 0.133;
+  const alt = (h) => { const a = moonAltitude(new Date(+t + h * 3600000), lat, lon); return a + refraction(a) - hc; };
+  let h0 = alt(0), rise = null, set = null, ye = 0;
+  for (let i = 1; i <= 24; i += 2) {
+    const h1 = alt(i), h2 = alt(i + 1);
+    const a = (h0 + h2) / 2 - h1, b = (h2 - h0) / 2;
+    const xe = -b / (2 * a); ye = (a * xe + b) * xe + h1;
+    const d = b * b - 4 * a * h1;
+    let roots = 0, x1 = 0, x2 = 0;
+    if (d >= 0) {
+      const dx = Math.sqrt(d) / (Math.abs(a) * 2);
+      x1 = xe - dx; x2 = xe + dx;
+      if (Math.abs(x1) <= 1) roots++;
+      if (Math.abs(x2) <= 1) roots++;
+      if (x1 < -1) x1 = x2;
+    }
+    if (roots === 1) { if (h0 < 0) rise = i + x1; else set = i + x1; }
+    else if (roots === 2) { rise = i + (ye < 0 ? x2 : x1); set = i + (ye < 0 ? x1 : x2); }
+    if (rise != null && set != null) break;
+    h0 = h2;
+  }
+  const at = (h) => (h == null ? null : new Date(+t + h * 3600000));
+  const r = { rise: at(rise), set: at(set) };
+  if (rise == null && set == null) r[ye > 0 ? 'alwaysUp' : 'alwaysDown'] = true;
+  return r;
 }
