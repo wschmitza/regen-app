@@ -4,7 +4,7 @@ import {
 } from './radar.js';
 import { spruch, ueberschrift } from './sprueche.js';
 import { rainWindow } from './window-rain.js';
-import { weatherSymbol, sunTimes } from './wetter-symbol.js';
+import { weatherSymbol, sunTimes, moonTimes, moonPhase, phaseName, moonSvg, moonIllumination, nextFullMoon } from './wetter-symbol.js';
 
 const $ = (s) => document.querySelector(s);
 const store = {
@@ -528,8 +528,25 @@ function renderWxSheet() {
     tiles.push(tile('Sonnenuntergang', fmtTime(sun.set), note, `${fmtTime(sun.set)} Uhr`));
   }
 
+  // Mond: Auf-/Untergang heute, Phase (Grafik aus dem früheren Kopfzeilen-Symbol)
+  if (pos?.lat != null) {
+    const mt = moonTimes(new Date(), pos.lat, pos.lon);
+    const none = mt.alwaysUp ? 'heute ganztägig sichtbar' : mt.alwaysDown ? 'heute nicht sichtbar' : '';
+    tiles.push(mt.rise ? tile('Mondaufgang', fmtTime(mt.rise), '', `${fmtTime(mt.rise)} Uhr`) : tile('Mondaufgang', '–', none || 'heute kein Aufgang'));
+    tiles.push(mt.set ? tile('Monduntergang', fmtTime(mt.set), '', `${fmtTime(mt.set)} Uhr`) : tile('Monduntergang', '–', none || 'heute kein Untergang'));
+  }
+  const p = moonPhase();
+  const pct = Math.round(moonIllumination(p) * 100);
+  const full = nextFullMoon();
+  const fullStr = full.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
+  const nm = phaseName(p);
+  const isFull = nm === 'Vollmond';
+  tiles.push(`<div class="tile wide moon-tile" role="group" aria-label="Mondphase: ${nm}, ${pct} Prozent beleuchtet${isFull ? '' : `, nächster Vollmond ${fullStr}`}">`
+    + `${moonSvg(p)}<div aria-hidden="true"><div class="tile-title">Mondphase</div><div class="moon-name">${nm}</div>`
+    + `<div class="tile-note">${pct} % beleuchtet${isFull ? '' : ` · Vollmond ${fullStr}`}</div></div></div>`);
+
   $('#wxTiles').innerHTML = tiles.join('');
-  $('#wxSource').textContent = 'Wetterdaten: DWD über Bright Sky · UV-Index: Open-Meteo (CC BY 4.0) · Sonnenzeiten auf dem Gerät berechnet.';
+  $('#wxSource').textContent = 'Wetterdaten: DWD über Bright Sky · UV-Index: Open-Meteo (CC BY 4.0) · Sonnen- und Mondzeiten auf dem Gerät berechnet.';
 }
 
 // ---------------------------------------------------------------------------
