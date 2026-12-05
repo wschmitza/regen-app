@@ -50,7 +50,13 @@ function moon(cx, cy, r, p) {
   const lit = illumination(p) < 0.03 ? '' : `<path class="lit" d="M${top}${limb}${term}Z"/>`;
   return `<circle class="ghost" cx="${cx}" cy="${cy}" r="${r}"/>${lit}`;
 }
-const star = (cx, cy, s) => `<path d="M${cx} ${cy - s}L${cx} ${cy + s}M${cx - s} ${cy}L${cx + s} ${cy}"/>`;
+/** Funkelstern mit vier schlanken, nach innen geschwungenen Spitzen (gefüllt) */
+const star = (cx, cy, r) => {
+  const k = r * 0.07, f = (v) => +v.toFixed(2);
+  const [t, b, l, rt] = [f(cy - r), f(cy + r), f(cx - r), f(cx + r)];
+  return `<path class="lit" d="M${cx} ${t}Q${f(cx + k)} ${f(cy - k)} ${rt} ${cy}Q${f(cx + k)} ${f(cy + k)} ${cx} ${b}`
+    + `Q${f(cx - k)} ${f(cy + k)} ${l} ${cy}Q${f(cx - k)} ${f(cy - k)} ${cx} ${t}Z"/>`;
+};
 
 /** Etwas hinter einer Wolke: per Maske ausgespart, damit es auf jedem Hintergrund passt */
 const behindCloud = (inner, cloud = CLOUD) =>
@@ -78,12 +84,12 @@ export function weatherSymbol(icon, { lat, lon, date = new Date(), showMoon = fa
       body = sun(12, 12, 4.2); label = 'sonnig'; break;
     case 'clear-night':
       if (moonUp) { body = moon(12, 12, 7.5, p); label = `klar, ${phaseName(p)}`; }
-      else { body = star(9, 9, 3.2) + star(16.5, 15.5, 2.3); label = 'klar'; }
+      else { body = star(9.5, 9.5, 6.5) + star(17.5, 17, 3.6); label = 'klar'; }
       break;
     case 'partly-cloudy-day':
       body = behindCloud(sun(16, 8.5, 3.2)); label = 'teils bewölkt'; break;
     case 'partly-cloudy-night':
-      body = moonUp ? behindCloud(moon(16, 8.5, 5, p)) : behindCloud(star(16.5, 7, 2.6));
+      body = moonUp ? behindCloud(moon(16, 8.5, 5, p)) : behindCloud(star(18, 5.2, 4.2));
       label = moonUp ? `teils bewölkt, ${phaseName(p)}` : 'teils bewölkt';
       break;
     case 'cloudy':
