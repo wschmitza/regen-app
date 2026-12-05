@@ -30,11 +30,12 @@
   <canvas class="pane" aria-hidden="true"></canvas>
 
   <header class="top">
-    <!-- Ortsname → Ort und Einstellungen; Wettersymbol und Temperatur → Wetterdetails -->
+    <!-- Ortsname → Ort und Einstellungen -->
     <div class="loc">
       <button id="locBtn" class="loc-btn" aria-label="Ort und Einstellungen"><span id="locName">Standort …</span></button>
-      <button id="wxBtn" class="wx-btn" aria-label="Wetterdetails" hidden><span id="temp" class="temp"></span></button>
     </div>
+    <!-- rechts: Wetter (eigene, deutlich abgesetzte Tippfläche) und Zahnrad -->
+    <button id="wxBtn" class="wx-btn" aria-label="Wetterdetails" hidden><span id="temp" class="temp"></span></button>
     <button id="setBtn" class="set" aria-label="Einstellungen">
       <!-- Zahnrad als Umriss (Strichstärke passt zur Schrift), eigene Zeichnung im Stil der Symbolik von iOS -->
       <svg class="gear" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9.72 4.64 10.27 1.95h3.46l.55 2.69 1.31.55 2.3-1.52 2.44 2.44-1.52 2.3.55 1.31 2.69.55v3.46l-2.69.55-.55 1.31 1.52 2.3-2.44 2.44-2.3-1.52-1.31.55-.55 2.69h-3.46l-.55-2.69-1.31-.55-2.3 1.52-2.44-2.44 1.52-2.3-.55-1.31-2.69-.55v-3.46l2.69-.55.55-1.31-1.52-2.3 2.44-2.44 2.3 1.52Z"/><circle cx="12" cy="12" r="3.2"/></svg>
