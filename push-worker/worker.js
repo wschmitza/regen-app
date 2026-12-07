@@ -35,6 +35,7 @@ export default {
         const list = await env.SUBS.list({ prefix: 'sub:' });
         return json({ ok: true, service: 'rain-radar-push', subscribers: list.keys.length });
       }
+      if (req.method === 'GET' && pathname === '/pollen') return pollen(cors);
       if (req.method === 'GET' && pathname === '/vapid') {
         const v = await getVapid(env);
         return json({ publicKey: v.publicKey });
@@ -91,6 +92,22 @@ export default {
 
 // ---------------------------------------------------------------------------
 // Regelmäßige Prüfung
+// --- Pollenflug: DWD-Datei weiterreichen (der DWD-Server erlaubt keinen Abruf aus dem Browser) ---
+// Feste Quelle, keine Parameter, kein Standort. Zwischenspeicher 1 h im Cloudflare-Cache.
+const POLLEN_SRC = 'https://opendata.dwd.de/climate_environment/health/alerts/s31fg.json';
+async function pollen(cors) {
+  const cache = caches.default;
+  const key = new Request('https://cache.regenzeit/pollen');
+  let r = await cache.match(key);
+  if (!r) {
+    const up = await fetch(POLLEN_SRC, { headers: { 'User-Agent': 'regenzeit-pollen' } });
+    if (!up.ok) return new Response(JSON.stringify({ error: `DWD ${up.status}` }), { status: 502, headers: { ...cors, 'Content-Type': 'application/json' } });
+    r = new Response(await up.text(), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600' } });
+    await cache.put(key, r.clone());
+  }
+  return new Response(r.body, { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=1800' } });
+}
+
 export async function checkAll(env, now = Date.now()) {
   const list = await env.SUBS.list({ prefix: 'sub:' });
   const results = [];

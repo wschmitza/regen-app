@@ -72,7 +72,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 | ⬜ | Banner statt Toast bei wichtigen Fehlern | |
 | ⬜ | Radar-Tab-Icon ggf. durch SF Symbol ersetzen | |
 | 🔄 | Detailfenster (Sheet in voller Höhe, Tipp auf den Ortsnamen) mit 3-Tage-Vorhersage, UV-Index, Luftfeuchte, Sonnenauf-/-untergang | In der PWA umgesetzt (2026-12-05). Luftfeuchte aus Bright Sky, Sonnenzeiten auf dem Gerät berechnet; UV-Index vorläufig Open-Meteo → im Store-Build auf Apple WeatherKit umstellen (R3) |
-| 🔄 | Unwetterwarnungen (DWD, Banner ab Stufe „markant“) und Pollenflug (DWD-Gefahrenindex) im Info-Fenster | In der PWA umgesetzt (2026-12-07). Für den Store prüfen: Abruf der DWD-Pollendatei aus der App (CORS ggf. über den Cloudflare-Worker); Warnungen sind amtliche DWD-Daten, Quellenangabe vorhanden |
+| 🔄 | Unwetterwarnungen (DWD, Banner ab Stufe „markant“) und Pollenflug (DWD-Gefahrenindex) im Info-Fenster | In der PWA umgesetzt (2026-12-07). DWD-Pollendatei wird über den Cloudflare-Worker (`/pollen`, 1 h Cache) abgerufen, da der DWD-Server keinen Browser-Abruf erlaubt; Warnungen sind amtliche DWD-Daten, Quellenangabe vorhanden |
 | ⬜ | Später: Widget (WidgetKit, Swift) „Regen ab …“ | Größter Mehrwert gegenüber der PWA, eigener Swift-Aufwand |
 | ⬜ | Idee zurückgestellt: animierte Amsel auf dem Jetzt-Bildschirm (nur in der App, nicht im Widget) | |
 
@@ -113,6 +113,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-07 | Pollenflug: Abruf über den Cloudflare-Worker (`/pollen`), da der DWD-Server den direkten Abruf blockiert (CORS). Worker neu bereitgestellt. |
 | 2026-12-07 | Info-Fenster: amtliche Unwetterwarnungen (DWD über Bright Sky) mit wegklickbarem Banner ab Stufe „markant“ sowie Pollenflug (DWD-Gefahrenindex). |
 | 2026-12-07 | Neues App-Icon (1024 px, randlos) – Punkt 3.3 erledigt. Detailfenster per Tipp auf den Ortsnamen, mit 3-Tage-Vorhersage (Bright Sky). |
 | 2026-12-05 | Detailfenster als Prototyp in der PWA (UV-Index vorläufig über Open-Meteo). |
