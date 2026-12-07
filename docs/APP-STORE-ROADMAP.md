@@ -3,7 +3,7 @@
 Zentrales Arbeitsdokument für den Weg von der PWA zur nativen iOS-App (TestFlight → App Store).
 Jede Sitzung setzt hier an und hält den Stand aktuell.
 
-**Stand:** 2026-12-05 · **Phase:** Vorbereitung (noch kein nativer Code im Repository)
+**Stand:** 2026-12-07 · **Phase:** Vorbereitung (noch kein nativer Code im Repository)
 
 Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nutzers nötig · ⚠️ Risiko
 
@@ -61,7 +61,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 |---|---|---|
 | ⬜ | `ITSAppUsesNonExemptEncryption = NO` in Info.plist | Nur HTTPS, keine eigene Verschlüsselung → Exportkontrolle entfällt |
 | ⬜ | `PrivacyInfo.xcprivacy` (Privacy Manifest) | Kein Tracking; „Required Reason APIs“ der verwendeten Plugins prüfen |
-| ⬜ | App-Icon 1024×1024 (ohne Transparenz) | Vorhanden ist `icons/icon.svg` / `icon-512.png` |
+| ✅ | App-Icon 1024×1024 (ohne Transparenz) | `icons/icon-1024.png` (Wolke mit Tropfen auf Blau, randlos; iOS rundet selbst ab), daraus 180/192/512 |
 | ⬜ | Startbildschirm (Launch Screen) passend zu Hell/Dunkel | |
 
 ### 3.4 Native Mehrwerte (stärken die Prüfung, siehe Risiko R1)
@@ -71,7 +71,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 | ⬜ | Pull-to-Refresh | |
 | ⬜ | Banner statt Toast bei wichtigen Fehlern | |
 | ⬜ | Radar-Tab-Icon ggf. durch SF Symbol ersetzen | |
-| 🔄 | Detailfenster (halbhohes Sheet, Tipp auf Wettersymbol) mit UV-Index, Luftfeuchte, Sonnenauf-/-untergang | In der PWA umgesetzt (2026-12-05). Luftfeuchte aus Bright Sky, Sonnenzeiten auf dem Gerät berechnet; UV-Index vorläufig Open-Meteo → im Store-Build auf Apple WeatherKit umstellen (R3) |
+| 🔄 | Detailfenster (halbhohes Sheet, Tipp auf den Ortsnamen) mit 3-Tage-Vorhersage, UV-Index, Luftfeuchte, Sonnenauf-/-untergang | In der PWA umgesetzt (2026-12-05). Luftfeuchte aus Bright Sky, Sonnenzeiten auf dem Gerät berechnet; UV-Index vorläufig Open-Meteo → im Store-Build auf Apple WeatherKit umstellen (R3) |
 | ⬜ | Später: Widget (WidgetKit, Swift) „Regen ab …“ | Größter Mehrwert gegenüber der PWA, eigener Swift-Aufwand |
 | ⬜ | Idee zurückgestellt: animierte Amsel auf dem Jetzt-Bildschirm (nur in der App, nicht im Widget) | |
 
@@ -112,6 +112,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-07 | Neues App-Icon (1024 px, randlos) – Punkt 3.3 erledigt. Detailfenster per Tipp auf den Ortsnamen, mit 3-Tage-Vorhersage (Bright Sky). |
 | 2026-12-05 | Detailfenster als Prototyp in der PWA (UV-Index vorläufig über Open-Meteo). |
 | 2026-12-05 | Open-Meteo-Kosten recherchiert (R3, E5); Ersatz durch Apple MapKit/WeatherKit empfohlen; neues Risiko R6 (BigDataCloud); Idee Detailfenster in 3.4. |
 | 2026-12-04 | Kompass-Ausrichtung der Windrose: Bewegungsfreigabe im nativen Build mitprüfen. |
