@@ -4,6 +4,7 @@
 // Teilregion nach grob gewählten Mittelpunkten. Die Teilregionen haben keine veröffentlichten Grenzen im
 // JSON; an Regionsgrenzen kann die Zuordnung daher danebenliegen (Hinweis im Info-Fenster).
 
+// Quelle (in der App über den Cloudflare-Worker /pollen abgerufen, siehe push-worker/worker.js)
 export const POLLEN_URL = 'https://opendata.dwd.de/climate_environment/health/alerts/s31fg.json';
 
 // [partregion_id (bzw. region_id bei -1), Bundesland-Schlüssel, lat, lon] – eine Teilregion darf mehrere Punkte haben

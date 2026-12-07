@@ -4,7 +4,7 @@ import {
 } from './radar.js';
 import { spruch, ueberschrift } from './sprueche.js';
 import { rainWindow } from './window-rain.js';
-import { POLLEN_URL, pollenFor, LEVEL_TEXT } from './pollen.js';
+import { pollenFor, LEVEL_TEXT } from './pollen.js';
 import { weatherSymbol, sunTimes, moonTimes, moonPhase, phaseName, moonSvg, moonIllumination, nextFullMoon } from './wetter-symbol.js';
 
 const $ = (s) => document.querySelector(s);
@@ -558,12 +558,13 @@ function renderAlerts() {
 }
 
 // --- Pollenflug (DWD-Pollenflug-Gefahrenindex, Datei für ganz Deutschland, ohne Standort abgerufen) ---
+// Über den eigenen Cloudflare-Worker, weil der DWD-Server keinen Abruf aus dem Browser erlaubt (CORS).
 const POLLEN_TTL = 60 * 60e3;
 let pol = null; // {t, json} | {t, error: true}
 async function loadPollen() {
   if (pol && Date.now() - pol.t < POLLEN_TTL && !pol.error) return;
   try {
-    const r = await fetch(POLLEN_URL);
+    const r = await fetch(`${PUSH_URL}/pollen`);
     if (!r.ok) throw new Error(r.status);
     pol = { t: Date.now(), json: await r.json() };
   } catch {

@@ -1,5 +1,5 @@
 // Minimaler Service Worker: App-Hülle offline verfügbar, Daten immer frisch.
-const CACHE = 'regenzeit-v63';
+const CACHE = 'regenzeit-v64';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'radar.js', 'sprueche.js', 'window-rain.js', 'wetter-symbol.js', 'pollen.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-180.png', 'icons/favicon-64.png'];
 
 self.addEventListener('install', (e) => {
