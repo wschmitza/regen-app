@@ -333,7 +333,7 @@ main { position: fixed; inset: 0; }
 .radar-time {
   position: absolute;
   z-index: 1000;
-  top: calc(var(--safe-top) + 74px);
+  top: calc(var(--safe-top) + 90px);
   left: 50%;
   transform: translate3d(-50%, 0, 0);
   -webkit-transform: translate3d(-50%, 0, 0);
