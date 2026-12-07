@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Regenzeit" />
   <link rel="apple-touch-icon" href="icons/icon-180.png" />
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icons/favicon-64.png" type="image/png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
   <link rel="stylesheet" href="styles.css" />
@@ -30,12 +30,12 @@
   <canvas class="pane" aria-hidden="true"></canvas>
 
   <header class="top">
-    <!-- Ortsname → Ort und Einstellungen -->
+    <!-- Ortsname → Wetterdetails (Ort wechseln: Zahnrad → Einstellungen) -->
     <div class="loc">
-      <button id="locBtn" class="loc-btn" aria-label="Ort und Einstellungen"><span id="locName">Standort …</span></button>
+      <button id="locBtn" class="loc-btn" aria-label="Wetterdetails"><span id="locName">Standort …</span></button>
     </div>
-    <!-- Wetter: eigene, vom Ortsnamen abgesetzte Tippfläche → Wetterdetails -->
-    <button id="wxBtn" class="wx-btn" aria-label="Wetterdetails" hidden><span id="temp" class="temp"></span></button>
+    <!-- Wetter und Temperatur: nur Anzeige (VoiceOver liest sie mit dem Ortsnamen vor) -->
+    <span id="wxBtn" class="wx-btn" aria-hidden="true" hidden><span id="temp" class="temp"></span></span>
     <button id="setBtn" class="set" aria-label="Einstellungen">
       <!-- Zahnrad als Umriss (Strichstärke passt zur Schrift), eigene Zeichnung im Stil der Symbolik von iOS -->
       <svg class="gear" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9.72 4.64 10.27 1.95h3.46l.55 2.69 1.31.55 2.3-1.52 2.44 2.44-1.52 2.3.55 1.31 2.69.55v3.46l-2.69.55-.55 1.31 1.52 2.3-2.44 2.44-2.3-1.52-1.31.55-.55 2.69h-3.46l-.55-2.69-1.31-.55-2.3 1.52-2.44-2.44 1.52-2.3-.55-1.31-2.69-.55v-3.46l2.69-.55.55-1.31-1.52-2.3 2.44-2.44 2.3 1.52Z"/><circle cx="12" cy="12" r="3.2"/></svg>
@@ -122,8 +122,8 @@
     <span class="pill" aria-hidden="true"></span>
   </nav>
 
-  <!-- Wetterdetails: halbhohes Blatt (HIG „Sheets“, mittlere Höhe) -->
-  <dialog id="wxSheet" class="sheet compact" aria-labelledby="wxTitle">
+  <!-- Wetterdetails: Blatt in voller Höhe wie die Einstellungen (HIG „Sheets“) -->
+  <dialog id="wxSheet" class="sheet" aria-labelledby="wxTitle">
     <div class="sheet-inner">
       <div class="sheet-bar">
         <span class="grabber" aria-hidden="true"></span>
@@ -131,8 +131,8 @@
       </div>
       <h2 id="wxTitle" tabindex="-1">Wetter</h2>
       <p id="wxNow" class="wx-now"></p>
+      <div id="wxDays" class="days" role="list" aria-label="Vorhersage für die nächsten drei Tage"></div>
       <div id="wxTiles" class="tiles"></div>
-      <p id="wxSource" class="group-note"></p>
     </div>
   </dialog>
 
@@ -189,16 +189,17 @@
 
       <h3 class="group-title">Datenschutz</h3>
       <div class="group text">
-        <p>Dein GPS-Standort wird auf dem Gerät auf etwa 1 km gerundet, bevor er an Radar-, Ortsnamen- oder Push-Dienst geht. Die genaue Position bleibt auf dem Gerät und setzt nur den Punkt auf der Karte.</p>
+        <p>Dein GPS-Standort wird auf dem Gerät auf etwa 1 km gerundet, bevor er an Wetter-, Ortsnamen- oder Push-Dienste geht. Die genaue Position bleibt auf dem Gerät und setzt nur den Punkt auf der Karte.</p>
         <p>Einstellungen und der zuletzt gewählte Ort werden nur auf diesem Gerät gespeichert. Es gibt kein Konto und keine Analyse- oder Werbedienste.</p>
         <p>Für den Regen-Alarm speichert der Push-Dienst den gerundeten Ort samt Ortsnamen und die Push-Adresse des Geräts – bis der Alarm ausgeschaltet wird oder die Push-Adresse ungültig ist.</p>
       </div>
 
       <h3 class="group-title">Datenquellen</h3>
       <div class="group text">
-        <p>Regenradar und Temperatur: Deutscher Wetterdienst (DWD), abgerufen über Bright Sky</p>
+        <p>Regenradar, aktuelles Wetter, Luftfeuchtigkeit und 3-Tage-Vorhersage mit Regenwahrscheinlichkeit: Deutscher Wetterdienst (DWD), abgerufen über Bright Sky</p>
+        <p>UV-Index und Ortssuche: Open-Meteo (CC BY 4.0) · Ortsname: BigDataCloud</p>
         <p>Karte: © OpenStreetMap-Mitwirkende</p>
-        <p>Ortssuche: Open-Meteo · Ortsname: BigDataCloud</p>
+        <p>Sonnen- und Mondauf- und -untergang sowie die Mondphase berechnet die App auf dem Gerät, ohne weiteren Dienst.</p>
       </div>
     </form>
   </dialog>

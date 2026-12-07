@@ -446,13 +446,12 @@ function renderHeaderWeather() {
   el.innerHTML = (wx ? wx.svg : '') + (typeof t === 'number' ? `${Math.round(t)}°` : '');
   $('#wxBtn').hidden = !el.innerHTML;
   const name = $('#locName').textContent;
-  $('#locBtn').setAttribute('aria-label', `${name}. Ort und Einstellungen`);
-  const parts = [wx?.label, typeof t === 'number' ? `${Math.round(t)} Grad` : null].filter(Boolean);
-  $('#wxBtn').setAttribute('aria-label', `${parts.join(', ')}. Wetterdetails`);
+  const parts = [name, wx?.label, typeof t === 'number' ? `${Math.round(t)} Grad` : null].filter(Boolean);
+  $('#locBtn').setAttribute('aria-label', `${parts.join(', ')}. Wetterdetails`);
 }
 
 // ---------------------------------------------------------------------------
-// Wetterdetails (halbhohes Blatt nach Tipp auf Symbol und Temperatur)
+// Wetterdetails (Blatt in voller Höhe nach Tipp auf den Ortsnamen)
 // Bright Sky (DWD): Luftfeuchte, Taupunkt. Sonnenzeiten: auf dem Gerät berechnet.
 // UV-Index: nicht in Bright Sky – vorläufig Open-Meteo (frei nur für nicht-kommerzielle Nutzung; für den
 // Store-Build ist Apple WeatherKit vorgesehen, siehe docs/APP-STORE-ROADMAP.md, R3). Abfrage nur beim Öffnen.
@@ -483,6 +482,77 @@ function openWxSheet() {
   if (!d.open) d.showModal();
   $('#wxTitle').focus();
   loadUv();
+  loadForecast();
+}
+
+// --- 3-Tage-Vorhersage (DWD MOSMIX über Bright Sky): je Tag Symbol, Höchst- und Tiefstwert ---------
+const FC_TTL = 30 * 60e3;
+let fc = null; // {key, t, days: [{date, icon, max, min, pop}]} | {key, t, error: true}
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const PRECIP = ['thunderstorm', 'snow', 'sleet', 'hail', 'rain'];
+
+/** Tagessymbol aus den Stundenwerten 7–19 Uhr: Gewitter vor Niederschlag (ab 2 Std.) vor Bewölkung */
+function dayIcon(icons) {
+  const n = {};
+  for (const i of icons) { const k = i.replace('-night', '-day'); n[k] = (n[k] || 0) + 1; }
+  if (n.thunderstorm) return 'thunderstorm';
+  const pr = PRECIP.filter((k) => (n[k] || 0) >= 2).sort((a, b) => n[b] - n[a])[0];
+  if (pr) return pr;
+  const len = icons.length || 1;
+  if ((n.fog || 0) >= len / 2) return 'fog';
+  if ((n.cloudy || 0) >= len / 2) return 'cloudy';
+  if ((n['clear-day'] || 0) >= len / 2) return 'clear-day';
+  if ((n.wind || 0) >= len / 2) return 'wind';
+  return 'partly-cloudy-day';
+}
+
+async function loadForecast() {
+  if (!S.loc) return;
+  const { lat, lon } = S.loc;
+  const key = `${lat},${lon}`;
+  if (fc && fc.key === key && Date.now() - fc.t < FC_TTL && !fc.error) return;
+  const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() + 1);
+  const end = new Date(start); end.setDate(end.getDate() + 3);
+  try {
+    const r = await fetch(`https://api.brightsky.dev/weather?lat=${lat}&lon=${lon}&date=${ymd(start)}&last_date=${ymd(end)}&tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`);
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    const days = [];
+    for (let i = 0; i < 3; i++) {
+      const d0 = new Date(start); d0.setDate(d0.getDate() + i);
+      const d1 = new Date(d0); d1.setDate(d1.getDate() + 1);
+      const rows = (j.weather || []).filter((w) => { const t = new Date(w.timestamp); return t >= d0 && t < d1; });
+      const temps = rows.map((w) => w.temperature).filter((v) => typeof v === 'number');
+      const icons = rows.filter((w) => { const h = new Date(w.timestamp).getHours(); return h >= 7 && h <= 19 && w.icon; }).map((w) => w.icon);
+      // Regenwahrscheinlichkeit: höchster Stundenwert des Tages (MOSMIX, Niederschlag > 0,1 mm/h)
+      const pops = rows.map((w) => w.precipitation_probability).filter((v) => typeof v === 'number');
+      days.push(temps.length ? { date: d0, icon: dayIcon(icons), max: Math.max(...temps), min: Math.min(...temps), pop: pops.length ? Math.max(...pops) : null } : { date: d0 });
+    }
+    fc = { key, t: Date.now(), days };
+  } catch {
+    fc = { key, t: Date.now(), error: true };
+  }
+  if ($('#wxSheet').open) renderWxSheet();
+}
+
+function renderDays() {
+  const el = $('#wxDays');
+  const key = S.loc ? `${S.loc.lat},${S.loc.lon}` : '';
+  if (!fc || fc.key !== key) { el.innerHTML = '<div class="day-msg"><span class="skeleton"></span></div>'; return; }
+  if (fc.error) { el.innerHTML = '<div class="day-msg">Vorhersage gerade nicht verfügbar</div>'; return; }
+  el.innerHTML = fc.days.map((d, i) => {
+    const name = i === 0 ? 'Morgen' : d.date.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '');
+    const long = i === 0 ? 'Morgen' : d.date.toLocaleDateString('de-DE', { weekday: 'long' });
+    if (d.max == null) return `<div class="day" role="listitem"><div class="day-name">${name}</div><div class="day-temp">–</div></div>`;
+    const sym = weatherSymbol(d.icon);
+    const hi = Math.round(d.max), lo = Math.round(d.min);
+    const deg = (v) => `${v < 0 ? '−' : ''}${Math.abs(v)}°`;   // echtes Minuszeichen, kein Bindestrich
+    const pop = d.pop != null ? Math.round(d.pop) : null;
+    return `<div class="day" role="listitem" aria-label="${long}: ${sym?.label ?? ''}, höchstens ${hi < 0 ? 'minus ' + -hi : hi} Grad, tiefstens ${lo < 0 ? 'minus ' + -lo : lo} Grad${pop != null ? `, Regenwahrscheinlichkeit ${pop} Prozent` : ''}">`
+      + `<div class="day-name" aria-hidden="true">${name}</div>${sym ? sym.svg : ''}`
+      + `<div class="day-temp" aria-hidden="true"><b>${deg(hi)}</b><span>${deg(lo)}</span></div>`
+      + `<div class="day-pop" aria-hidden="true">${pop != null ? `<svg viewBox="0 0 12 16" width="9" height="12"><path d="M6 1C4 5 1.5 7.6 1.5 10.5a4.5 4.5 0 0 0 9 0C10.5 7.6 8 5 6 1Z"/></svg>${pop} %` : ''}</div></div>`;
+  }).join('');
 }
 
 function tile(title, value, note = '', label = '') {
@@ -499,6 +569,7 @@ function renderWxSheet() {
   $('#wxTitle').textContent = S.loc?.name || 'Mein Standort';
   $('#wxNow').innerHTML = (sym ? sym.svg : '') + `<span>${typeof t === 'number' ? `${Math.round(t)}°` : ''}</span>`
     + (sym ? `<span class="wx-now-label">${sym.label[0].toUpperCase() + sym.label.slice(1)}</span>` : '');
+  renderDays();
   const tiles = [];
 
   // UV-Index
@@ -546,7 +617,6 @@ function renderWxSheet() {
     + `<div class="tile-note">${pct} % beleuchtet${isFull ? '' : ` · Vollmond ${fullStr}`}</div></div></div>`);
 
   $('#wxTiles').innerHTML = tiles.join('');
-  $('#wxSource').textContent = 'Wetterdaten: DWD über Bright Sky · UV-Index: Open-Meteo (CC BY 4.0) · Sonnen- und Mondzeiten auf dem Gerät berechnet.';
 }
 
 // ---------------------------------------------------------------------------
@@ -555,6 +625,7 @@ function setLoc(loc) {
   S.loc = loc;
   store.set('loc', loc);
   $('#locName').textContent = loc.name || 'Mein Standort';
+  renderHeaderWeather();
   S.points = [];
   if (map) { meMarker.setLatLng(markerPos(loc)); map.setView(markerPos(loc), Math.max(map.getZoom(), 8)); }
   load();
@@ -592,7 +663,7 @@ function locate({ interactive = false } = {}) {
       if (name && S.loc?.gps) {
         S.loc.name = name;
         store.set('loc', S.loc);
-        $('#locName').textContent = name;
+        $('#locName').textContent = name; renderHeaderWeather();
         if (moved) { store.set('pushSig', ''); pushSync().catch((e) => console.warn(e)); }
       }
     },
@@ -662,8 +733,7 @@ function setupSheet() {
   setupSheetGestures($('#locSheet'), [$('#sheetBar'), $('#setTitle')]);
   const wx = $('#wxSheet');
   setupSheetGestures(wx, [wx.querySelector('.sheet-bar'), $('#wxTitle'), $('#wxNow')]);
-  $('#wxBtn').addEventListener('click', openWxSheet);
-  $('#locBtn').addEventListener('click', openSheet);
+  $('#locBtn').addEventListener('click', openWxSheet);
   $('#setBtn').addEventListener('click', openSheet);
   $('#useGps').addEventListener('click', () => { $('#locSheet').close(); locate({ interactive: true }); });
   let t;
