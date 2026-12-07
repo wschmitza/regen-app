@@ -451,7 +451,7 @@ function renderHeaderWeather() {
 }
 
 // ---------------------------------------------------------------------------
-// Wetterdetails (halbhohes Blatt nach Tipp auf den Ortsnamen)
+// Wetterdetails (Blatt in voller Höhe nach Tipp auf den Ortsnamen)
 // Bright Sky (DWD): Luftfeuchte, Taupunkt. Sonnenzeiten: auf dem Gerät berechnet.
 // UV-Index: nicht in Bright Sky – vorläufig Open-Meteo (frei nur für nicht-kommerzielle Nutzung; für den
 // Store-Build ist Apple WeatherKit vorgesehen, siehe docs/APP-STORE-ROADMAP.md, R3). Abfrage nur beim Öffnen.

@@ -71,7 +71,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 | ⬜ | Pull-to-Refresh | |
 | ⬜ | Banner statt Toast bei wichtigen Fehlern | |
 | ⬜ | Radar-Tab-Icon ggf. durch SF Symbol ersetzen | |
-| 🔄 | Detailfenster (halbhohes Sheet, Tipp auf den Ortsnamen) mit 3-Tage-Vorhersage, UV-Index, Luftfeuchte, Sonnenauf-/-untergang | In der PWA umgesetzt (2026-12-05). Luftfeuchte aus Bright Sky, Sonnenzeiten auf dem Gerät berechnet; UV-Index vorläufig Open-Meteo → im Store-Build auf Apple WeatherKit umstellen (R3) |
+| 🔄 | Detailfenster (Sheet in voller Höhe, Tipp auf den Ortsnamen) mit 3-Tage-Vorhersage, UV-Index, Luftfeuchte, Sonnenauf-/-untergang | In der PWA umgesetzt (2026-12-05). Luftfeuchte aus Bright Sky, Sonnenzeiten auf dem Gerät berechnet; UV-Index vorläufig Open-Meteo → im Store-Build auf Apple WeatherKit umstellen (R3) |
 | ⬜ | Später: Widget (WidgetKit, Swift) „Regen ab …“ | Größter Mehrwert gegenüber der PWA, eigener Swift-Aufwand |
 | ⬜ | Idee zurückgestellt: animierte Amsel auf dem Jetzt-Bildschirm (nur in der App, nicht im Widget) | |
 
