@@ -4,6 +4,7 @@ import {
 } from './radar.js';
 import { spruch, ueberschrift } from './sprueche.js';
 import { rainWindow } from './window-rain.js';
+import { POLLEN_URL, pollenFor, LEVEL_TEXT } from './pollen.js';
 import { weatherSymbol, sunTimes, moonTimes, moonPhase, phaseName, moonSvg, moonIllumination, nextFullMoon } from './wetter-symbol.js';
 
 const $ = (s) => document.querySelector(s);
@@ -35,6 +36,8 @@ const S = {
   ctrl: null,
   lastLoad: 0,
   temp: null, // °C, für temperaturabhängige Sprüche
+  alerts: null, // aktive DWD-Warnungen für den Ort (null = noch nicht geladen)
+  alertArea: null, // DWD-Warnzelle: Gemeinde, Kreis, Bundesland
 };
 
 // ---------------------------------------------------------------------------
@@ -369,6 +372,7 @@ async function load({ quiet = false } = {}) {
     const [radar] = await Promise.all([
       fetchRadar(lat, lon, { signal: ctrl.signal }),
       loadTemp(lat, lon, ctrl.signal),
+      loadAlerts(lat, lon, ctrl.signal),
     ]);
     if (ctrl.signal.aborted) return;
     S.radar = radar;
@@ -483,6 +487,116 @@ function openWxSheet() {
   $('#wxTitle').focus();
   loadUv();
   loadForecast();
+  loadPollen();
+}
+
+// --- Unwetterwarnungen (amtliche DWD-Warnungen über Bright Sky) ------------------------------
+// Im Info-Fenster alle aktiven Warnungen; als Banner auf dem Jetzt-Bildschirm ab Stufe 2 (markant).
+// Ein weggeklicktes Banner bleibt weg, bis eine neue Warnung kommt (gemerkt per CAP-Kennung).
+const SEV = { minor: [1, 'Wetterwarnung'], moderate: [2, 'Markante Wetterwarnung'], severe: [3, 'Unwetterwarnung'], extreme: [4, 'Extremes Unwetter'] };
+const sevRank = (a) => SEV[a.severity]?.[0] ?? 0;
+const SMALL = new Set(['mit', 'und', 'vor', 'in', 'von', 'bis', 'ab', 'über', 'unter', 'oder', 'sowie', 'der', 'die', 'das', 'dem', 'den', 'des', 'im', 'am']);
+/** „GEWITTER mit STARKREGEN“ → „Gewitter mit Starkregen“ */
+const eventName = (a) => (a.event_de || a.headline_de || 'Warnung').toLowerCase().split(' ')
+  .map((w, i) => (i > 0 && SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+function when(iso) {
+  const d = new Date(iso), now = new Date();
+  const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(d) - day(now)) / 864e5);
+  const dayStr = diff === 0 ? 'heute' : diff === 1 ? 'morgen' : d.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '');
+  return `${dayStr} ${fmtTime(d)}`;
+}
+const sameDay = (x, y) => new Date(x).toDateString() === new Date(y).toDateString();
+function period(a) {
+  if (!a.expires) return a.onset && new Date(a.onset) > Date.now() ? `ab ${when(a.onset)}` : '';
+  if (!a.onset || new Date(a.onset) <= Date.now()) return `bis ${when(a.expires)}`;
+  return `${when(a.onset)} bis ${sameDay(a.onset, a.expires) ? fmtTime(a.expires) : when(a.expires)}`;
+}
+
+async function loadAlerts(lat, lon, signal) {
+  try {
+    const tz = encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    const r = await fetch(`https://api.brightsky.dev/alerts?lat=${lat}&lon=${lon}&tz=${tz}`, { signal });
+    if (!r.ok) return;
+    const j = await r.json();
+    const now = Date.now();
+    S.alerts = (j.alerts || [])
+      .filter((a) => a.status !== 'test' && a.response_type !== 'allclear' && (!a.expires || new Date(a.expires) > now))
+      .sort((a, b) => sevRank(b) - sevRank(a) || new Date(a.onset) - new Date(b.onset));
+    S.alertArea = j.location || null;
+    showAlertBanner();
+    if ($('#wxSheet').open) renderWxSheet();
+  } catch { /* Warnungen sind Zusatz – Radar läuft unabhängig */ }
+}
+
+let bannerAlertIds = [];
+function showAlertBanner() {
+  const seen = store.get('alertsSeen', []);
+  const fresh = (S.alerts || []).filter((a) => sevRank(a) >= 2 && !seen.includes(a.alert_id));
+  if (!fresh.length) { hideBanner('unwetter'); return; }
+  if (!$('#banner').hidden && bannerKey && bannerKey !== 'unwetter') return; // Fehlermeldungen haben Vorrang
+  const a = fresh[0];
+  const more = fresh.length > 1 ? ` · ${fresh.length - 1} weitere` : '';
+  bannerAlertIds = fresh.map((x) => x.alert_id);
+  banner('unwetter', `${SEV[a.severity][1]}: ${eventName(a)}`, `${period(a)}${more}`, { label: 'Details', run: openWxSheet, level: sevRank(a) });
+}
+/** Banner weggeklickt: angezeigte Warnungen merken (nur solange sie aktiv sind) */
+function dismissAlerts() {
+  const cur = new Set((S.alerts || []).map((a) => a.alert_id));
+  const seen = new Set([...store.get('alertsSeen', []), ...bannerAlertIds]);
+  store.set('alertsSeen', [...seen].filter((id) => cur.has(id)));
+}
+
+function renderAlerts() {
+  const el = $('#wxAlerts');
+  const list = S.alerts || [];
+  el.hidden = !list.length;
+  el.innerHTML = list.map((a) => `<details class="alert lv${sevRank(a)}"><summary>`
+    + `<span class="alert-dot" aria-hidden="true"></span><span class="alert-head"><b>${esc(SEV[a.severity]?.[1] || 'Warnung')}: ${esc(eventName(a))}</b>`
+    + `<span>${esc(period(a))}</span></span></summary>`
+    + `${a.description_de ? `<p>${esc(a.description_de)}</p>` : ''}${a.instruction_de ? `<p class="alert-instr">${esc(a.instruction_de)}</p>` : ''}</details>`).join('');
+}
+
+// --- Pollenflug (DWD-Pollenflug-Gefahrenindex, Datei für ganz Deutschland, ohne Standort abgerufen) ---
+const POLLEN_TTL = 60 * 60e3;
+let pol = null; // {t, json} | {t, error: true}
+async function loadPollen() {
+  if (pol && Date.now() - pol.t < POLLEN_TTL && !pol.error) return;
+  try {
+    const r = await fetch(POLLEN_URL);
+    if (!r.ok) throw new Error(r.status);
+    pol = { t: Date.now(), json: await r.json() };
+  } catch {
+    pol = { t: Date.now(), error: true };
+  }
+  if ($('#wxSheet').open) renderWxSheet();
+}
+
+const bar = (v) => `<span class="pol-bar" aria-hidden="true">${[0, 1, 2].map((i) => `<i style="--f:${Math.max(0, Math.min(1, v - i)) * 100}%"></i>`).join('')}</span>`;
+function renderPollen() {
+  const el = $('#wxPollen');
+  const head = '<div class="tile-title">Pollenflug</div>';
+  const outside = S.alerts && !S.alertArea; // Warnzelle unbekannt → Ort liegt außerhalb Deutschlands
+  if (!S.loc || outside) { el.hidden = true; return; }
+  el.hidden = false;
+  if (!pol) { el.innerHTML = `${head}<div class="tile-note"><span class="skeleton"></span></div>`; return; }
+  if (pol.error) { el.innerHTML = `${head}<div class="tile-note">Pollenflug gerade nicht abrufbar</div>`; return; }
+  const p = pollenFor(pol.json, S.loc.lat, S.loc.lon, S.alertArea?.state);
+  if (!p) { el.hidden = true; return; }
+  const active = p.items.filter((i) => i.today > 0 || i.tomorrow > 0);
+  const region = `<div class="tile-note">Region ${esc(p.region)} · DWD</div>`;
+  if (!active.length) {
+    el.innerHTML = `${head}<div class="pol-none">Derzeit keine Belastung</div>${region}`;
+    el.setAttribute('aria-label', `Pollenflug: derzeit keine Belastung. Region ${p.region}`);
+    return;
+  }
+  el.removeAttribute('aria-label');
+  el.innerHTML = `${head}<div class="pol-grid" role="table" aria-label="Pollenflug heute und morgen">`
+    + '<span role="columnheader"></span><span class="pol-col" role="columnheader">Heute</span><span class="pol-col" role="columnheader">Morgen</span>'
+    + active.map((i) => `<span class="pol-name" role="rowheader">${i.name}</span>`
+      + `<span class="pol-cell" role="cell" aria-label="heute ${LEVEL_TEXT[i.today]}">${bar(i.today)}<small aria-hidden="true">${LEVEL_TEXT[i.today]}</small></span>`
+      + `<span class="pol-cell" role="cell" aria-label="morgen ${LEVEL_TEXT[i.tomorrow]}">${bar(i.tomorrow)}</span>`).join('')
+    + `</div>${region}`;
 }
 
 // --- 3-Tage-Vorhersage (DWD MOSMIX über Bright Sky): je Tag Symbol, Höchst- und Tiefstwert ---------
@@ -569,6 +683,7 @@ function renderWxSheet() {
   $('#wxTitle').textContent = S.loc?.name || 'Mein Standort';
   $('#wxNow').innerHTML = (sym ? sym.svg : '') + `<span>${typeof t === 'number' ? `${Math.round(t)}°` : ''}</span>`
     + (sym ? `<span class="wx-now-label">${sym.label[0].toUpperCase() + sym.label.slice(1)}</span>` : '');
+  renderAlerts();
   renderDays();
   const tiles = [];
 
@@ -617,6 +732,7 @@ function renderWxSheet() {
     + `<div class="tile-note">${pct} % beleuchtet${isFull ? '' : ` · Vollmond ${fullStr}`}</div></div></div>`);
 
   $('#wxTiles').innerHTML = tiles.join('');
+  renderPollen();
 }
 
 // ---------------------------------------------------------------------------
@@ -1059,6 +1175,7 @@ function banner(key, title, msg, action) {
   if (b.parentNode !== host) host.insertBefore(b, host === document.body ? null : host.children[1]);
   bannerKey = key;
   bannerAction = action?.run || null;
+  b.dataset.level = action?.level || '';
   $('#bannerTitle').textContent = title;
   $('#bannerMsg').textContent = msg;
   const act = $('#bannerAct');
@@ -1076,8 +1193,8 @@ function hideBanner(key) {
   setTimeout(() => { if (b.classList.contains('closing')) { b.hidden = true; b.classList.remove('closing'); } }, 200);
 }
 function setupBanner() {
-  $('#bannerClose').addEventListener('click', () => hideBanner());
-  $('#bannerAct').addEventListener('click', () => { const run = bannerAction; hideBanner(); run?.(); });
+  $('#bannerClose').addEventListener('click', () => { if (bannerKey === 'unwetter') dismissAlerts(); hideBanner(); });
+  $('#bannerAct').addEventListener('click', () => { if (bannerKey === 'unwetter') dismissAlerts(); const run = bannerAction; hideBanner(); run?.(); });
   // Beim Schließen des Einstellungsblatts das Banner zurück auf die Hauptseite holen
   $('#locSheet').addEventListener('close', () => {
     const b = $('#banner');
