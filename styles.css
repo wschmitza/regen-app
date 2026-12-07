@@ -580,6 +580,9 @@ main { position: fixed; inset: 0; }
 .day-temp { display: flex; gap: 8px; font-size: 1rem; font-variant-numeric: tabular-nums; }
 .day-temp b { font-weight: 600; }
 .day-temp span { color: var(--label-2); }
+/* Regenwahrscheinlichkeit: Blau = Regen (Farbregel der App) */
+.day-pop { display: flex; align-items: center; gap: 3px; min-height: 1.2em; font-size: 0.82rem; font-weight: 600; color: var(--blue-text); font-variant-numeric: tabular-nums; }
+.day-pop svg { fill: currentColor; }
 .day-msg { grid-column: 1 / -1; min-height: 72px; display: grid; place-items: center; font-size: 0.88rem; color: var(--label-2); }
 .tile.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 14px; }
 .moon-tile .wx { flex: none; width: 52px; height: 52px; margin: 0; stroke-width: 1.2; }

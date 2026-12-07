@@ -487,7 +487,7 @@ function openWxSheet() {
 
 // --- 3-Tage-Vorhersage (DWD MOSMIX über Bright Sky): je Tag Symbol, Höchst- und Tiefstwert ---------
 const FC_TTL = 30 * 60e3;
-let fc = null; // {key, t, days: [{date, icon, max, min}]} | {key, t, error: true}
+let fc = null; // {key, t, days: [{date, icon, max, min, pop}]} | {key, t, error: true}
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const PRECIP = ['thunderstorm', 'snow', 'sleet', 'hail', 'rain'];
 
@@ -524,7 +524,9 @@ async function loadForecast() {
       const rows = (j.weather || []).filter((w) => { const t = new Date(w.timestamp); return t >= d0 && t < d1; });
       const temps = rows.map((w) => w.temperature).filter((v) => typeof v === 'number');
       const icons = rows.filter((w) => { const h = new Date(w.timestamp).getHours(); return h >= 7 && h <= 19 && w.icon; }).map((w) => w.icon);
-      days.push(temps.length ? { date: d0, icon: dayIcon(icons), max: Math.max(...temps), min: Math.min(...temps) } : { date: d0 });
+      // Regenwahrscheinlichkeit: höchster Stundenwert des Tages (MOSMIX, Niederschlag > 0,1 mm/h)
+      const pops = rows.map((w) => w.precipitation_probability).filter((v) => typeof v === 'number');
+      days.push(temps.length ? { date: d0, icon: dayIcon(icons), max: Math.max(...temps), min: Math.min(...temps), pop: pops.length ? Math.max(...pops) : null } : { date: d0 });
     }
     fc = { key, t: Date.now(), days };
   } catch {
@@ -545,9 +547,11 @@ function renderDays() {
     const sym = weatherSymbol(d.icon);
     const hi = Math.round(d.max), lo = Math.round(d.min);
     const deg = (v) => `${v < 0 ? '−' : ''}${Math.abs(v)}°`;   // echtes Minuszeichen, kein Bindestrich
-    return `<div class="day" role="listitem" aria-label="${long}: ${sym?.label ?? ''}, höchstens ${hi < 0 ? 'minus ' + -hi : hi} Grad, tiefstens ${lo < 0 ? 'minus ' + -lo : lo} Grad">`
+    const pop = d.pop != null ? Math.round(d.pop) : null;
+    return `<div class="day" role="listitem" aria-label="${long}: ${sym?.label ?? ''}, höchstens ${hi < 0 ? 'minus ' + -hi : hi} Grad, tiefstens ${lo < 0 ? 'minus ' + -lo : lo} Grad${pop != null ? `, Regenwahrscheinlichkeit ${pop} Prozent` : ''}">`
       + `<div class="day-name" aria-hidden="true">${name}</div>${sym ? sym.svg : ''}`
-      + `<div class="day-temp" aria-hidden="true"><b>${deg(hi)}</b><span>${deg(lo)}</span></div></div>`;
+      + `<div class="day-temp" aria-hidden="true"><b>${deg(hi)}</b><span>${deg(lo)}</span></div>`
+      + `<div class="day-pop" aria-hidden="true">${pop != null ? `<svg viewBox="0 0 12 16" width="9" height="12"><path d="M6 1C4 5 1.5 7.6 1.5 10.5a4.5 4.5 0 0 0 9 0C10.5 7.6 8 5 6 1Z"/></svg>${pop} %` : ''}</div></div>`;
   }).join('');
 }
 
