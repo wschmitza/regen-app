@@ -113,6 +113,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-08 | Winter: Niederschlagsart (Regen/Schneeregen/Schnee) aus DWD-Vorhersage in Ansage, Kurvenfarbe, Symbol und Regen-Alarm (Push-Server neu bereitgestellt); Glätte-Warnungen schon ab Stufe gelb als Banner. |
 | 2026-12-08 | Service Worker fragt eigene Dateien stets beim Server nach (`cache: 'no-cache'`), damit neue Versionen sofort greifen; Versionsnummer unten in den Einstellungen. |
 | 2026-12-08 | Windrose bleibt bei leichtem bis mäßigem Regen blass im Hintergrund sichtbar (dunkel etwas kräftiger); ohne aktuellen Regen wieder volle Stärke. |
 | 2026-12-08 | Wettersymbol berücksichtigt das Radar am Standort (Station meldete leichten Regen als „bewölkt“). Hell/Dunkel-Schalter in der Kopfzeile statt in den Einstellungen. Radar-Farbskala kontrastreicher (leichter Regen kräftiger, starker Regen dunkler). Schalter „Sprüche“ in den Einstellungen. |

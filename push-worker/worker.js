@@ -130,7 +130,9 @@ async function checkOne(env, key, now) {
 
   // Nur bei Wechsel trocken → Regen eine Nachricht schicken; KV-Schreibzugriffe nur bei Zustandswechsel.
   if (a.alert && !rec.rainActive) {
-    const res = await sendPush(env, rec.subscription, a.alert);
+    // Regen, Schneeregen oder Schnee? Nur bei einer anstehenden Nachricht nachfragen (ein Abruf mehr).
+    const type = await precipType(rec.lat, rec.lon, a.at).catch(() => 'rain');
+    const res = await sendPush(env, rec.subscription, wordFor(a.alert, type));
     if (res.status === 404 || res.status === 410) {
       await env.SUBS.delete(key); // Abo auf dem iPhone beendet
       return { key, removed: true };
@@ -208,6 +210,33 @@ function minutes(points, now) {
 const ADJ = (v) => (v < 2.5 ? 'Leichter' : v < 10 ? 'Mäßiger' : v < 25 ? 'Starker' : 'Heftiger');
 const hhmm = (t) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
 
+// --- Niederschlagsart (das Radar misst nur die Menge) -----------------------------------------
+// Stündliche DWD-Vorhersage (MOSMIX über Bright Sky, Feld „condition“); ohne Angabe entscheidet die Temperatur.
+async function precipType(lat, lon, t) {
+  const p = new URLSearchParams({
+    lat: String(lat), lon: String(lon),
+    date: new Date(t - 60 * 6e4).toISOString(), last_date: new Date(t + 120 * 6e4).toISOString(),
+  });
+  const r = await fetch(`https://api.brightsky.dev/weather?${p}`, { headers: { 'User-Agent': 'rain-radar-push' } });
+  if (!r.ok) return 'rain';
+  const j = await r.json();
+  const h = (j.weather || []).map((w) => ({ t: Date.parse(w.timestamp), cond: w.condition, temp: w.temperature }))
+    .find((x) => x.t >= t && x.t - t <= 3600e3);
+  if (h?.cond === 'snow' || h?.cond === 'sleet') return h.cond;
+  if (h?.cond === 'rain' || h?.cond === 'hail' || h?.cond === 'thunderstorm') return 'rain';
+  return typeof h?.temp === 'number' && h.temp <= 0 ? 'snow' : typeof h?.temp === 'number' && h.temp <= 2 ? 'sleet' : 'rain';
+}
+export function wordFor(alert, type) {
+  if (type === 'rain') return alert;
+  const word = type === 'snow' ? 'Schneefall' : 'Schneeregen';
+  const verb = type === 'snow' ? 'Es schneit' : 'Schneeregen';
+  return {
+    ...alert,
+    title: alert.title.replace('Regen', word),
+    body: alert.body.replace('Es regnet und hört', `${verb} und hört`).replace('Es regnet', verb),
+  };
+}
+
 export function analyze(min, lead) {
   const wetNow = min[0].mmh >= RAIN_MIN;
   const start = min.findIndex((m) => m.mmh >= RAIN_MIN);
@@ -223,13 +252,13 @@ export function analyze(min, lead) {
   const durTxt = end === min.length ? 'hält länger an' : dur < 60 ? `etwa ${dur} Min lang` : `etwa ${Math.floor(dur / 60)} Std ${dur % 60} Min lang`;
   if (wetNow) {
     return {
-      kind: 'raining', wet,
+      kind: 'raining', wet, at: min[0].t,
       alert: { title: `${ADJ(min[0].mmh)} Regen – jetzt`, body: end === min.length ? 'Es regnet und hört so bald nicht auf.' : `Es regnet, voraussichtlich bis ${hhmm(min[end].t)}.`, tag: 'rain' },
     };
   }
   if (start <= lead) {
     return {
-      kind: 'coming', wet,
+      kind: 'coming', wet, at: min[start].t,
       alert: { title: `${ADJ(peak)} Regen in ${start} Min`, body: `Ab ${hhmm(min[start].t)} – ${durTxt}.`, tag: 'rain' },
     };
   }

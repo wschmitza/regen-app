@@ -57,6 +57,45 @@ function bigNumber(min) {
 const tagFor = (kategorie) => spruch(kategorie, { temp: S.temp });
 
 // ---------------------------------------------------------------------------
+// Niederschlagsart: Das Radar misst nur die Menge. Ob Regen, Schneeregen oder Schnee fällt, kommt aus der
+// stündlichen DWD-Vorhersage (MOSMIX über Bright Sky, Feld „condition“); fehlt sie, entscheidet die Temperatur.
+const PTYPE_TTL = 30 * 60e3;
+let ptype = null; // {key, t, hours: [{t, cond, temp}]}
+async function loadPtype(lat, lon, signal) {
+  const key = `${lat},${lon}`;
+  if (ptype && ptype.key === key && Date.now() - ptype.t < PTYPE_TTL) return;
+  try {
+    const from = new Date(Date.now() - 60 * 60e3).toISOString();
+    const to = new Date(Date.now() + 4 * 3600e3).toISOString();
+    const r = await fetch(`https://api.brightsky.dev/weather?lat=${lat}&lon=${lon}&date=${encodeURIComponent(from)}&last_date=${encodeURIComponent(to)}`, { signal });
+    if (!r.ok) return;
+    const j = await r.json();
+    ptype = { key, t: Date.now(), hours: (j.weather || []).map((w) => ({ t: Date.parse(w.timestamp), cond: w.condition, temp: w.temperature })) };
+  } catch { /* ohne Vorhersage: Temperaturregel */ }
+}
+/** 'rain' | 'sleet' | 'snow' für einen Zeitpunkt */
+function precipAt(t) {
+  const hours = ptype?.key === `${S.loc?.lat},${S.loc?.lon}` ? ptype.hours : [];
+  // Stundenwert, dessen Stunde t enthält (Zeitstempel = Ende der Stunde)
+  const h = hours.find((x) => x.t >= t && x.t - t <= 3600e3);
+  if (h?.cond === 'snow') return 'snow';
+  if (h?.cond === 'sleet') return 'sleet';
+  if (h?.cond === 'rain' || h?.cond === 'hail' || h?.cond === 'thunderstorm') return 'rain';
+  const temp = typeof h?.temp === 'number' ? h.temp : S.temp;
+  return typeof temp === 'number' && temp <= 0 ? 'snow' : typeof temp === 'number' && temp <= 2 ? 'sleet' : 'rain';
+}
+// Wortlaut je Art: „Leichter Regen“, „Leichter Schneeregen“, „Leichter Schneefall“
+const PWORD = { rain: 'Regen', sleet: 'Schneeregen', snow: 'Schneefall' };
+const LONG_TXT = { rain: 'Dauerregen – kein Ende in Sicht.', sleet: 'Schneeregen hält an – kein Ende in Sicht.', snow: 'Schneefall hält an – kein Ende in Sicht.' };
+/** Art des Ereignisses, um das es in der Ansage geht (jetzt oder Beginn des kommenden Niederschlags) */
+function eventType(a = S.analysis) {
+  if (!a) return 'rain';
+  if (a.kind === 'raining' || a.kind === 'raining-long') return precipAt(Date.now());
+  if (a.kind === 'coming') return precipAt(a.startTime);
+  return 'rain';
+}
+
+// ---------------------------------------------------------------------------
 // Hero: Die Uhrzeit ist die eigentliche Nachricht („Kein Regen bis mindestens 23:40“).
 function renderHero() {
   const a = S.analysis;
@@ -70,6 +109,9 @@ function renderHero() {
   if (!a || a.kind === 'unknown') return;
   const lvl = intensity(a.peak ?? a.now ?? 0);
   if ((a.kind !== 'dry') && (lvl.key === 'heavy' || lvl.key === 'extreme')) state = 'heavy';
+  const pt = eventType(a);
+  const word = PWORD[pt];
+  $('#chart').dataset.ptype = a.kind === 'dry' ? '' : pt;
 
   if (a.kind === 'dry') {
     kicker.textContent = ueberschrift('dry');
@@ -77,21 +119,21 @@ function renderHero() {
     sub.textContent = '';
     tag.textContent = tagFor('dry');
   } else if (a.kind === 'coming') {
-    kicker.textContent = `${ADJ[lvl.key]} Regen ab`;
+    kicker.textContent = `${ADJ[lvl.key]} ${word} ab`;
     big.textContent = fmtTime(a.startTime);
     sub.textContent = `in ${fmtDur(a.startIn)} · ${a.openEnd ? 'hält danach an' : `etwa ${fmtDur(a.duration)} lang`}`;
     tag.textContent = tagFor(state === 'heavy' ? 'heavyComing' : a.startIn <= 10 ? 'comingSoon' : 'comingLater');
   } else if (a.kind === 'raining') {
     const nowLvl = intensity(a.now);
-    kicker.textContent = `${ADJ[nowLvl.key]} Regen bis`;
+    kicker.textContent = `${ADJ[nowLvl.key]} ${word} bis`;
     big.textContent = fmtTime(a.endTime);
     sub.textContent = `noch ${fmtDur(a.endIn)}`;
     tag.textContent = tagFor(['light', 'moderate', 'heavy', 'extreme'].includes(nowLvl.key) ? nowLvl.key : 'moderate');
   } else if (a.kind === 'raining-long') {
     const nowLvl = intensity(a.now);
-    kicker.textContent = `${ADJ[nowLvl.key]} Regen bis mindestens`;
+    kicker.textContent = `${ADJ[nowLvl.key]} ${word} bis mindestens`;
     big.textContent = fmtTime(a.horizon);
-    sub.textContent = 'Dauerregen – kein Ende in Sicht.';
+    sub.textContent = LONG_TXT[pt];
     tag.textContent = tagFor('long');
   }
   document.body.dataset.state = state;
@@ -382,6 +424,7 @@ async function load({ quiet = false } = {}) {
       fetchRadar(lat, lon, { signal: ctrl.signal }),
       loadTemp(lat, lon, ctrl.signal),
       loadAlerts(lat, lon, ctrl.signal),
+      loadPtype(lat, lon, ctrl.signal),
     ]);
     if (ctrl.signal.aborted) return;
     S.radar = radar;
@@ -453,15 +496,15 @@ async function loadTemp(lat, lon, signal) {
 // Das Stationssymbol (Bright Sky current_weather) stammt von der nächsten DWD-Messstation, oft einige km
 // entfernt und bis zu einer halben Stunde alt; leichter Regen bleibt dort häufig unter der Messschwelle.
 // Maßgeblich für „regnet es hier gerade?“ ist deshalb das Radar am Standort (dieselbe Quelle wie die Kurve).
-const PRECIP_ICONS = new Set(['rain', 'sleet', 'snow', 'hail', 'thunderstorm']);
 function currentIcon() {
   const icon = S.icon;
   const a = S.analysis;
   if (!a || a.kind === 'unknown') return icon;
   const wetNow = a.kind === 'raining' || a.kind === 'raining-long';
-  if (wetNow && !PRECIP_ICONS.has(icon)) {
-    const t = S.temp;
-    return typeof t === 'number' && t <= 0 ? 'snow' : typeof t === 'number' && t <= 2 ? 'sleet' : 'rain';
+  if (wetNow) {
+    // Gewitter/Hagel der Station behalten; sonst Art aus DWD-Vorhersage bzw. Temperatur (Schnee statt Regen)
+    if (icon === 'thunderstorm' || icon === 'hail') return icon;
+    return precipAt(Date.now());
   }
   // Station meldet Regen der letzten Stunde, am Standort ist es laut Radar aber trocken → bewölkt
   if (!wetNow && (icon === 'rain' || icon === 'sleet')) return 'cloudy';
@@ -522,6 +565,9 @@ function openWxSheet() {
 // Ein weggeklicktes Banner bleibt weg, bis eine neue Warnung kommt (gemerkt per CAP-Kennung).
 const SEV = { minor: [1, 'Wetterwarnung'], moderate: [2, 'Markante Wetterwarnung'], severe: [3, 'Unwetterwarnung'], extreme: [4, 'Extremes Unwetter'] };
 const sevRank = (a) => SEV[a.severity]?.[0] ?? 0;
+// Glätte-Warnungen (Glätte, Glatteis, gefrierender Regen) bekommen schon ab Stufe 1 (gelb) ein Banner:
+// für den Weg zur Arbeit die wichtigste Winterinformation. Andere gelbe Warnungen nur im Info-Fenster.
+const isIce = (a) => /GLÄTTE|GLATT|EISREGEN|GEFRIEREND/i.test(`${a.event_de || ''} ${a.headline_de || ''}`);
 const SMALL = new Set(['mit', 'und', 'vor', 'in', 'von', 'bis', 'ab', 'über', 'unter', 'oder', 'sowie', 'der', 'die', 'das', 'dem', 'den', 'des', 'im', 'am']);
 /** „GEWITTER mit STARKREGEN“ → „Gewitter mit Starkregen“ */
 const eventName = (a) => (a.event_de || a.headline_de || 'Warnung').toLowerCase().split(' ')
@@ -559,7 +605,7 @@ async function loadAlerts(lat, lon, signal) {
 let bannerAlertIds = [];
 function showAlertBanner() {
   const seen = store.get('alertsSeen', []);
-  const fresh = (S.alerts || []).filter((a) => sevRank(a) >= 2 && !seen.includes(a.alert_id));
+  const fresh = (S.alerts || []).filter((a) => (sevRank(a) >= 2 || (sevRank(a) >= 1 && isIce(a))) && !seen.includes(a.alert_id));
   if (!fresh.length) { hideBanner('unwetter'); return; }
   if (!$('#banner').hidden && bannerKey && bannerKey !== 'unwetter') return; // Fehlermeldungen haben Vorrang
   const a = fresh[0];
@@ -1171,7 +1217,7 @@ async function checkAlert() {
   store.set('alertKey', key);
   const lvl = intensity(a.peak);
   const reg = await navigator.serviceWorker.ready;
-  reg.showNotification(`${ADJ[lvl.key]} Regen in ${a.startIn} Min`, {
+  reg.showNotification(`${ADJ[lvl.key]} ${PWORD[eventType(a)]} in ${a.startIn} Min`, {
     body: `${S.loc?.name ?? ''}: ab ${fmtTime(a.startTime)}${a.openEnd ? '' : `, etwa ${fmtDur(a.duration)}`}.`,
     tag: 'rain',
     icon: 'icons/icon-192.png',
@@ -1454,7 +1500,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 70;
+const APP_VERSION = 71;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');

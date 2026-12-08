@@ -221,6 +221,12 @@ main { position: fixed; inset: 0; }
 .chart .curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .chart .ink-dry { stop-color: var(--label); stop-opacity: 0; }
 .chart .ink-rain { stop-color: var(--blue); }
+/* Schnee und Schneeregen: eigene Farbe für Kurve und Fläche (das Radar misst nur die Menge, die Art kommt
+   aus der DWD-Vorhersage) – Schnee Eisblau, Schneeregen Türkis, beide deutlich vom Regen-Blau verschieden */
+.chart[data-ptype='snow'] { --blue: #32ade6; }
+.chart[data-ptype='sleet'] { --blue: #30b0c7; }
+:root[data-scheme='dark'] .chart[data-ptype='snow'] { --blue: #64d2ff; }
+:root[data-scheme='dark'] .chart[data-ptype='sleet'] { --blue: #40c8e0; }
 /* deckender Untergrund unter der Fläche: Regentropfen der Scheibe laufen nicht durch den Graphen */
 .chart .area-bg { fill: var(--bg); }
 .chart .fade-top { stop-color: var(--blue); stop-opacity: 0.35; }
