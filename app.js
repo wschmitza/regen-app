@@ -245,8 +245,11 @@ function renderChart() {
   const W = el.clientWidth || 320;
   const dry = !min.some((m) => m.mmh >= RAIN_MIN);
   el.classList.toggle('dry', dry);
+  // Blass nur, solange es gerade regnet. Hat der Regen aufgehört (oder kommt erst noch), steht die Rose
+  // wieder in voller Stärke – außer starker Regen ist in Sicht: dann gehört der Platz der Kurve.
   const peakMmh = Math.max(...min.map((m) => m.mmh));
-  renderWind(dry ? 'dry' : peakMmh < WIND_RAIN_MAX ? 'faded' : 'off');
+  const wetNow = min[0].mmh >= RAIN_MIN;
+  renderWind(dry ? 'dry' : peakMmh >= WIND_RAIN_MAX ? 'off' : wetNow ? 'faded' : 'dry');
   const xs = min.map((_, i) => (n > 1 ? (i / (n - 1)) * W : 0));
   // Achse: jetzt, dann alle 30 Min (bei großer Schrift seltener, damit sich nichts überlappt), am Ende das Vorhersageende
   let ax = '<span style="left:0">jetzt</span>';
