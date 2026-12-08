@@ -120,8 +120,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .loc-btn { display: inline-flex; align-items: center; min-width: 0; min-height: 44px; font-weight: inherit; }
 .loc #locName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--blue-text); }  /* Blau = antippbar (Wetterdetails) */
-/* Wetter und Temperatur hinter dem Ortsnamen: reine Anzeige, Abstand wie zuvor */
-.wx-btn { flex: none; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 1rem; font-weight: 500; border-radius: 999px; }
+/* Wetter und Temperatur dicht hinter dem Ortsnamen: reine Anzeige (auf dem Radar eigene Kapsel mit Abstand) */
+.wx-btn { flex: none; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin-left: -12px; padding: 0 10px; font-size: 1rem; font-weight: 500; border-radius: 999px; }
 .wx-btn[hidden] { display: none; }
 .temp { flex: none; display: inline-flex; align-items: center; font-weight: 500; font-variant-numeric: tabular-nums; }
 /* Wettersymbol vor der Temperatur: Linienstil wie Zahnrad, einfarbig */
@@ -129,12 +129,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .wx .lit, .wx .dot { fill: currentColor; stroke: none; }
 .wx .ghost { opacity: 0.35; }
 /* Zahnrad rechts: öffnet die Einstellungen */
-.set { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; margin-right: -10px; color: var(--label); }
-body.on-radar .loc, body.on-radar .wx-btn, body.on-radar .set { background: var(--material); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+/* Hell/Dunkel-Schalter links neben dem Zahnrad – rechts im Daumenbereich, gleiche Strichstärke */
+.theme-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; margin-right: -12px; color: var(--label); }
+.theme-btn svg { transition: transform 0.35s ease; }
+:root[data-scheme='dark'] .theme-btn svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .theme-btn svg { transition: none; } }
+.set { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; color: var(--label); }
+body.on-radar .wx-btn { margin-left: 0; }
+body.on-radar .loc, body.on-radar .wx-btn, body.on-radar .theme-btn, body.on-radar .set { background: var(--material); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
 /* Die Kapsel wächst nach außen (negativer Rand = Polster), damit Ortsname und Zahnrad
    auf beiden Seiten exakt an derselben Stelle bleiben wie auf „Jetzt“. */
 body.on-radar .loc { padding: 6px 12px; margin-left: -12px; border-radius: 999px; }
-body.on-radar .set { border-radius: 50%; }
+body.on-radar .set, body.on-radar .theme-btn { border-radius: 50%; }
+body.on-radar .theme-btn { margin-right: -2px; }
 
 main { position: fixed; inset: 0; }
 .view { position: absolute; inset: 0; display: none; }

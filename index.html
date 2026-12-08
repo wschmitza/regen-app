@@ -36,6 +36,11 @@
     </div>
     <!-- Wetter und Temperatur: nur Anzeige (VoiceOver liest sie mit dem Ortsnamen vor) -->
     <span id="wxBtn" class="wx-btn" aria-hidden="true" hidden><span id="temp" class="temp"></span></span>
+    <!-- Hell/Dunkel umschalten (Standard: folgt dem System). Kreis mit gefüllter Hälfte statt Sonne/Mond,
+         damit es nicht mit einem Wettersymbol verwechselt wird -->
+    <button id="themeBtn" class="theme-btn" aria-label="Dunkle Darstellung">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.4a8.6 8.6 0 0 0 0 17.2Z" fill="currentColor"/></svg>
+    </button>
     <button id="setBtn" class="set" aria-label="Einstellungen">
       <!-- Zahnrad als Umriss (Strichstärke passt zur Schrift), eigene Zeichnung im Stil der Symbolik von iOS -->
       <svg class="gear" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9.72 4.64 10.27 1.95h3.46l.55 2.69 1.31.55 2.3-1.52 2.44 2.44-1.52 2.3.55 1.31 2.69.55v3.46l-2.69.55-.55 1.31 1.52 2.3-2.44 2.44-2.3-1.52-1.31.55-.55 2.69h-3.46l-.55-2.69-1.31-.55-2.3 1.52-2.44-2.44 1.52-2.3-.55-1.31-2.69-.55v-3.46l2.69-.55.55-1.31-1.52-2.3 2.44-2.44 2.3 1.52Z"/><circle cx="12" cy="12" r="3.2"/></svg>
@@ -167,14 +172,6 @@
 
       <h3 class="group-title">Darstellung</h3>
       <div class="group">
-        <div class="row setting">
-          <span>Erscheinungsbild</span>
-          <div class="seg" id="themeSeg" role="group" aria-label="Erscheinungsbild">
-            <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
-            <button type="button" data-theme="light" aria-pressed="false">Hell</button>
-            <button type="button" data-theme="dark" aria-pressed="false">Dunkel</button>
-          </div>
-        </div>
         <div class="row setting">
           <span id="animLabel">Regenanimation</span>
           <button type="button" id="animSwitch" class="switch" role="switch" aria-checked="true" aria-labelledby="animLabel"><i></i></button>

@@ -339,6 +339,8 @@ function renderUpdated() {
 function renderNow() {
   if (!S.points.length) return;
   S.analysis = analyze(minuteSeries(S.points));
+  renderHeaderWeather();
+  if ($('#wxSheet').open) renderWxSheet();
   renderHero();
   renderChart();
   renderUpdated();
@@ -441,12 +443,30 @@ async function loadTemp(lat, lon, signal) {
   } catch { /* Temperatur und Wind sind Beiwerk */ }
 }
 
+// Das Stationssymbol (Bright Sky current_weather) stammt von der nächsten DWD-Messstation, oft einige km
+// entfernt und bis zu einer halben Stunde alt; leichter Regen bleibt dort häufig unter der Messschwelle.
+// Maßgeblich für „regnet es hier gerade?“ ist deshalb das Radar am Standort (dieselbe Quelle wie die Kurve).
+const PRECIP_ICONS = new Set(['rain', 'sleet', 'snow', 'hail', 'thunderstorm']);
+function currentIcon() {
+  const icon = S.icon;
+  const a = S.analysis;
+  if (!a || a.kind === 'unknown') return icon;
+  const wetNow = a.kind === 'raining' || a.kind === 'raining-long';
+  if (wetNow && !PRECIP_ICONS.has(icon)) {
+    const t = S.temp;
+    return typeof t === 'number' && t <= 0 ? 'snow' : typeof t === 'number' && t <= 2 ? 'sleet' : 'rain';
+  }
+  // Station meldet Regen der letzten Stunde, am Standort ist es laut Radar aber trocken → bewölkt
+  if (!wetNow && (icon === 'rain' || icon === 'sleet')) return 'cloudy';
+  return icon;
+}
+
 /** Kopfzeile: Wettersymbol (Sonne, Wolke, Mond mit Phase …) und Temperatur hinter dem Ortsnamen */
 function renderHeaderWeather() {
   const el = $('#temp');
   const t = S.temp;
   const pos = S.loc?.exact || S.loc;
-  const wx = weatherSymbol(S.icon, { lat: pos?.lat, lon: pos?.lon });
+  const wx = weatherSymbol(currentIcon(), { lat: pos?.lat, lon: pos?.lon });
   el.innerHTML = (wx ? wx.svg : '') + (typeof t === 'number' ? `${Math.round(t)}°` : '');
   $('#wxBtn').hidden = !el.innerHTML;
   const name = $('#locName').textContent;
@@ -679,7 +699,7 @@ function tile(title, value, note = '', label = '') {
 function renderWxSheet() {
   const w = S.wx || {};
   const pos = S.loc?.exact || S.loc;
-  const sym = weatherSymbol(S.icon, { lat: pos?.lat, lon: pos?.lon });
+  const sym = weatherSymbol(currentIcon(), { lat: pos?.lat, lon: pos?.lon });
   const t = S.temp;
   $('#wxTitle').textContent = S.loc?.name || 'Mein Standort';
   $('#wxNow').innerHTML = (sym ? sym.svg : '') + `<span>${typeof t === 'number' ? `${Math.round(t)}°` : ''}</span>`
@@ -1413,7 +1433,8 @@ const compass = (() => {
 })();
 
 // ---------------------------------------------------------------------------
-// Darstellung: Automatisch (System) · Hell · Dunkel
+// Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
+// hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
@@ -1422,16 +1443,18 @@ function applyTheme() {
   document.documentElement.dataset.scheme = scheme;
   const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.removeAttribute('media'); m.content = bg; });
-  document.querySelectorAll('#themeSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === pref)));
+  const btn = $('#themeBtn');
+  btn.setAttribute('aria-label', scheme === 'dark' ? 'Helle Darstellung' : 'Dunkle Darstellung');
+  btn.title = scheme === 'dark' ? 'Hell' : 'Dunkel';
   if (changed) renderChart();
 }
 function setupTheme() {
   applyTheme();
   darkMq.addEventListener?.('change', applyTheme);
-  $('#themeSeg').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-theme]');
-    if (!b) return;
-    store.set('theme', b.dataset.theme);
+  $('#themeBtn').addEventListener('click', () => {
+    const next = document.documentElement.dataset.scheme === 'dark' ? 'light' : 'dark';
+    const system = darkMq.matches ? 'dark' : 'light';
+    store.set('theme', next === system ? 'auto' : next);
     applyTheme();
   });
 }

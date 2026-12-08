@@ -202,14 +202,15 @@ export function analyze(min) {
 }
 
 // --- Kartenbilder ------------------------------------------------------------
-// Farbskala (mm/h → RGBA). Bewusst kräftig, damit es auf dunkler wie heller Karte trägt.
+// Farbskala (mm/h → RGBA). Leichter Regen schon gut sichtbar (kräftigeres Blau, deckender),
+// mit zunehmender Stärke dunkler: Hellblau → Blau → Dunkelblau → Violett → Purpur → Weinrot.
 const STOPS = [
-  [0.1, [111, 227, 255, 120]],
-  [1, [64, 186, 255, 175]],
-  [2.5, [59, 130, 255, 210]],
-  [10, [124, 77, 255, 225]],
-  [25, [214, 51, 214, 235]],
-  [50, [255, 61, 127, 245]],
+  [0.1, [70, 190, 250, 175]],
+  [1, [25, 140, 240, 205]],
+  [2.5, [15, 90, 220, 225]],
+  [10, [70, 35, 185, 238]],
+  [25, [140, 20, 145, 245]],
+  [50, [185, 10, 60, 250]],
 ];
 
 function colorFor(mmh) {
