@@ -1314,7 +1314,18 @@ function applyAnim() {
   rainWindow.enable(on);
   syncRain();
 }
+// Sprüche über der Ansage ein-/ausblenden (Standard: an)
+function applyTagPref() {
+  const on = store.get('sprueche', true) !== false;
+  $('#tagSwitch').setAttribute('aria-checked', String(on));
+  document.body.classList.toggle('no-tag', !on);
+}
 function setupAnim() {
+  applyTagPref();
+  $('#tagSwitch').addEventListener('click', () => {
+    store.set('sprueche', store.get('sprueche', true) === false);
+    applyTagPref();
+  });
   applyAnim();
   $('#animSwitch').addEventListener('click', () => {
     store.set('anim', store.get('anim', true) === false);

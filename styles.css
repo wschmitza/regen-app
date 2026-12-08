@@ -285,6 +285,7 @@ main { position: fixed; inset: 0; }
 /* Spruch: klein, normale Textfarbe */
 .note { margin: 0 0 14px; font-size: 1.06rem; line-height: 1.35; }  /* Spruch: über der Ansage, gleiche Größe wie bisher */
 .note:empty { display: none; }
+body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgeschaltet */
 
 /* Fußzeile: Regen-Alarm-Schalter · Radarstand */
 /* Radarstand rechts unter der Zeitachse (nur Anzeige; aktualisiert wird durch Herunterziehen).
