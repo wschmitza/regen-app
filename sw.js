@@ -1,5 +1,5 @@
 // Minimaler Service Worker: App-Hülle offline verfügbar, Daten immer frisch.
-const CACHE = 'regenzeit-v69';
+const CACHE = 'regenzeit-v70';  // bei jeder Änderung erhöhen, zusammen mit APP_VERSION in app.js
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'radar.js', 'sprueche.js', 'window-rain.js', 'wetter-symbol.js', 'pollen.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-180.png', 'icons/favicon-64.png'];
 
 self.addEventListener('install', (e) => {
@@ -14,12 +14,14 @@ self.addEventListener('activate', (e) => {
 });
 
 // Nur eigene Dateien: network-first (keine veralteten Versionen), Cache als Fallback.
+// cache: 'no-cache' – GitHub Pages erlaubt Browsern 10 Min Zwischenspeicher; so wird stets beim Server
+// nachgefragt (unverändert: kurze 304-Antwort), und eine neue Version greift beim nächsten Öffnen.
 // Radar-, Karten- und Geodaten werden nie abgefangen.
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));

@@ -1453,6 +1453,8 @@ const compass = (() => {
 // ---------------------------------------------------------------------------
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
+// Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
+const APP_VERSION = 70;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
@@ -1467,6 +1469,7 @@ function applyTheme() {
   if (changed) renderChart();
 }
 function setupTheme() {
+  $('#appVersion').textContent = `Regenzeit · Version ${APP_VERSION}`;
   applyTheme();
   darkMq.addEventListener?.('change', applyTheme);
   $('#themeBtn').addEventListener('click', () => {
