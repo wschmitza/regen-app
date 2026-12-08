@@ -223,10 +223,16 @@ main { position: fixed; inset: 0; }
 .chart .ink-rain { stop-color: var(--blue); }
 /* Schnee und Schneeregen: eigene Farbe für Kurve und Fläche (das Radar misst nur die Menge, die Art kommt
    aus der DWD-Vorhersage) – Schnee Eisblau, Schneeregen Türkis, beide deutlich vom Regen-Blau verschieden */
-.chart[data-ptype='snow'] { --blue: #32ade6; }
-.chart[data-ptype='sleet'] { --blue: #30b0c7; }
-:root[data-scheme='dark'] .chart[data-ptype='snow'] { --blue: #64d2ff; }
-:root[data-scheme='dark'] .chart[data-ptype='sleet'] { --blue: #40c8e0; }
+/* Schnee pink, Schneeregen violett – wie in gängigen Wetter-Apps; Regen bleibt blau */
+.chart[data-ptype='snow'] { --blue: #e83e9c; }
+.chart[data-ptype='sleet'] { --blue: #a855d8; }
+:root[data-scheme='dark'] .chart[data-ptype='snow'] { --blue: #ff6ec7; }
+:root[data-scheme='dark'] .chart[data-ptype='sleet'] { --blue: #c58cf5; }
+/* Wort in der Überschrift: etwas dunkler im hellen Modus für Kontrast ≥ 4,5:1 */
+.pword-snow { color: #c2267f; }
+.pword-sleet { color: #8a3dbb; }
+:root[data-scheme='dark'] .pword-snow { color: #ff6ec7; }
+:root[data-scheme='dark'] .pword-sleet { color: #c58cf5; }
 /* deckender Untergrund unter der Fläche: Regentropfen der Scheibe laufen nicht durch den Graphen */
 .chart .area-bg { fill: var(--bg); }
 .chart .fade-top { stop-color: var(--blue); stop-opacity: 0.35; }

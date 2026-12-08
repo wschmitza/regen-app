@@ -131,19 +131,19 @@ function renderHero() {
     sub.textContent = '';
     tag.textContent = tagFor('dry');
   } else if (a.kind === 'coming') {
-    kicker.textContent = `${ADJ[lvl.key]} ${word} ab`;
+    setKicker(`${ADJ[lvl.key]} `, word, ' ab', pt);
     big.textContent = fmtTime(a.startTime);
     sub.textContent = `in ${fmtDur(a.startIn)} · ${a.openEnd ? 'hält danach an' : `etwa ${fmtDur(a.duration)} lang`}`;
     tag.textContent = tagFor(state === 'heavy' ? 'heavyComing' : a.startIn <= 10 ? 'comingSoon' : 'comingLater');
   } else if (a.kind === 'raining') {
     const nowLvl = intensity(a.now);
-    kicker.textContent = `${ADJ[nowLvl.key]} ${word} bis`;
+    setKicker(`${ADJ[nowLvl.key]} `, word, ' bis', pt);
     big.textContent = fmtTime(a.endTime);
     sub.textContent = `noch ${fmtDur(a.endIn)}`;
     tag.textContent = tagFor(['light', 'moderate', 'heavy', 'extreme'].includes(nowLvl.key) ? nowLvl.key : 'moderate');
   } else if (a.kind === 'raining-long') {
     const nowLvl = intensity(a.now);
-    kicker.textContent = `${ADJ[nowLvl.key]} ${word} bis mindestens`;
+    setKicker(`${ADJ[nowLvl.key]} `, word, ' bis mindestens', pt);
     big.textContent = fmtTime(a.horizon);
     sub.textContent = LONG_TXT[pt];
     tag.textContent = tagFor('long');
@@ -151,6 +151,16 @@ function renderHero() {
   document.body.dataset.state = state;
   syncRain();
   fitHero();
+}
+
+// Überschrift mit farbigem Niederschlagswort: Schnee pink, Schneeregen violett (wie die Kurve), Regen ohne Farbe
+function setKicker(before, word, after, pt) {
+  const kicker = $('#kicker');
+  if (pt === 'rain') { kicker.textContent = before + word + after; return; }
+  const w = document.createElement('span');
+  w.className = `pword pword-${pt}`;
+  w.textContent = word;
+  kicker.replaceChildren(before, w, after);
 }
 
 // Große Uhrzeit so weit verkleinern, dass der Bildschirm nicht überläuft
@@ -1515,7 +1525,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 72;
+const APP_VERSION = 73;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
