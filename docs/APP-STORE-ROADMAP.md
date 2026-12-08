@@ -113,6 +113,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-08 | Windrose bleibt bei leichtem bis mäßigem Regen blass im Hintergrund sichtbar (dunkel etwas kräftiger). |
 | 2026-12-08 | Wettersymbol berücksichtigt das Radar am Standort (Station meldete leichten Regen als „bewölkt“). Hell/Dunkel-Schalter in der Kopfzeile statt in den Einstellungen. Radar-Farbskala kontrastreicher (leichter Regen kräftiger, starker Regen dunkler). Schalter „Sprüche“ in den Einstellungen. |
 | 2026-12-07 | Pollenflug: Abruf über den Cloudflare-Worker (`/pollen`), da der DWD-Server den direkten Abruf blockiert (CORS). Worker neu bereitgestellt. |
 | 2026-12-07 | Info-Fenster: amtliche Unwetterwarnungen (DWD über Bright Sky) mit wegklickbarem Banner ab Stufe „markant“ sowie Pollenflug (DWD-Gefahrenindex). |

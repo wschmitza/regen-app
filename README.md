@@ -37,7 +37,7 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 - Pollenflug: Pollenflug-Gefahrenindex des DWD (Datei für ganz Deutschland, ohne Standort über den Cloudflare-Worker `/pollen` abgerufen, weil der DWD-Server keinen Browser-Abruf erlaubt; 1 h zwischengespeichert), Teilregion nach Bundesland und nächstem Bezugspunkt (`pollen.js`). Angezeigt werden nur belastende Pollenarten mit Stufe heute und morgen; außerhalb Deutschlands entfällt der Abschnitt.
 
 ## Windrose
-- Ohne Niederschlag zeigt der Graph eine Windrose mit aktueller Windrichtung (Pfeil = wohin der Wind weht) und Windgeschwindigkeit (Bright Sky). Der Zeiger pendelt sanft um seine Achse; bei Regen blendet die Windrose aus.
+- Ohne Niederschlag zeigt der Graph eine Windrose mit aktueller Windrichtung (Pfeil = wohin der Wind weht) und Windgeschwindigkeit (Bright Sky). Der Zeiger pendelt sanft um seine Achse. Bei leichtem bis mäßigem Regen (Höchstwert im Vorhersagezeitraum unter 10 mm/h) bleibt die Rose blass im Hintergrund, die Regentropfen laufen über ihre Linien; ab starkem Regen blendet sie aus.
 - Einstellung „Windrose nach Norden ausrichten“ (Standard aus): Die Rose dreht sich mit dem Kompass des iPhones, N zeigt nach Norden und der Pfeil in die echte Windrichtung. Braucht die Freigabe „Bewegung und Ausrichtung“; magnetisch Nord, Genauigkeit des iPhone-Kompasses (oft ±5–15°).
 
 ## Einstellungen

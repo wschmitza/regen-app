@@ -164,7 +164,8 @@ function smoothPath(xs, ys) {
 }
 
 // ---------------------------------------------------------------------------
-// Wind: Windrose im Graphen, nur ohne Niederschlag
+// Wind: Windrose im Graphen – ohne Niederschlag voll, bei leichtem bis mäßigem Regen blass im Hintergrund
+// (die Regentropfen der Scheibe laufen über die dünnen Linien), bei starkem Regen ausgeblendet.
 const DIRS = [['N', 'Nord'], ['NO', 'Nordost'], ['O', 'Ost'], ['SO', 'Südost'], ['S', 'Süd'], ['SW', 'Südwest'], ['W', 'West'], ['NW', 'Nordwest']];
 function windInfo() {
   const w = S.wind;
@@ -179,11 +180,13 @@ function windInfo() {
     speech: `Wind aus ${long}, ${kmh} Kilometer pro Stunde${gust ? `, Böen bis ${gust}` : ''}`,
   };
 }
-function renderWind(dry) {
+const WIND_RAIN_MAX = 10; // mm/h – ab „stark“ bekommt die Regenkurve den Platz allein
+function renderWind(mode) {
   const el = $('#wind');
   const info = windInfo();
-  const on = dry && !!info;
+  const on = (mode === 'dry' || mode === 'faded') && !!info;
   el.classList.toggle('on', on);
+  el.classList.toggle('faded', on && mode === 'faded');
   if (!info) return;
   el.classList.toggle('calm', info.calm);
   // Pfeil zeigt, wohin der Wind weht (Gegenrichtung der Herkunft)
@@ -237,12 +240,13 @@ function renderChart() {
   const axis = $('#axis');
   const min = minuteSeries(S.points);
   chartMinutes = min;
-  if (!min.length) { el.innerHTML = ''; axis.innerHTML = ''; chartGeom = null; renderWind(false); return; }
+  if (!min.length) { el.innerHTML = ''; axis.innerHTML = ''; chartGeom = null; renderWind('off'); return; }
   const n = min.length;
   const W = el.clientWidth || 320;
   const dry = !min.some((m) => m.mmh >= RAIN_MIN);
   el.classList.toggle('dry', dry);
-  renderWind(dry);
+  const peakMmh = Math.max(...min.map((m) => m.mmh));
+  renderWind(dry ? 'dry' : peakMmh < WIND_RAIN_MAX ? 'faded' : 'off');
   const xs = min.map((_, i) => (n > 1 ? (i / (n - 1)) * W : 0));
   // Achse: jetzt, dann alle 30 Min (bei großer Schrift seltener, damit sich nichts überlappt), am Ende das Vorhersageende
   let ax = '<span style="left:0">jetzt</span>';
@@ -346,8 +350,8 @@ function renderNow() {
   renderUpdated();
   // VoiceOver: Die Grafik sagt dasselbe wie der Bildschirm (nicht nur „Regen Minute für Minute“).
   const sub = $('#sub').textContent;
-  const wi = $('#chart').classList.contains('dry') ? windInfo() : null;
-  $('#chart').setAttribute('aria-label', `Regenverlauf: ${$('#kicker').textContent} ${$('#big').textContent}${sub ? ', ' + sub : ''}${wi ? '. ' + wi.speech : ''}`);
+  const wi = $('#wind').classList.contains('on') ? windInfo() : null;
+  $('#chart').setAttribute('aria-label', `Regenverlauf: ${$('#kicker').textContent} ${$('#big').textContent}${sub ? ', ' + sub.replace(/\.$/, '') : ''}${wi ? '. ' + wi.speech : ''}`);
   if (forcedRain == null) checkAlert();
 }
 
