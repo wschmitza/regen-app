@@ -2,7 +2,11 @@
 // Reines Canvas 2D (kein WebGL), Tropfen-Optik als vorberechnetes Sprite mit Lichtbrechung,
 // Randschatten und Glanzpunkt. Dichte und Tropfengröße folgen der Regenintensität (mm/h).
 //
-// API:  rainWindow.set({ on, mmh })   – ein-/ausblenden, Intensität setzen
+// Schnee: Flocken fallen draußen vorbei (Tiefe = Größe/Tempo/Deckkraft); einige treffen die Scheibe,
+// bleiben als Kristall haften, schmelzen langsam und werden zu einem kleinen Wassertropfen.
+// Schneeregen: Tropfen und Flocken gemischt.
+//
+// API:  rainWindow.set({ on, mmh, kind }) – ein-/ausblenden, Intensität, Art ('rain' | 'sleet' | 'snow')
 //       rainWindow.enable(bool)       – Effekt grundsätzlich an/aus (Einstellung „Animation“)
 //       rainWindow.tilt(bool)         – Tropfen folgen der Neigung des Geräts (Lagesensor)
 
@@ -13,7 +17,8 @@ const SPRITE_R = SPRITE * 0.36; // Tropfenradius innerhalb des Sprites (Rest: Sc
 let canvas, ctx, micro, mctx, W = 0, H = 0, dpr = 1;
 let drops = [];
 let sprite = null, spriteScheme = '';
-let enabled = true, visible = false, level = 0;
+let enabled = true, visible = false, level = 0, kind = 'rain';
+let flakes = [], stuck = [], flakeAcc = 0, flakeSprites = null, flakeScheme = '';
 let raf = 0, lastT = 0, spawnAcc = 0, microAcc = 0, hideTimer = 0;
 // Schwerkraft in Bildschirmkoordinaten: Richtung (gx, gy, Einheitsvektor) und Stärke gm (0 = Gerät liegt flach)
 let gx = 0, gy = 1, gm = 1, tgx = 0, tgy = 1, tgm = 1, tiltOn = false;
@@ -166,7 +171,8 @@ function addDrop(n) {
 function spawn(dt) {
   const k = f();
   // Größere Tropfen pro Sekunde
-  spawnAcc += dt * areaScale() * (1.2 + 26 * k * k + 6 * k + 12 * k ** 3);
+  const share = kind === 'snow' ? 0 : kind === 'sleet' ? 0.45 : 1; // Anteil Regentropfen
+  spawnAcc += dt * share * areaScale() * (1.2 + 26 * k * k + 6 * k + 12 * k ** 3);
   while (spawnAcc >= 1) {
     spawnAcc -= 1;
     // Größenspanne wächst bis „mäßig“ (~8 mm/h) kräftig, darüber nur noch wenig –
@@ -177,7 +183,7 @@ function spawn(dt) {
   }
   // Feiner Sprühnebel: winzige Tröpfchen, direkt in die Zwischenebene gemalt
   // Bei leichtem Regen deutlich weniger Beschlag, damit sich stärkerer Regen abhebt
-  microAcc += dt * areaScale() * (6 + 330 * k ** 1.4);
+  microAcc += dt * share * areaScale() * (6 + 330 * k ** 1.4);
   while (microAcc >= 1) {
     microAcc -= 1;
     const r = rand(0.6, 1.6 + 1.4 * k);
@@ -277,8 +283,125 @@ function step(dt) {
   mctx.restore();
 }
 
+// ---------------------------------------------------------------------------
+// Schnee
+// Sprites: weiche Flocke (fallend, unscharf) und sechsarmiger Kristall (haftet an der Scheibe).
+// Auf hellem Grund wäre Weiß unsichtbar: dort ein kühles Blaugrau mit hellem Kern und feinem Schatten.
+function buildFlakeSprites(scheme) {
+  const dark = scheme !== 'light';
+  const S2 = 64;
+  const soft = document.createElement('canvas');
+  soft.width = soft.height = S2;
+  let g = soft.getContext('2d');
+  const grd = g.createRadialGradient(S2 / 2, S2 / 2, 0, S2 / 2, S2 / 2, S2 / 2);
+  if (dark) { grd.addColorStop(0, 'rgba(255,255,255,0.95)'); grd.addColorStop(0.45, 'rgba(235,242,255,0.6)'); grd.addColorStop(1, 'rgba(235,242,255,0)'); }
+  else { grd.addColorStop(0, 'rgba(150,168,192,0.9)'); grd.addColorStop(0.45, 'rgba(165,182,205,0.5)'); grd.addColorStop(1, 'rgba(165,182,205,0)'); }
+  g.fillStyle = grd; g.fillRect(0, 0, S2, S2);
+
+  const crystals = [0, 1, 2].map((variant) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = S2;
+    g = c.getContext('2d');
+    g.translate(S2 / 2, S2 / 2);
+    const R = S2 * 0.42;
+    const arm = () => {
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -R);
+      const br = variant === 2 ? [0.4, 0.7] : [0.55];
+      for (const t of br) {
+        const l = R * (variant === 1 ? 0.22 : 0.3) * (1.1 - t * 0.5);
+        g.moveTo(0, -R * t); g.lineTo(-l * 0.8, -R * t - l * 0.6);
+        g.moveTo(0, -R * t); g.lineTo(l * 0.8, -R * t - l * 0.6);
+      }
+      g.stroke();
+    };
+    const draw = (col, w) => {
+      g.save(); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round';
+      for (let i = 0; i < 6; i++) { arm(); g.rotate(Math.PI / 3); }
+      g.restore();
+    };
+    if (dark) { g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 3; draw('rgba(255,255,255,0.95)', 3.2); }
+    else { g.shadowColor = 'rgba(40,60,90,0.35)'; g.shadowBlur = 2.5; draw('rgba(120,142,172,0.95)', 3.6); g.shadowBlur = 0; draw('rgba(255,255,255,0.9)', 1.3); }
+    // kleiner Kern
+    g.beginPath(); g.arc(0, 0, R * 0.12, 0, Math.PI * 2); g.fillStyle = dark ? 'rgba(255,255,255,0.95)' : 'rgba(140,160,188,0.95)'; g.fill();
+    return c;
+  });
+  return { soft, crystals };
+}
+function ensureFlakeSprites() {
+  const scheme = document.documentElement.dataset.scheme || 'dark';
+  if (flakeSprites && scheme === flakeScheme) return;
+  flakeSprites = buildFlakeSprites(scheme);
+  flakeScheme = scheme;
+}
+
+function spawnFlakes(dt) {
+  if (kind === 'rain') return;
+  const k = f();
+  const share = kind === 'sleet' ? 0.5 : 1;
+  flakeAcc += dt * share * areaScale() * (10 + 110 * k);
+  while (flakeAcc >= 1) {
+    flakeAcc -= 1;
+    const z = Math.random(); // Tiefe: 0 fern (klein, langsam, blass) … 1 nah
+    flakes.push({
+      x: rand(-20, W + 20), y: rand(-30, -8), z,
+      size: 1.6 + z * z * 7, vy: 28 + z * 70 + rand(0, 15),
+      ph: rand(0, Math.PI * 2), fr: rand(0.5, 1.3), amp: 8 + z * 22,
+      // nahe Flocken treffen manchmal die Scheibe
+      land: z > 0.55 && Math.random() < 0.15 ? rand(H * 0.05, H * 0.95) : Infinity,
+    });
+  }
+  if (flakes.length > 600) flakes.splice(0, flakes.length - 600);
+}
+function stickFlake(x, y, size) {
+  stuck.push({ x, y, size, rot: rand(0, Math.PI), v: Math.floor(rand(0, 3)), age: 0, life: rand(7, 15) });
+  if (stuck.length > 80) stuck.shift();
+}
+function stepFlakes(dt, t) {
+  for (const p of flakes) {
+    p.y += p.vy * dt;
+    p.x += Math.cos(t * p.fr + p.ph) * p.amp * dt + (gx * gm) * 20 * dt;
+    if (p.y >= p.land) { p.dead = true; stickFlake(p.x + Math.sin(t * p.fr + p.ph) * p.amp * 0.3, p.y, 4 + p.size * 1.3); }
+  }
+  flakes = flakes.filter((p) => !p.dead && p.y < H + 20);
+  for (const s of stuck) {
+    s.age += dt;
+    if (s.age >= s.life) {
+      s.dead = true;
+      // geschmolzen: übrig bleibt ein kleiner Wassertropfen
+      const r = 1.6 + s.size * 0.22;
+      if (sprite) addDrop(newDrop(s.x, s.y, r));
+    }
+  }
+  stuck = stuck.filter((s) => !s.dead);
+}
+function renderFlakesBehind(t) {
+  if (!flakes.length) return;
+  const soft = flakeSprites.soft;
+  for (const p of flakes) {
+    const x = p.x + Math.sin(t * p.fr + p.ph) * p.amp * 0.3;
+    ctx.globalAlpha = 0.35 + 0.6 * p.z;
+    const sz = p.size * 2.2;
+    ctx.drawImage(soft, x - sz / 2, p.y - sz / 2, sz, sz);
+  }
+  ctx.globalAlpha = 1;
+}
+function renderStuck() {
+  for (const s of stuck) {
+    const m = s.age / s.life;                 // 0 frisch … 1 geschmolzen
+    const melt = smooth(0.35, 1, m);          // erst gegen Ende schmelzen
+    const sz = s.size * (1 - 0.65 * melt) * (0.85 + 0.15 * smooth(0, 0.06, m)); // kurzes „Aufsetzen“
+    ctx.globalAlpha = 1 - 0.85 * melt;
+    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+    ctx.drawImage(flakeSprites.crystals[s.v], -sz, -sz, sz * 2, sz * 2);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+let animT = 0;
 function render() {
   ctx.clearRect(0, 0, W, H);
+  if (kind !== 'rain' || flakes.length || stuck.length) { ensureFlakeSprites(); renderFlakesBehind(animT); }
   ctx.drawImage(micro, 0, 0, W, H);
   for (const p of drops) {
     // Bewegte Tropfen werden länglich: oben schmaler Kopf, gestreckter Körper
@@ -289,6 +412,7 @@ function render() {
     const vr = p.vr * (1 + 0.08 * w);
     drawDrop(ctx, p.x + p.wdx * w * p.vr * 0.25, p.y + p.wdy * w * p.vr * 0.25, vr, 1 - st * 0.35, 1 + st, st && (gx || gy !== 1) ? Math.atan2(-gx, gy) : 0);
   }
+  if (stuck.length) renderStuck();
 }
 
 function frame(t) {
@@ -301,8 +425,11 @@ function frame(t) {
   gm = Math.hypot(nx, ny);
   if (gm > 1e-3) { gx = nx / gm; gy = ny / gm; }
   ensureSprite();
+  animT = t / 1000;
   spawn(dt);
+  spawnFlakes(dt);
   step(dt);
+  stepFlakes(dt, animT);
   render();
 }
 
@@ -313,6 +440,12 @@ function renderStatic() {
   mctx.clearRect(0, 0, W, H);
   for (let i = 0; i < 40; i++) spawn(0.1);
   drops.forEach((p) => { p.moving = false; p.vr = p.r; p.wob = 0; });
+  flakes = []; stuck = [];
+  if (kind !== 'rain') {
+    if (kind === 'snow') drops = drops.slice(0, 6);
+    for (let i = 0; i < (kind === 'snow' ? 18 : 8); i++) stickFlake(rand(0, W), rand(0, H), rand(5, 12));
+    stuck.forEach((s) => { s.age = s.life * 0.1; });
+  }
   render();
 }
 
@@ -350,8 +483,9 @@ export const rainWindow = {
     if (v) addEventListener('deviceorientation', onOrient);
     else { removeEventListener('deviceorientation', onOrient); resetGravity(); }
   },
-  set({ on, mmh = 0 }) {
+  set({ on, mmh = 0, kind: k = 'rain' }) {
     level = Math.max(0, mmh || 0);
+    if (k !== kind) { kind = k; if (visible && reducedMq.matches) renderStatic(); }
     const show = enabled && on;
     if (show === visible) { if (show) start(); return; }
     visible = show;
@@ -362,9 +496,11 @@ export const rainWindow = {
       // Scheibe füllt sich schnell, wirkt dann nicht leer beim Einblenden
       ensureSprite();
       for (let i = 0; i < 25; i++) spawn(0.12);
+      // Schnee: gleich ein paar Flocken unterwegs, damit die Scheibe nicht leer startet
+      if (kind !== 'rain') for (let i = 0; i < 40; i++) { spawnFlakes(0.1); stepFlakes(0.1, i * 0.1); }
       start();
     } else {
-      hideTimer = setTimeout(() => { stop(); drops = []; mctx.clearRect(0, 0, W, H); ctx.clearRect(0, 0, W, H); }, 900);
+      hideTimer = setTimeout(() => { stop(); drops = []; flakes = []; stuck = []; mctx.clearRect(0, 0, W, H); ctx.clearRect(0, 0, W, H); }, 900);
     }
   },
   enable(v) {
