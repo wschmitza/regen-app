@@ -271,6 +271,7 @@ main { position: fixed; inset: 0; }
 .wind.on { opacity: 1; transition-duration: 0.8s; }
 /* Leichter bis mäßiger Regen: Rose blass im Hintergrund, die Kurve bleibt vorn */
 .wind.on.faded { opacity: 0.45; }
+:root[data-scheme='dark'] .wind.on.faded { opacity: 0.65; }  /* dunkel: dünne Linien wirken schwächer */
 .wind svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .wind .rose { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; opacity: 0.22; }
 .wind .rose path { vector-effect: non-scaling-stroke; }
