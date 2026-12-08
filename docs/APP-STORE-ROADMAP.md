@@ -3,7 +3,7 @@
 Zentrales Arbeitsdokument für den Weg von der PWA zur nativen iOS-App (TestFlight → App Store).
 Jede Sitzung setzt hier an und hält den Stand aktuell.
 
-**Stand:** 2026-12-07 · **Phase:** Vorbereitung (noch kein nativer Code im Repository)
+**Stand:** 2026-12-08 · **Phase:** Vorbereitung (noch kein nativer Code im Repository)
 
 Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nutzers nötig · ⚠️ Risiko
 
@@ -113,6 +113,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-08 | Wettersymbol berücksichtigt das Radar am Standort (Station meldete leichten Regen als „bewölkt“). Hell/Dunkel-Schalter in der Kopfzeile statt in den Einstellungen. Radar-Farbskala kontrastreicher (leichter Regen kräftiger, starker Regen dunkler). Schalter „Sprüche“ in den Einstellungen. |
 | 2026-12-07 | Pollenflug: Abruf über den Cloudflare-Worker (`/pollen`), da der DWD-Server den direkten Abruf blockiert (CORS). Worker neu bereitgestellt. |
 | 2026-12-07 | Info-Fenster: amtliche Unwetterwarnungen (DWD über Bright Sky) mit wegklickbarem Banner ab Stufe „markant“ sowie Pollenflug (DWD-Gefahrenindex). |
 | 2026-12-07 | Neues App-Icon (1024 px, randlos) – Punkt 3.3 erledigt. Detailfenster per Tipp auf den Ortsnamen, mit 3-Tage-Vorhersage (Bright Sky). |
