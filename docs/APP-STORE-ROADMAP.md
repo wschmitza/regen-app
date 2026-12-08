@@ -113,6 +113,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-08 | Schalter „Pur“ in der Kopfzeile: Animation und Sprüche auf einmal aus, Einzeleinstellungen bleiben erhalten (v74). |
 | 2026-12-08 | Schnee pink, Schneeregen violett: Verlaufskurve und Wort in der Überschrift; Radarkarte unverändert (v73). |
 | 2026-12-08 | Schnee-Animation auf der Scheibe (Flocken haften und schmelzen); Sprüche auf Uhrzeit, Temperatur, Niederschlagsart und Regenpausen geprüft, Wintersprüche ergänzt (v72). |
 | 2026-12-08 | Winter: Niederschlagsart (Regen/Schneeregen/Schnee) aus DWD-Vorhersage in Ansage, Kurvenfarbe, Symbol und Regen-Alarm (Push-Server neu bereitgestellt); Glätte-Warnungen schon ab Stufe gelb als Banner. |
