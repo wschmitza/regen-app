@@ -54,23 +54,35 @@ function bigNumber(min) {
   return `${h}:${m}<small>Std</small>`;
 }
 
-const tagFor = (kategorie) => spruch(kategorie, { temp: S.temp });
+// Sprüche passen zur Lage: Art des Niederschlags, gerade erst nass gewesen (Pause zwischen Schauern)?
+// Und laut Vorhersage später am Tag noch Regen/Schnee? Dann keine „bleibt trocken“-Sprüche.
+const tagFor = (kategorie) => spruch(kategorie, { temp: S.temp, art: eventType(), nass: wasWet(), spaeter: wetLater() });
+function wasWet() {
+  const now = Date.now();
+  return (S.points || []).some((p) => p.observed && p.time <= now && now - p.time <= 30 * 60e3 && p.mmh >= RAIN_MIN);
+}
+function wetLater() {
+  const hours = ptype?.key === `${S.loc?.lat},${S.loc?.lon}` ? ptype.hours : [];
+  const now = Date.now();
+  return hours.some((h) => h.t > now + 2 * 3600e3 && h.t <= now + 10 * 3600e3
+    && ((typeof h.pop === 'number' && h.pop >= 50) || ['rain', 'sleet', 'snow', 'hail', 'thunderstorm'].includes(h.cond)));
+}
 
 // ---------------------------------------------------------------------------
 // Niederschlagsart: Das Radar misst nur die Menge. Ob Regen, Schneeregen oder Schnee fällt, kommt aus der
 // stündlichen DWD-Vorhersage (MOSMIX über Bright Sky, Feld „condition“); fehlt sie, entscheidet die Temperatur.
 const PTYPE_TTL = 30 * 60e3;
-let ptype = null; // {key, t, hours: [{t, cond, temp}]}
+let ptype = null; // {key, t, hours: [{t, cond, temp, pop}]}
 async function loadPtype(lat, lon, signal) {
   const key = `${lat},${lon}`;
   if (ptype && ptype.key === key && Date.now() - ptype.t < PTYPE_TTL) return;
   try {
     const from = new Date(Date.now() - 60 * 60e3).toISOString();
-    const to = new Date(Date.now() + 4 * 3600e3).toISOString();
+    const to = new Date(Date.now() + 10 * 3600e3).toISOString();
     const r = await fetch(`https://api.brightsky.dev/weather?lat=${lat}&lon=${lon}&date=${encodeURIComponent(from)}&last_date=${encodeURIComponent(to)}`, { signal });
     if (!r.ok) return;
     const j = await r.json();
-    ptype = { key, t: Date.now(), hours: (j.weather || []).map((w) => ({ t: Date.parse(w.timestamp), cond: w.condition, temp: w.temperature })) };
+    ptype = { key, t: Date.now(), hours: (j.weather || []).map((w) => ({ t: Date.parse(w.timestamp), cond: w.condition, temp: w.temperature, pop: w.precipitation_probability })) };
   } catch { /* ohne Vorhersage: Temperaturregel */ }
 }
 /** 'rain' | 'sleet' | 'snow' für einen Zeitpunkt */
@@ -1341,6 +1353,7 @@ function setupPullToRefresh() {
 // Regen-Animation (Tropfen an der Scheibe), in den Einstellungen an-/abschaltbar, Standard: an.
 // Zum Ausprobieren ohne echten Regen: ?regen=<mm/h>, z. B. …/index.html?regen=8
 const RAIN_STATES = ['raining', 'raining-long', 'heavy'];
+const forcedKind = (() => { const v = new URLSearchParams(location.search).get('art'); return ['rain', 'sleet', 'snow'].includes(v) ? v : null; })();
 const forcedRain = (() => { const v = parseFloat(new URLSearchParams(location.search).get('regen')); return v > 0 ? v : null; })();
 // Vorschau per ?regen=<mm/h>: ein erfundener Schauer statt der echten Lage, damit Ansage,
 // Kurve und Tropfen zusammenpassen. Regnet seit 20 Min, jetzt mit der gewählten Stärke,
@@ -1359,7 +1372,9 @@ function syncRain() {
   const a = S.analysis;
   const on = forcedRain != null || RAIN_STATES.includes(document.body.dataset.state);
   const mmh = forcedRain ?? (a ? (a.now >= RAIN_MIN ? a.now : a.peak ?? 0) : 0);
-  rainWindow.set({ on, mmh });
+  // Art: Test-Parameter ?art=snow|sleet, sonst aus der Ansage (Regen, Schneeregen, Schnee)
+  const kind = forcedKind || (a && a.kind !== 'dry' ? eventType(a) : 'rain');
+  rainWindow.set({ on, mmh, kind });
 }
 function applyAnim() {
   const on = store.get('anim', true) !== false;
@@ -1500,7 +1515,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 71;
+const APP_VERSION = 72;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
