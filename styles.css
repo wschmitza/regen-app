@@ -130,19 +130,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .wx .ghost { opacity: 0.35; }
 /* Zahnrad rechts: öffnet die Einstellungen */
 /* Hell/Dunkel-Schalter links neben dem Zahnrad – rechts im Daumenbereich, gleiche Strichstärke */
-.theme-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; color: var(--label); }
-/* „Pur“: Textkapsel, 44 pt Tippfläche; an = gefüllt (wie ein gedrückter Knopf) */
-.pur-btn { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; margin-left: auto; margin-right: 2px; color: var(--label); font-size: 0.875rem; font-weight: 600; }
-.pur-btn span { padding: 4px 10px; border-radius: 999px; border: 1.7px solid currentColor; line-height: 1.1; }
-.pur-btn[aria-pressed='true'] span { background: var(--label); color: var(--bg); border-color: var(--label); }
-/* Einstellungen: Einzelschalter wirken bei „Pur“ nicht – sichtbar gedämpft */
-body.pur #tagSwitch, body.pur #animSwitch { opacity: 0.4; pointer-events: none; }
+.theme-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; margin-right: -12px; color: var(--label); }
 .theme-btn svg { transition: transform 0.35s ease; }
 :root[data-scheme='dark'] .theme-btn svg { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .theme-btn svg { transition: none; } }
 .set { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; color: var(--label); }
 body.on-radar .wx-btn { margin-left: 0; }
-body.on-radar .loc, body.on-radar .wx-btn, body.on-radar .theme-btn, body.on-radar .set, body.on-radar .pur-btn span { background: var(--material); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+body.on-radar .loc, body.on-radar .wx-btn, body.on-radar .theme-btn, body.on-radar .set { background: var(--material); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
 /* Die Kapsel wächst nach außen (negativer Rand = Polster), damit Ortsname und Zahnrad
    auf beiden Seiten exakt an derselben Stelle bleiben wie auf „Jetzt“. */
 body.on-radar .loc { padding: 6px 12px; margin-left: -12px; border-radius: 999px; }
@@ -772,10 +766,4 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
   :root { --material: #f2f2f7; }
   :root[data-scheme='dark'] { --material: #1c1c1e; }
   .loc, .set, .tabs, .fab, .radar-ctrl, .radar-time, .toast, .banner { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-}
-/* Schmale Geräte (iPhone SE 1. Gen.): „Pur“ kompakter, damit der Ortsname Platz behält */
-@media (max-width: 360px) {
-  .pur-btn { min-width: 40px; margin-right: -4px; font-size: 0.8rem; }
-  .pur-btn span { padding: 2px 7px; border-width: 1.5px; }
-  .wx-btn { padding: 0 6px; margin-left: -10px; }
 }

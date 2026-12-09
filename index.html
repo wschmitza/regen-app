@@ -36,8 +36,6 @@
     </div>
     <!-- Wetter und Temperatur: nur Anzeige (VoiceOver liest sie mit dem Ortsnamen vor) -->
     <span id="wxBtn" class="wx-btn" aria-hidden="true" hidden><span id="temp" class="temp"></span></span>
-    <!-- „Pur“: schaltet Animationen und Sprüche auf einmal aus (die Einzelschalter in den Einstellungen bleiben erhalten) -->
-    <button id="purBtn" class="pur-btn" aria-pressed="false" aria-label="Pur: ohne Animationen und Sprüche"><span>Pur</span></button>
     <!-- Hell/Dunkel umschalten (Standard: folgt dem System). Kreis mit gefüllter Hälfte statt Sonne/Mond,
          damit es nicht mit einem Wettersymbol verwechselt wird -->
     <button id="themeBtn" class="theme-btn" aria-label="Dunkle Darstellung">
@@ -191,7 +189,6 @@
           <button type="button" id="compassSwitch" class="switch" role="switch" aria-checked="false" aria-labelledby="compassLabel"><i></i></button>
         </div>
       </div>
-      <p class="group-note" id="purNote" hidden>„Pur“ ist an (oben auf dem Jetzt-Bildschirm): Sprüche und Regenanimation sind aus. Ihre Einstellungen hier bleiben gespeichert und gelten wieder, sobald Sie „Pur“ ausschalten.</p>
 
       <h3 class="group-title">Datenschutz</h3>
       <div class="group text">

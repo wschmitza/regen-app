@@ -1386,37 +1386,20 @@ function syncRain() {
   const kind = forcedKind || (a && a.kind !== 'dry' ? eventType(a) : 'rain');
   rainWindow.set({ on, mmh, kind });
 }
-// „Pur“ (Kopfzeile): übersteuert Regenanimation und Sprüche, ohne die Einzelschalter zu verändern.
-// So kehrt beim Ausschalten genau der vorherige Zustand zurück.
-const isPur = () => store.get('pur', false) === true;
-function applyPur() {
-  const pur = isPur();
-  document.body.classList.toggle('pur', pur);
-  $('#purBtn').setAttribute('aria-pressed', String(pur));
-  $('#purNote').hidden = !pur;
-  $('#tagSwitch').setAttribute('aria-disabled', String(pur));
-  $('#animSwitch').setAttribute('aria-disabled', String(pur));
-  applyTagPref();
-  applyAnim();
-}
 function applyAnim() {
   const on = store.get('anim', true) !== false;
-  $('#animSwitch').setAttribute('aria-checked', String(on && !isPur()));
-  rainWindow.enable(on && !isPur());
+  $('#animSwitch').setAttribute('aria-checked', String(on));
+  rainWindow.enable(on);
   syncRain();
 }
 // Sprüche über der Ansage ein-/ausblenden (Standard: an)
 function applyTagPref() {
   const on = store.get('sprueche', true) !== false;
-  $('#tagSwitch').setAttribute('aria-checked', String(on && !isPur()));
-  document.body.classList.toggle('no-tag', !on || isPur());
+  $('#tagSwitch').setAttribute('aria-checked', String(on));
+  document.body.classList.toggle('no-tag', !on);
 }
 function setupAnim() {
-  $('#purBtn').addEventListener('click', () => {
-    store.set('pur', !isPur());
-    applyPur();
-  });
-  applyPur();
+  applyTagPref();
   $('#tagSwitch').addEventListener('click', () => {
     store.set('sprueche', store.get('sprueche', true) === false);
     applyTagPref();
@@ -1542,7 +1525,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 74;
+const APP_VERSION = 73;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
