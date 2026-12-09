@@ -152,7 +152,19 @@ main { position: fixed; inset: 0; }
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
-#view-now > * { flex-shrink: 0; }
+#view-now > * { flex-shrink: 0; translate: var(--sx, 0px) 0; }
+/* Waagerecht wischen gehört dem Blättern zwischen Orten, senkrecht bleibt Scrollen/Aktualisieren */
+#view-now { touch-action: pan-y; }
+#view-now.swipe-anim > * { transition: translate 0.2s ease; }
+#view-now.swipe-anim { transition: opacity 0.2s ease; }
+body.has-pages #view-now { padding-bottom: calc(var(--safe-bottom) + 104px); }
+/* Seitenpunkte über der unteren Leiste (nur auf „Jetzt“) */
+.page-dots { position: fixed; z-index: 29; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-bottom) + 72px); display: flex; align-items: center; }
+.page-dots[hidden], body.on-radar .page-dots { display: none; }
+.page-dots button { display: grid; place-items: center; width: 20px; height: 24px; color: var(--label-3); }
+.page-dots button i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.page-dots button.extra i { background: transparent; box-shadow: inset 0 0 0 1.2px currentColor; }
+.page-dots button[aria-selected='true'] { color: var(--label); }
 /* Überschrift immer auf derselben Höhe (trocken wie bei Regen);
    Zeitleiste und Spruch sitzen unten über der Fußzeile. */
 #view-now::before { content: ''; flex: 0 0 1.5vh; min-height: 0; }  /* war 6vh: Schrift sitzt höher, der Graph bekommt den Platz */

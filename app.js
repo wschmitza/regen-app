@@ -903,6 +903,7 @@ function setLoc(loc) {
   renderHeaderWeather();
   S.points = [];
   if (map) { meMarker.setLatLng(markerPos(loc)); map.setView(markerPos(loc), Math.max(map.getZoom(), 8)); }
+  renderDots();
   load();
   pushSync().catch((e) => console.warn(e));
 }
@@ -923,9 +924,14 @@ function toggleFav(p) {
   if (!has && favs.length >= FAV_MAX) { toast(`Höchstens ${FAV_MAX} Favoriten`); return; }
   store.set('favPlaces', has ? favs.filter((x) => placeKey(x) !== k) : [...favs, p]);
   renderPlaces();
+  renderDots();
 }
+// Regen-Alarm hängt an einem festen Ort: dem letzten GPS-Standort; ohne GPS an dem in den Einstellungen
+// gewählten Ort. Durchblättern der Favoriten auf „Jetzt“ ändert ihn nie.
+function alarmLoc() { return store.get('gpsLoc', null) || store.get('homeLoc', null) || S.loc; }
 function choosePlace(p) {
   rememberPlace(p);
+  store.set('homeLoc', { lat: p.lat, lon: p.lon, name: p.name });
   $('#locSheet').close();
   $('#search').value = '';
   $('#results').innerHTML = '';
@@ -957,6 +963,103 @@ function renderPlaces() {
   };
 }
 
+// Blättern auf „Jetzt“: Mein Standort (GPS) und die Favoriten; ein gerade gewählter Ort, der kein Favorit ist,
+// steht als letzte Seite dahinter. Ohne Favoriten gibt es nichts zu blättern.
+function placePages() {
+  const favs = store.get('favPlaces', []);
+  if (!favs.length) return [];
+  const pages = [{ gps: true, name: store.get('gpsLoc', null)?.name || 'Mein Standort' }, ...favs];
+  if (S.loc && !S.loc.gps && !favs.some((f) => placeKey(f) === placeKey(S.loc))) pages.push({ lat: S.loc.lat, lon: S.loc.lon, name: S.loc.name, extra: true });
+  return pages;
+}
+function pageIndex(pages) {
+  if (!S.loc || S.loc.gps) return 0;
+  const i = pages.findIndex((p) => !p.gps && placeKey(p) === placeKey(S.loc));
+  return i < 0 ? 0 : i;
+}
+const ARROW_DOT = '<svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M9.2.8 1 4.3l3.4 1.3L5.7 9Z" fill="currentColor"/></svg>';
+function renderDots() {
+  const el = $('#pageDots');
+  if (!el) return;
+  const pages = placePages();
+  document.body.classList.toggle('has-pages', pages.length > 1);
+  el.hidden = pages.length < 2;
+  if (pages.length < 2) { el.innerHTML = ''; return; }
+  const cur = pageIndex(pages);
+  el.innerHTML = pages.map((p, i) => `<button type="button" role="tab" data-page="${i}" aria-selected="${i === cur}" aria-label="${esc(p.gps ? 'Mein Standort' : p.name)}" class="${p.extra ? 'extra' : ''}">${p.gps ? ARROW_DOT : '<i></i>'}</button>`).join('');
+}
+function goPage(p) {
+  if (p.gps) {
+    const g = store.get('gpsLoc', null);
+    if (g) setLoc({ ...g, gps: true });
+    locate({ interactive: !g });
+  } else setLoc({ lat: p.lat, lon: p.lon, name: p.name, gps: false });
+}
+// Wechsel mit Gleiten: alter Ort gleitet hinaus, neuer herein (dir 1 = nach links weiter)
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let paging = false;
+async function switchPage(i, dir) {
+  const pages = placePages();
+  if (paging || !pages[i]) return;
+  const view = $('#view-now');
+  const set = (x, o, anim) => { view.classList.toggle('swipe-anim', anim); view.style.setProperty('--sx', `${x}px`); view.style.opacity = String(o); };
+  if (reduceMotion.matches) { goPage(pages[i]); set(0, 1, false); return; }
+  paging = true;
+  const W = view.clientWidth;
+  set(-dir * W * 0.5, 0, true);
+  await new Promise((r) => setTimeout(r, 170));
+  goPage(pages[i]);
+  set(dir * W * 0.35, 0, false);
+  void view.offsetWidth;
+  set(0, 1, true);
+  setTimeout(() => { view.classList.remove('swipe-anim'); paging = false; }, 230);
+}
+function setupPlaceSwipe() {
+  const view = $('#view-now');
+  $('#pageDots').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-page]');
+    if (!b) return;
+    const pages = placePages();
+    const cur = pageIndex(pages), i = +b.dataset.page;
+    if (i !== cur) switchPage(i, i > cur ? 1 : -1);
+  });
+  let x0 = null, y0 = 0, mode = null, dx = 0, t0 = 0, edge = false;
+  const set = (x, anim) => { view.classList.toggle('swipe-anim', anim); view.style.setProperty('--sx', `${x}px`); view.style.opacity = String(1 - Math.min(0.4, Math.abs(x) / 700)); };
+  view.addEventListener('touchstart', (e) => {
+    x0 = null;
+    if (paging || e.touches.length !== 1 || e.target.closest('.chart') || placePages().length < 2) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; mode = null; dx = 0; t0 = Date.now();
+  }, { passive: true });
+  view.addEventListener('touchmove', (e) => {
+    if (x0 == null) return;
+    const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+    if (!mode) {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      mode = Math.abs(mx) > Math.abs(my) * 1.2 && !view.classList.contains('pulling') ? 'h' : 'v';
+      if (mode === 'h') view.dataset.swipe = 'h';
+    }
+    if (mode !== 'h') return;
+    e.preventDefault();
+    const pages = placePages(), i = pageIndex(pages);
+    edge = (mx > 0 && i === 0) || (mx < 0 && i === pages.length - 1);
+    dx = edge ? mx * 0.25 : mx;     // am Rand: Gummiband
+    set(dx, false);
+  }, { passive: false });
+  const end = () => {
+    if (x0 == null) return;
+    x0 = null;
+    delete view.dataset.swipe;
+    if (mode !== 'h') return;
+    const v = Math.abs(dx) / Math.max(1, Date.now() - t0);
+    const go = !edge && (Math.abs(dx) > 70 || (v > 0.5 && Math.abs(dx) > 30));
+    if (!go) { set(0, true); setTimeout(() => view.classList.remove('swipe-anim'), 230); return; }
+    const pages = placePages(), dir = dx < 0 ? 1 : -1;
+    switchPage(pageIndex(pages) + dir, dir);
+  };
+  view.addEventListener('touchend', end);
+  view.addEventListener('touchcancel', end);
+}
+
 async function reverseName(lat, lon) {
   try {
     const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=de`);
@@ -978,19 +1081,23 @@ function locate({ interactive = false } = {}) {
       const lon = round2(exact.lon);
       const prev = S.loc;
       const moved = !prev || !prev.gps || Math.hypot(prev.lat - lat, prev.lon - lon) > 0.005;
-      if (moved) setLoc({ lat, lon, exact, name: prev?.gps ? prev.name : 'Mein Standort', gps: true });
+      const gpsPrev = store.get('gpsLoc', null);
+      if (moved) setLoc({ lat, lon, exact, name: prev?.gps ? prev.name : (gpsPrev?.name || 'Mein Standort'), gps: true });
       else {
         S.loc.exact = exact;
         store.set('loc', S.loc);
         meMarker?.setLatLng(markerPos(S.loc));
       }
+      store.set('gpsLoc', { ...S.loc });
       const name = await reverseName(lat, lon);
       if (name && S.loc?.gps) {
         S.loc.name = name;
         store.set('loc', S.loc);
+        store.set('gpsLoc', { ...S.loc });
         $('#locName').textContent = name; renderHeaderWeather();
         if (moved) { store.set('pushSig', ''); pushSync().catch((e) => console.warn(e)); }
       }
+      renderDots();
     },
     () => {
       if (interactive || !S.loc) {
@@ -1000,6 +1107,20 @@ function locate({ interactive = false } = {}) {
     },
     { enableHighAccuracy: false, maximumAge: 5 * 60e3, timeout: 12e3 }
   );
+}
+
+async function refreshGpsQuietly() {
+  if (!('geolocation' in navigator) || !store.get('gpsLoc', null) || S.loc?.gps) return;
+  try { if ((await navigator.permissions?.query({ name: 'geolocation' }))?.state !== 'granted') return; } catch { return; }
+  navigator.geolocation.getCurrentPosition(async (p) => {
+    const exact = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) };
+    const lat = round2(exact.lat), lon = round2(exact.lon);
+    const g = store.get('gpsLoc', null);
+    if (g && Math.hypot(g.lat - lat, g.lon - lon) <= 0.005) return;
+    const name = (await reverseName(lat, lon)) || g?.name || 'Mein Standort';
+    store.set('gpsLoc', { lat, lon, exact, name, gps: true });
+    pushSync().catch((e) => console.warn(e));
+  }, () => {}, { enableHighAccuracy: false, maximumAge: 10 * 60e3, timeout: 12e3 });
 }
 
 function openSheet() {
@@ -1279,7 +1400,7 @@ async function pushPost(path, body) {
 
 /** Meldet das iPhone (mit aktuellem Ort) beim Push-Server an bzw. aktualisiert den Ort. */
 async function pushSync({ test = false } = {}) {
-  if (!pushMode() || !alertOn() || !S.loc) return;
+  if (!pushMode() || !alertOn() || !alarmLoc()) return;
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
   if (!sub) {
@@ -1287,7 +1408,7 @@ async function pushSync({ test = false } = {}) {
     const { publicKey } = await r.json();
     sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(publicKey) });
   }
-  const { lat, lon, name } = S.loc;
+  const { lat, lon, name } = alarmLoc();
   const sig = `${sub.endpoint}|${lat}|${lon}`;
   if (!test && store.get('pushSig', '') === sig) return; // nichts geändert
   await pushPost('/subscribe', { subscription: sub.toJSON(), lat, lon, name, lead: ALERT_LEAD_MIN });
@@ -1348,6 +1469,9 @@ async function checkAlert() {
   const a = S.analysis;
   if (!a || a.kind !== 'coming' || a.startIn > ALERT_LEAD_MIN) return;
   if (!alertOn()) return;
+  // nur für den Alarm-Ort, nicht für einen gerade angesehenen Favoriten
+  const al = alarmLoc();
+  if (!S.loc || !al || placeKey(al) !== placeKey(S.loc)) return;
   const key = `${S.loc?.lat},${S.loc?.lon},${Math.round(a.startTime / 15 / 60e3)}`;
   if (store.get('alertKey', '') === key) return;
   store.set('alertKey', key);
@@ -1445,7 +1569,7 @@ function setupPullToRefresh() {
   }, { passive: true });
 
   view.addEventListener('touchmove', (e) => {
-    if (startY == null) return;
+    if (startY == null || view.dataset.swipe === 'h') return;
     const dy = e.touches[0].clientY - startY;
     if (dy <= 0 || view.scrollTop > 0) { if (dist) { dist = 0; paint(0); } return; }
     e.preventDefault();      // eigenes Ziehen statt Gummiband des Browsers
@@ -1639,7 +1763,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 77;
+const APP_VERSION = 78;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
@@ -1688,6 +1812,11 @@ function init() {
   setupRadarControls();
   setupBanner();
   setupPullToRefresh();
+  setupPlaceSwipe();
+  // Übergang: Alarm-Ort aus dem bisherigen Ort ableiten (GPS-Standort bzw. gewählter Ort)
+  if (S.loc?.gps && !store.get('gpsLoc', null)) store.set('gpsLoc', { ...S.loc });
+  if (S.loc && !S.loc.gps && !store.get('gpsLoc', null) && !store.get('homeLoc', null)) store.set('homeLoc', { lat: S.loc.lat, lon: S.loc.lon, name: S.loc.name });
+  renderDots();
   document.querySelectorAll('.tabs [role="tab"]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
   $('#alertBtn').addEventListener('click', toggleAlert);
   renderAlertBtn();
@@ -1700,6 +1829,7 @@ function init() {
     load();
   }
   if (!S.loc || S.loc.gps) locate();
+  else refreshGpsQuietly();
 
   // Countdown live halten, Daten regelmäßig erneuern.
   setInterval(() => { if (!document.hidden) renderNow(); }, 30e3);
@@ -1707,7 +1837,7 @@ function init() {
   document.addEventListener('visibilitychange', () => { windSway.update(); compass.update(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { pause(); return; }
-    if (Date.now() - S.lastLoad > 2 * 60e3) { if (S.loc?.gps) locate(); load({ quiet: true }); }
+    if (Date.now() - S.lastLoad > 2 * 60e3) { if (S.loc?.gps) locate(); else refreshGpsQuietly(); load({ quiet: true }); }
     else renderNow();
   });
   let rz;
