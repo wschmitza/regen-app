@@ -13,6 +13,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | | Punkt | Fundstelle |
 |---|---|---|
+| 2026-12-09 | Jetzt-Bildschirm: zwischen Standort und Favoriten waagerecht wischen, Seitenpunkte über der Leiste; Regen-Alarm fest am GPS-Standort (v78). |
 | 2026-12-09 | Einstellungen → Ort: Favoriten (Stern) und die 3 zuletzt verwendeten Orte (v77). |
 | 2026-12-09 | Infofenster: kurzer Satz zum Rest des Tages sowie Höchst- und Tiefstwert von heute unter der aktuellen Lage (v76). |
 | 2026-12-09 | Navigation aufgeräumt: untere Leiste nur mit Symbolen (Jetzt, Radar, Hell/Dunkel, Einstellungen), oben nur der Ort (auf „Jetzt“ mit Wetter); Schalter „Pur“ wieder entfernt (v75). |
