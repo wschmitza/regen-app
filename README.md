@@ -13,7 +13,7 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 ## Aufs iPhone bringen
 1. Ordner per HTTPS hosten, z. B. mit GitHub Pages (Settings → Pages → Branch wählen). Die App liegt dann unter `https://wschmitza.github.io/regen-app/`.
 2. In Safari öffnen → Teilen → „Zum Home-Bildschirm“.
-3. Standort erlauben, optional in den Einstellungen (Zahnrad oben rechts) den „Regen-Alarm“ einschalten.
+3. Standort erlauben, optional in den Einstellungen (Zahnrad unten in der Leiste) den „Regen-Alarm“ einschalten.
 
 ## Regen-Alarm
 - **Mit Push-Server** (`push-worker/`, Cloudflare Worker, kostenlos): Warnung ca. 15 Min vor dem Regen, auch bei geschlossener App. Einrichtung: [push-worker/ANLEITUNG.md](push-worker/ANLEITUNG.md), danach die Worker-Adresse in `app.js` bei `PUSH_URL` eintragen.
@@ -35,7 +35,8 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 - Sprüche (`sprueche.js`) passen zu Tageszeit, Temperatur (`minT`/`maxT`) und Niederschlagsart (`p`). „Bleibt trocken“-Sprüche (`lang`) entfallen, wenn die DWD-Vorhersage später am Tag (2–10 Std) Niederschlag erwartet; in einer Pause zwischen zwei Schauern (Radar: Niederschlag in den letzten 30 Min) kommen passende Sprüche statt „Wäsche raus“ (`nass`).
 - Glätte-Warnungen des DWD (Glätte, Glatteis, gefrierender Regen) erscheinen schon ab Stufe 1 (gelb) als Banner; übrige gelbe Warnungen nur im Info-Fenster.
 - Regen/Schnee im Symbol richtet sich nach dem Radar am Standort: Die Station meldet leichten Regen oft nicht (Messschwelle, Entfernung, bis 30 Min alt). Regnet es laut Radar, zeigt das Symbol Regen (≤ 2 °C Schneeregen, ≤ 0 °C Schnee); meldet die Station Regen, ist es am Standort laut Radar aber trocken, zeigt es bewölkt.
-- Hell/Dunkel: Schalter in der Kopfzeile links neben dem Zahnrad (Kreis mit gefüllter Hälfte, bewusst keine Sonne). Standard: folgt dem System; ein Tipp wechselt sofort, wer wieder auf die Systemdarstellung schaltet, folgt ihr wieder automatisch.
+- Untere Leiste, nur Symbole: Jetzt, Radar (gewählte Ansicht hervorgehoben), Hell/Dunkel, Einstellungen. Oben steht nur der Ort, auf „Jetzt“ mit Wetter und Temperatur dahinter; auf dem Radar nur der Ort.
+- Hell/Dunkel: Symbol in der unteren Leiste (Kreis mit gefüllter Hälfte, bewusst keine Sonne). Standard: folgt dem System; ein Tipp wechselt sofort, wer wieder auf die Systemdarstellung schaltet, folgt ihr wieder automatisch.
 - Tipp auf den Ortsnamen öffnet ein Fenster in voller Höhe: aktuelle Lage, Vorhersage für die nächsten drei Tage (Symbol, Höchst- und Tiefstwert, Regenwahrscheinlichkeit in Blau = höchster Stundenwert des Tages; DWD-MOSMIX über Bright Sky), UV-Index (aktuell und Tageshöchstwert), Luftfeuchtigkeit mit Taupunkt, Sonnen- und Mondauf- und -untergang sowie die aktuelle Mondphase (Grafik, Beleuchtung, nächster Vollmond). Ort wechseln: Zahnrad → Einstellungen. UV-Index vorläufig von Open-Meteo (nur beim Öffnen abgefragt, frei nur für nicht-kommerzielle Nutzung; für den Store ist Apple WeatherKit vorgesehen). Quellen und Berechnungshinweise stehen in den Einstellungen unter „Datenquellen“.
 - Unwetterwarnungen: amtliche DWD-Warnungen für die Gemeinde (Bright Sky `/alerts`), im Info-Fenster ganz oben mit Zeitraum, Beschreibung und Verhaltenshinweis (antippen zum Aufklappen); Farbpunkt in den DWD-Stufen gelb/orange/rot/violett. Ab Stufe „markant“ erscheint zusätzlich ein Banner auf dem Jetzt-Bildschirm; weggeklickt (oder über „Details“ geöffnet) bleibt es für diese Warnung aus, bis eine neue kommt.
 - Pollenflug: Pollenflug-Gefahrenindex des DWD (Datei für ganz Deutschland, ohne Standort über den Cloudflare-Worker `/pollen` abgerufen, weil der DWD-Server keinen Browser-Abruf erlaubt; 1 h zwischengespeichert), Teilregion nach Bundesland und nächstem Bezugspunkt (`pollen.js`). Angezeigt werden nur belastende Pollenarten mit Stufe heute und morgen; außerhalb Deutschlands entfällt der Abschnitt.
@@ -45,9 +46,9 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 - Einstellung „Windrose nach Norden ausrichten“ (Standard aus): Die Rose dreht sich mit dem Kompass des iPhones, N zeigt nach Norden und der Pfeil in die echte Windrichtung. Braucht die Freigabe „Bewegung und Ausrichtung“; magnetisch Nord, Genauigkeit des iPhone-Kompasses (oft ±5–15°).
 
 ## Einstellungen
-Vollbild-Seite hinter dem Zahnrad oben rechts: Ort (GPS oder Suche), Regen-Alarm, Sprüche ein/aus (Standard: an), Regenanimation, Windrose nach Norden ausrichten sowie Kurzhinweise zu Datenschutz und Datenquellen. Eine ausführliche Datenschutzerklärung (z. B. für TestFlight/App Store) steht noch aus.
+Vollbild-Seite hinter dem Zahnrad in der unteren Leiste: Ort (GPS oder Suche), Regen-Alarm, Sprüche ein/aus (Standard: an), Regenanimation, Windrose nach Norden ausrichten sowie Kurzhinweise zu Datenschutz und Datenquellen. Eine ausführliche Datenschutzerklärung (z. B. für TestFlight/App Store) steht noch aus.
 
 ## Regenanimation
 - Bei Regen erscheinen Tropfen auf einer Glasscheibe, die haften, zusammenlaufen und mit Spur abperlen. Anzahl und Größe folgen der aktuellen Regenintensität (mm/h). Code: `window-rain.js` (Canvas 2D, keine externen Bibliotheken).
-- Ein-/Ausschalten: Zahnrad oben rechts → Einstellungen → „Regenanimation“. Standard: an. Die Wahl wird auf dem Gerät gespeichert.
+- Ein-/Ausschalten: Zahnrad unten → Einstellungen → „Regenanimation“. Standard: an. Die Wahl wird auf dem Gerät gespeichert.
 - Vorschau ohne echten Regen: `?regen=<mm/h>` an die Adresse hängen, z. B. `…/regen-app/?regen=1` (leicht), `?regen=8` (mäßig), `?regen=40` (heftig).

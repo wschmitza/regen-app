@@ -1113,7 +1113,7 @@ function setupRadarControls() {
 // ---------------------------------------------------------------------------
 // Tabs
 function showView(name) {
-  document.querySelectorAll('.tabs button').forEach((b) => {
+  document.querySelectorAll('.tabs [role="tab"]').forEach((b) => {
     const on = b.dataset.view === name;
     b.classList.toggle('active', on);
     b.setAttribute('aria-selected', String(on));
@@ -1525,7 +1525,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 73;
+const APP_VERSION = 75;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
@@ -1574,7 +1574,7 @@ function init() {
   setupRadarControls();
   setupBanner();
   setupPullToRefresh();
-  document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
+  document.querySelectorAll('.tabs [role="tab"]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
   $('#alertBtn').addEventListener('click', toggleAlert);
   renderAlertBtn();
   pushSync().catch((e) => console.warn(e));

@@ -103,7 +103,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   right: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;  /* Wetter dicht hinter dem Ortsnamen */
   gap: 12px;
   padding: calc(var(--safe-top) + 20px) calc(var(--safe-right) + 20px) 8px calc(var(--safe-left) + 20px);  /* +20 statt +10: unter iOS 26 liegt direkt unter der Statusleiste ein Weichzeichner-Rand */
   pointer-events: none;
@@ -128,20 +128,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .wx { width: 1.3em; height: 1.3em; margin-right: 0.22em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .wx .lit, .wx .dot { fill: currentColor; stroke: none; }
 .wx .ghost { opacity: 0.35; }
-/* Zahnrad rechts: öffnet die Einstellungen */
-/* Hell/Dunkel-Schalter links neben dem Zahnrad – rechts im Daumenbereich, gleiche Strichstärke */
-.theme-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; margin-right: -12px; color: var(--label); }
-.theme-btn svg { transition: transform 0.35s ease; }
-:root[data-scheme='dark'] .theme-btn svg { transform: rotate(180deg); }
-@media (prefers-reduced-motion: reduce) { .theme-btn svg { transition: none; } }
-.set { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; color: var(--label); }
-body.on-radar .wx-btn { margin-left: 0; }
-body.on-radar .loc, body.on-radar .wx-btn, body.on-radar .theme-btn, body.on-radar .set { background: var(--material); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+/* Radar: oben nur der Ortsname (Wetter und Temperatur stehen auf „Jetzt“) */
+body.on-radar .wx-btn { display: none; }
+body.on-radar .loc { background: var(--material); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
 /* Die Kapsel wächst nach außen (negativer Rand = Polster), damit Ortsname und Zahnrad
    auf beiden Seiten exakt an derselben Stelle bleiben wie auf „Jetzt“. */
 body.on-radar .loc { padding: 6px 12px; margin-left: -12px; border-radius: 999px; }
-body.on-radar .set, body.on-radar .theme-btn { border-radius: 50%; }
-body.on-radar .theme-btn { margin-right: -2px; }
 
 main { position: fixed; inset: 0; }
 .view { position: absolute; inset: 0; display: none; }
@@ -463,14 +455,14 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 
 /* --- Tab-Leiste: schwebende Glaskapsel mit Symbol und Beschriftung (HIG „Tab bars“) ---------- */
 .tabs {
-  --tab-w: min(max(96px, 6rem), 44vw);      /* wächst mit der Textgröße, bleibt aber auf dem Bildschirm */
+  --tab-w: 64px;               /* Symbol 26 pt + großzügige Tippfläche (≥ 44 pt) */
   position: fixed;
   z-index: 30;
   left: 50%;
   bottom: calc(var(--safe-bottom) + 8px);
   transform: translateX(-50%);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  align-items: center;
   padding: 4px;
   border-radius: 999px;
   background: var(--material);
@@ -478,34 +470,35 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
   -webkit-backdrop-filter: blur(24px) saturate(1.6);
   box-shadow: 0 0 0 0.5px var(--separator), 0 8px 24px rgba(0, 0, 0, 0.12);
 }
+.tabgroup { position: relative; display: flex; }
 .tabs button {
   position: relative;
   z-index: 1;
+  flex: none;
   width: var(--tab-w);
-  min-height: 56px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 4px 0 3px;
+  height: 52px;
+  display: grid;
+  place-items: center;
   border-radius: 999px;
-  font-size: 0.72rem;         /* 12 pt, über dem Minimum von 11 pt */
-  font-weight: 500;
-  line-height: 1.15;
   color: var(--label-2);
   transition: color 0.2s;
 }
 .tabs button svg { display: block; }
 .tabs button svg .fill { fill: transparent; transition: fill 0.2s; }
-.tabs button.active { color: var(--blue-text); font-weight: 600; }
+.tabs button.active { color: var(--blue-text); }
 .tabs button.active svg .fill { fill: currentColor; }
-/* Hervorhebung der gewählten Position gleitet zwischen den Tabs */
+/* Aktionen (Hell/Dunkel, Einstellungen): gleiche Größe, kein Auswahlzustand, Rückmeldung beim Antippen */
+.tabs .theme-btn, .tabs .set { color: var(--label-2); }  /* einheitlich mit den nicht gewählten Tabs */
+.tabs .theme-btn:active, .tabs .set:active { background: var(--fill-2); }
+.tabs .theme-btn svg { transition: transform 0.35s ease; }
+:root[data-scheme='dark'] .tabs .theme-btn svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .tabs .theme-btn svg { transition: none; } }
+/* Hervorhebung der gewählten Ansicht gleitet zwischen Jetzt und Radar */
 .tabs .pill {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
+  top: 0;
+  bottom: 0;
+  left: 0;
   width: var(--tab-w);
   border-radius: 999px;
   background: var(--fill-2);
@@ -727,8 +720,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
     padding: calc(var(--safe-top) + 66px) calc(var(--safe-right) + 20px) calc(var(--safe-bottom) + 72px) calc(var(--safe-left) + 20px);
   }
   #view-now::before, #view-now::after { display: none; }
-  .tabs button { flex-direction: row; min-height: 44px; gap: 6px; }
-  .tabs .pill { top: 4px; bottom: 4px; }
+  .tabs button { height: 44px; }
   .hero { grid-column: 1; grid-row: 1 / span 5; align-self: center; }
   .timeline { grid-column: 2; grid-row: 2; margin-top: 0; padding-top: 22px; }
   .stamp { grid-column: 2; grid-row: 3; justify-self: end; }
