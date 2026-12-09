@@ -697,7 +697,7 @@ function renderPollen() {
 
 // --- 3-Tage-Vorhersage (DWD MOSMIX über Bright Sky): je Tag Symbol, Höchst- und Tiefstwert ---------
 const FC_TTL = 30 * 60e3;
-let fc = null; // {key, t, days: [{date, icon, max, min, pop}]} | {key, t, error: true}
+let fc = null; // {key, t, today: {max, min, text}|null, days: [{date, icon, max, min, pop}]} | {key, t, error: true}
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const PRECIP = ['thunderstorm', 'snow', 'sleet', 'hail', 'rain'];
 
@@ -716,33 +716,95 @@ function dayIcon(icons) {
   return 'partly-cloudy-day';
 }
 
+/** Kurzer Satz für den Rest des Tages aus den Stundensymbolen, z. B. „Überwiegend bewölkt“, „Bewölkt, später Regen“ */
+const PWORT = { rain: 'Regen', sleet: 'Schneeregen', snow: 'Schnee' };
+function todayText(rows) {
+  if (!rows.length) return '';
+  const kind = (w) => {
+    const c = w.condition;
+    if (c === 'thunderstorm' || w.icon === 'thunderstorm') return 'thunder';
+    if (c === 'snow' || w.icon === 'snow') return 'snow';
+    if (c === 'sleet' || w.icon === 'sleet') return 'sleet';
+    if (c === 'rain' || c === 'hail' || w.icon === 'rain' || w.icon === 'hail') return 'rain';
+    return null;
+  };
+  const ks = rows.map(kind);
+  const n = rows.length;
+  const night = rows.filter((w) => String(w.icon).endsWith('-night')).length > n / 2;
+  // Himmel in den trockenen Stunden
+  const dry = rows.filter((w, i) => !ks[i]);
+  const cnt = (f) => dry.filter((w) => f(String(w.icon))).length;
+  const sky = (prefix) => {
+    const m = dry.length || 1;
+    if (cnt((i) => i === 'fog') >= m / 2) return 'Neblig';
+    if (cnt((i) => i.startsWith('clear')) >= m * 0.6) return night ? `${prefix}klar` : `${prefix}sonnig`;
+    if (cnt((i) => i === 'cloudy') >= m * 0.6) return `${prefix}bewölkt`;
+    return night ? 'Wechselnd bewölkt' : 'Mal Sonne, mal Wolken';
+  };
+  if (ks.includes('thunder')) return 'Gewitter möglich';
+  const wet = ks.map((k, i) => (k ? i : -1)).filter((i) => i >= 0);
+  if (!wet.length) return sky('Überwiegend ');
+  const counts = {};
+  for (const i of wet) counts[ks[i]] = (counts[ks[i]] || 0) + 1;
+  const art = PWORT[Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]];
+  const cap = (x) => x[0].toUpperCase() + x.slice(1);
+  if (wet.length >= n * 0.6) return art === 'Regen' ? 'Regnerisch' : `Viel ${art}`;
+  if (wet[0] >= 2) return `${cap(sky('').replace('Mal Sonne, mal Wolken', 'Wechselhaft'))}, später ${art}`;
+  if (wet[wet.length - 1] < n / 2) return `Erst ${art}, dann trocken`;
+  return `Zeitweise ${art}`;
+}
+
 async function loadForecast() {
   if (!S.loc) return;
   const { lat, lon } = S.loc;
   const key = `${lat},${lon}`;
   if (fc && fc.key === key && Date.now() - fc.t < FC_TTL && !fc.error) return;
-  const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() + 1);
-  const end = new Date(start); end.setDate(end.getDate() + 3);
+  // ab heute 0 Uhr: heute (Höchst-/Tiefstwert, Satz) und die drei folgenden Tage
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const end = new Date(start); end.setDate(end.getDate() + 4);
   try {
     const r = await fetch(`https://api.brightsky.dev/weather?lat=${lat}&lon=${lon}&date=${ymd(start)}&last_date=${ymd(end)}&tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`);
     if (!r.ok) throw new Error(r.status);
     const j = await r.json();
+    const all = j.weather || [];
+    // Heute: Höchst-/Tiefstwert über den ganzen Tag, Satz über den Rest des Tages (mind. 6 Std. voraus)
+    const tomorrow = new Date(start); tomorrow.setDate(tomorrow.getDate() + 1);
+    const tRows = all.filter((w) => { const t = new Date(w.timestamp); return t >= start && t < tomorrow; });
+    const tTemps = tRows.map((w) => w.temperature).filter((v) => typeof v === 'number');
+    const nowH = Date.now() - 3600e3;
+    const until = Math.max(+tomorrow, Date.now() + 6 * 3600e3);
+    const rest = all.filter((w) => { const t = Date.parse(w.timestamp); return t > nowH && t <= until; });
+    const today = tTemps.length ? { max: Math.max(...tTemps), min: Math.min(...tTemps), text: todayText(rest) } : null;
     const days = [];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 1; i <= 3; i++) {
       const d0 = new Date(start); d0.setDate(d0.getDate() + i);
       const d1 = new Date(d0); d1.setDate(d1.getDate() + 1);
-      const rows = (j.weather || []).filter((w) => { const t = new Date(w.timestamp); return t >= d0 && t < d1; });
+      const rows = all.filter((w) => { const t = new Date(w.timestamp); return t >= d0 && t < d1; });
       const temps = rows.map((w) => w.temperature).filter((v) => typeof v === 'number');
       const icons = rows.filter((w) => { const h = new Date(w.timestamp).getHours(); return h >= 7 && h <= 19 && w.icon; }).map((w) => w.icon);
       // Regenwahrscheinlichkeit: höchster Stundenwert des Tages (MOSMIX, Niederschlag > 0,1 mm/h)
       const pops = rows.map((w) => w.precipitation_probability).filter((v) => typeof v === 'number');
       days.push(temps.length ? { date: d0, icon: dayIcon(icons), max: Math.max(...temps), min: Math.min(...temps), pop: pops.length ? Math.max(...pops) : null } : { date: d0 });
     }
-    fc = { key, t: Date.now(), days };
+    fc = { key, t: Date.now(), today, days };
   } catch {
     fc = { key, t: Date.now(), error: true };
   }
   if ($('#wxSheet').open) renderWxSheet();
+}
+
+// Unter Ort und aktueller Lage: kurzer Satz für den Rest des Tages und Höchst-/Tiefstwert (wie „H: 6° T: 1°“)
+function renderToday() {
+  const el = $('#wxToday');
+  const key = S.loc ? `${S.loc.lat},${S.loc.lon}` : '';
+  const d = fc && fc.key === key && !fc.error ? fc.today : null;
+  if (!d) { el.hidden = true; return; }
+  const hi = Math.round(d.max), lo = Math.round(d.min);
+  const deg = (v) => `${v < 0 ? '−' : ''}${Math.abs(v)}°`;
+  const spoken = (v) => (v < 0 ? `minus ${-v}` : `${v}`);
+  el.hidden = false;
+  el.setAttribute('aria-label', `Heute ${d.text ? d.text.toLowerCase() + ', ' : ''}höchstens ${spoken(hi)}, tiefstens ${spoken(lo)} Grad`);
+  el.innerHTML = `${d.text ? `<span>${d.text}</span>` : ''}<span class="hl" aria-hidden="true">H: ${deg(hi)}&ensp;T: ${deg(lo)}</span>`;
 }
 
 function renderDays() {
@@ -779,6 +841,7 @@ function renderWxSheet() {
   $('#wxTitle').textContent = S.loc?.name || 'Mein Standort';
   $('#wxNow').innerHTML = (sym ? sym.svg : '') + `<span>${typeof t === 'number' ? `${Math.round(t)}°` : ''}</span>`
     + (sym ? `<span class="wx-now-label">${sym.label[0].toUpperCase() + sym.label.slice(1)}</span>` : '');
+  renderToday();
   renderAlerts();
   renderDays();
   const tiles = [];
@@ -1525,7 +1588,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 75;
+const APP_VERSION = 76;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');

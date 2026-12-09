@@ -13,6 +13,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | | Punkt | Fundstelle |
 |---|---|---|
+| 2026-12-09 | Infofenster: kurzer Satz zum Rest des Tages sowie Höchst- und Tiefstwert von heute unter der aktuellen Lage (v76). |
 | 2026-12-09 | Navigation aufgeräumt: untere Leiste nur mit Symbolen (Jetzt, Radar, Hell/Dunkel, Einstellungen), oben nur der Ort (auf „Jetzt“ mit Wetter); Schalter „Pur“ wieder entfernt (v75). |
 | ✅ | PWA läuft auf dem iPhone (GitHub Pages, „Zum Home-Bildschirm“) | `README.md` |
 | ✅ | Datenquellen ohne API-Schlüssel: DWD-Radar, Temperatur, Wind, Wetterlage über Bright Sky; OSM-Karte; Open-Meteo (Ortssuche); BigDataCloud (Ortsname) | `app.js` |
