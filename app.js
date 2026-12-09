@@ -907,6 +907,56 @@ function setLoc(loc) {
   pushSync().catch((e) => console.warn(e));
 }
 
+// Favoriten und zuletzt gesuchte Orte (nur auf dem Gerät gespeichert)
+const placeKey = (p) => `${(+p.lat).toFixed(2)},${(+p.lon).toFixed(2)}`;
+const RECENT_MAX = 3;
+const FAV_MAX = 10;
+function rememberPlace(p) {
+  const k = placeKey(p);
+  const rec = store.get('recentPlaces', []).filter((x) => placeKey(x) !== k);
+  store.set('recentPlaces', [p, ...rec].slice(0, RECENT_MAX + FAV_MAX));
+}
+function toggleFav(p) {
+  const k = placeKey(p);
+  const favs = store.get('favPlaces', []);
+  const has = favs.some((x) => placeKey(x) === k);
+  if (!has && favs.length >= FAV_MAX) { toast(`Höchstens ${FAV_MAX} Favoriten`); return; }
+  store.set('favPlaces', has ? favs.filter((x) => placeKey(x) !== k) : [...favs, p]);
+  renderPlaces();
+}
+function choosePlace(p) {
+  rememberPlace(p);
+  $('#locSheet').close();
+  $('#search').value = '';
+  $('#results').innerHTML = '';
+  renderPlaces();
+  setLoc({ lat: p.lat, lon: p.lon, name: p.name, gps: false });
+}
+const STAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.5l-5.4 2.9 1.2-5.9-4.4-4.1 6-.7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+function placeRow(p, fav) {
+  const cur = S.loc && !S.loc.gps && placeKey(S.loc) === placeKey(p);
+  return `<li class="place${cur ? ' current' : ''}"><button type="button" class="place-pick" data-k="${placeKey(p)}"${cur ? ' aria-current="true"' : ''}>`
+    + `${esc(p.name)}${p.sub ? `<small>${esc(p.sub)}</small>` : ''}${cur ? '<span class="check" aria-label="ausgewählt">✓</span>' : ''}</button>`
+    + `<button type="button" class="star${fav ? ' on' : ''}" data-fav="${placeKey(p)}" aria-pressed="${fav}" aria-label="${esc(p.name)} ${fav ? 'aus Favoriten entfernen' : 'als Favorit merken'}">${STAR}</button></li>`;
+}
+function renderPlaces() {
+  const el = $('#places');
+  const searching = $('#search').value.trim().length >= 2;
+  const favs = store.get('favPlaces', []);
+  const favKeys = new Set(favs.map(placeKey));
+  const rec = store.get('recentPlaces', []).filter((p) => !favKeys.has(placeKey(p))).slice(0, RECENT_MAX);
+  el.hidden = searching || (!favs.length && !rec.length);
+  el.innerHTML = (favs.length ? `<h3 class="group-title">Favoriten</h3><ul class="group results places">${favs.map((p) => placeRow(p, true)).join('')}</ul>` : '')
+    + (rec.length ? `<h3 class="group-title">Zuletzt verwendet</h3><ul class="group results places">${rec.map((p) => placeRow(p, false)).join('')}</ul>` : '');
+  const all = [...favs, ...rec];
+  el.onclick = (ev) => {
+    const star = ev.target.closest('[data-fav]');
+    if (star) { const p = all.find((x) => placeKey(x) === star.dataset.fav); if (p) toggleFav(p); return; }
+    const pick = ev.target.closest('[data-k]');
+    if (pick) { const p = all.find((x) => placeKey(x) === pick.dataset.k); if (p) choosePlace(p); }
+  };
+}
+
 async function reverseName(lat, lon) {
   try {
     const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=de`);
@@ -954,6 +1004,9 @@ function locate({ interactive = false } = {}) {
 
 function openSheet() {
   const d = $('#locSheet');
+  // Bisher gewählten Suchort einmalig übernehmen, damit „Zuletzt verwendet“ nicht leer startet
+  if (S.loc && !S.loc.gps && !store.get('recentPlaces', []).length) rememberPlace({ lat: S.loc.lat, lon: S.loc.lon, name: S.loc.name });
+  renderPlaces();
   if (!d.open) d.showModal();
 }
 
@@ -1016,6 +1069,7 @@ function setupSheet() {
   $('#search').addEventListener('input', (e) => {
     clearTimeout(t);
     const q = e.target.value.trim();
+    renderPlaces();
     if (q.length < 2) { $('#results').innerHTML = ''; return; }
     t = setTimeout(async () => {
       ctrl?.abort();
@@ -1025,16 +1079,13 @@ function setupSheet() {
         const j = await r.json();
         const list = j.results || [];
         $('#results').innerHTML = list.length
-          ? list.map((p, i) => `<li><button type="button" data-i="${i}">${esc(p.name)}<small>${esc([p.admin1, p.country_code].filter(Boolean).join(', '))}</small></button></li>`).join('')
+          ? list.map((p, i) => `<li><button type="button" data-i="${i}">${esc(p.name)}<small>${esc([p.admin1 !== p.name ? p.admin1 : '', p.country_code].filter(Boolean).join(', '))}</small></button></li>`).join('')
           : '<li class="meta" style="text-align:left">Nix gefunden.</li>';
         $('#results').onclick = (ev) => {
           const b = ev.target.closest('button[data-i]');
           if (!b) return;
           const p = list[+b.dataset.i];
-          $('#locSheet').close();
-          $('#search').value = '';
-          $('#results').innerHTML = '';
-          setLoc({ lat: p.latitude, lon: p.longitude, name: p.name, gps: false });
+          choosePlace({ lat: p.latitude, lon: p.longitude, name: p.name, sub: [p.admin1 !== p.name ? p.admin1 : '', p.country_code].filter(Boolean).join(', ') });
         };
       } catch { /* abgebrochen */ }
     }, 280);
@@ -1588,7 +1639,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 76;
+const APP_VERSION = 77;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');

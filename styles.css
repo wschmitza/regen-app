@@ -564,6 +564,17 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 .results { list-style: none; margin: 0; padding: 0; max-height: 40vh; overflow: auto; }
 .results button { width: 100%; text-align: left; padding: 12px 16px; font-size: 1rem; }
 .results small { color: var(--label-2); margin-left: 6px; }
+/* Favoriten / zuletzt verwendet: Zeile mit Ort links, Stern rechts (44-pt-Tippfläche) */
+.places { padding: 0; list-style: none; }
+.places li.place { display: flex; align-items: center; }
+.places li + li { background-image: linear-gradient(var(--separator), var(--separator)); background-size: calc(100% - 16px) 0.5px; background-position: 16px 0; background-repeat: no-repeat; }
+.places .place-pick { flex: 1; min-width: 0; display: flex; align-items: baseline; padding: 12px 0 12px 16px; text-align: left; font-size: 1rem; color: var(--text); }
+.places .place-pick small { color: var(--label-2); margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.places .check { margin-left: auto; padding-left: 8px; color: var(--blue-text); font-weight: 600; }
+.places .star { flex: none; display: grid; place-items: center; width: 48px; height: 44px; color: var(--label-3); }
+.places .star svg { fill: transparent; }
+.places .star.on { color: #ff9f0a; }
+.places .star.on svg { fill: currentColor; }
 .results .meta { min-height: 0; padding: 10px 16px; color: var(--label-2); font-size: 0.88rem; }
 .setting { justify-content: space-between; }
 .row[hidden] { display: none; }
