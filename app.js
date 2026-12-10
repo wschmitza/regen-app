@@ -1637,10 +1637,11 @@ function applyTagPref() {
   document.body.classList.toggle('no-tag', !on);
   $('#mundartRow').hidden = !on;  // Mundart nur wählbar, wenn Sprüche an sind
 }
-// Mundart der Sprüche: '' = Hochdeutsch, 'platt' = Plattdeutsch (fehlt ein passender, kommt der hochdeutsche)
+// Mundart der Sprüche: '' = Hochdeutsch, sonst 'platt' | 'bairisch' | 'wienerisch' (fehlt ein passender, kommt der hochdeutsche)
 function applyMundart() {
-  const m = store.get('mundart', '');
-  document.querySelectorAll('#mundartSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mundart === m)));
+  const sel = $('#mundartSelect');
+  sel.value = store.get('mundart', '');
+  if (sel.selectedIndex < 0) sel.value = '';  // unbekannter gespeicherter Wert
 }
 function setupAnim() {
   applyTagPref();
@@ -1649,11 +1650,8 @@ function setupAnim() {
     applyTagPref();
   });
   applyMundart();
-  $('#mundartSeg').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-mundart]');
-    if (!b) return;
-    store.set('mundart', b.dataset.mundart);
-    applyMundart();
+  $('#mundartSelect').addEventListener('change', (e) => {
+    store.set('mundart', e.target.value);
     if (S.analysis) renderHero();
   });
   applyAnim();
@@ -1777,7 +1775,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 79;
+const APP_VERSION = 80;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');

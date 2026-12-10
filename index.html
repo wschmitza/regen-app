@@ -185,10 +185,12 @@
         </div>
         <div class="row setting" id="mundartRow">
           <span id="mundartLabel">Mundart</span>
-          <div class="seg" id="mundartSeg" role="group" aria-labelledby="mundartLabel">
-            <button type="button" data-mundart="" aria-pressed="true">Hochdeutsch</button>
-            <button type="button" data-mundart="platt" aria-pressed="false">Platt</button>
-          </div>
+          <select id="mundartSelect" class="picker" aria-labelledby="mundartLabel">
+            <option value="">Hochdeutsch</option>
+            <option value="platt">Platt</option>
+            <option value="bairisch">Bairisch</option>
+            <option value="wienerisch">Wienerisch</option>
+          </select>
         </div>
         <div class="row setting">
           <span id="animLabel">Regenanimation</span>

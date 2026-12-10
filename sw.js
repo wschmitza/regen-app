@@ -1,6 +1,6 @@
 // Minimaler Service Worker: App-Hülle offline verfügbar, Daten immer frisch.
-const CACHE = 'regenzeit-v79';  // bei jeder Änderung erhöhen, zusammen mit APP_VERSION in app.js
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'radar.js', 'sprueche.js', 'sprueche-platt.js', 'window-rain.js', 'wetter-symbol.js', 'pollen.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-180.png', 'icons/favicon-64.png'];
+const CACHE = 'regenzeit-v80';  // bei jeder Änderung erhöhen, zusammen mit APP_VERSION in app.js
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'radar.js', 'sprueche.js', 'sprueche-platt.js', 'sprueche-bairisch.js', 'sprueche-wienerisch.js', 'window-rain.js', 'wetter-symbol.js', 'pollen.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-180.png', 'icons/favicon-64.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
