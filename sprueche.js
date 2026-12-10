@@ -12,6 +12,11 @@
 //   nass  true: nur kurz nach Niederschlag (Pause zwischen zwei Schauern) · false: nur, wenn es vorher trocken war
 // Jede Kategorie hat mindestens einen Spruch ohne Einschränkung als Rückfallebene.
 
+import { PLATT } from './sprueche-platt.js';
+
+// Mundarten: Schlüssel = Wert der Einstellung „Mundart“. Hochdeutsch ('') ist immer die Rückfallebene.
+const MUNDARTEN = { platt: PLATT };
+
 const M = ['morgen'];
 const T = ['tag'];
 const A = ['abend'];
@@ -225,25 +230,33 @@ export function tageszeit(date = new Date()) {
   return 'nacht';
 }
 
-/**
- * Liefert einen passenden Spruch. Wechselt höchstens stündlich (kein Flackern beim 30-Sek-Refresh).
- * @param {string} kategorie Schlüssel aus SPRUECHE
- * @param {{ date?: Date, temp?: number|null, art?: string, spaeter?: boolean, nass?: boolean }} ctx
- *   art: 'rain' | 'sleet' | 'snow' · spaeter: Niederschlag später am Tag wahrscheinlich · nass: gerade Niederschlag gehabt
- */
-export function spruch(kategorie, { date = new Date(), temp = null, art = 'rain', spaeter = false, nass = false } = {}) {
-  const liste = SPRUECHE[kategorie] || [];
-  const z = tageszeit(date);
+// Sprüche einer Liste, die zur Lage passen.
+function passende(liste, { z, temp, art, spaeter, nass }) {
   const hasT = typeof temp === 'number';
-  const passt = liste.filter((s) =>
+  return liste.filter((s) =>
     (!s.z || s.z.includes(z))
     && (s.minT == null || (hasT && temp >= s.minT))
     && (s.maxT == null || (hasT && temp <= s.maxT))
     && (!s.p || s.p.includes(art))
     && !(s.lang && spaeter)
     && (s.nass == null || s.nass === nass));
+}
+
+/**
+ * Liefert einen passenden Spruch. Wechselt höchstens stündlich (kein Flackern beim 30-Sek-Refresh).
+ * @param {string} kategorie Schlüssel aus SPRUECHE
+ * @param {{ date?: Date, temp?: number|null, art?: string, spaeter?: boolean, nass?: boolean, mundart?: string }} ctx
+ *   art: 'rain' | 'sleet' | 'snow' · spaeter: Niederschlag später am Tag wahrscheinlich · nass: gerade Niederschlag gehabt
+ *   mundart: '' (Hochdeutsch) | 'platt' – passt kein Spruch der Mundart, kommt der hochdeutsche
+ */
+export function spruch(kategorie, { date = new Date(), temp = null, art = 'rain', spaeter = false, nass = false, mundart = '' } = {}) {
+  const lage = { z: tageszeit(date), temp, art, spaeter, nass };
+  const stunde = Math.floor(date.getTime() / 3.6e6);
+  const dialekt = passende(MUNDARTEN[mundart]?.[kategorie] || [], lage);
+  if (dialekt.length) return dialekt[stunde % dialekt.length].t;
+  const liste = SPRUECHE[kategorie] || [];
+  const passt = passende(liste, lage);
   const pool = passt.length ? passt : liste.filter((s) => !s.z && s.minT == null && s.maxT == null && !s.p && !s.lang && s.nass == null);
   if (!pool.length) return '';
-  const stunde = Math.floor(date.getTime() / 3.6e6);
   return pool[stunde % pool.length].t;
 }

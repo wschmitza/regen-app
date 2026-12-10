@@ -56,7 +56,7 @@ function bigNumber(min) {
 
 // Sprüche passen zur Lage: Art des Niederschlags, gerade erst nass gewesen (Pause zwischen Schauern)?
 // Und laut Vorhersage später am Tag noch Regen/Schnee? Dann keine „bleibt trocken“-Sprüche.
-const tagFor = (kategorie) => spruch(kategorie, { temp: S.temp, art: eventType(), nass: wasWet(), spaeter: wetLater() });
+const tagFor = (kategorie) => spruch(kategorie, { temp: S.temp, art: eventType(), nass: wasWet(), spaeter: wetLater(), mundart: store.get('mundart', '') });
 function wasWet() {
   const now = Date.now();
   return (S.points || []).some((p) => p.observed && p.time <= now && now - p.time <= 30 * 60e3 && p.mmh >= RAIN_MIN);
@@ -1635,12 +1635,26 @@ function applyTagPref() {
   const on = store.get('sprueche', true) !== false;
   $('#tagSwitch').setAttribute('aria-checked', String(on));
   document.body.classList.toggle('no-tag', !on);
+  $('#mundartRow').hidden = !on;  // Mundart nur wählbar, wenn Sprüche an sind
+}
+// Mundart der Sprüche: '' = Hochdeutsch, 'platt' = Plattdeutsch (fehlt ein passender, kommt der hochdeutsche)
+function applyMundart() {
+  const m = store.get('mundart', '');
+  document.querySelectorAll('#mundartSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mundart === m)));
 }
 function setupAnim() {
   applyTagPref();
   $('#tagSwitch').addEventListener('click', () => {
     store.set('sprueche', store.get('sprueche', true) === false);
     applyTagPref();
+  });
+  applyMundart();
+  $('#mundartSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-mundart]');
+    if (!b) return;
+    store.set('mundart', b.dataset.mundart);
+    applyMundart();
+    if (S.analysis) renderHero();
   });
   applyAnim();
   $('#animSwitch').addEventListener('click', () => {
@@ -1763,7 +1777,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 78;
+const APP_VERSION = 79;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
