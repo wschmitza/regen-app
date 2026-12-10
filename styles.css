@@ -592,6 +592,9 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 .row[hidden] { display: none; }
 .group.text { padding: 4px 16px; }
 .group.text p { margin: 8px 0; font-size: 0.88rem; line-height: 1.4; color: var(--label); }
+/* Auswahl in einer Einstellungszeile (iOS: Wert rechts, grau, mit Pfeilchen; tippen öffnet die Systemauswahl) */
+.picker { appearance: none; -webkit-appearance: none; min-height: 44px; margin: -6px -4px -6px 0; padding: 0 22px 0 8px; border: 0; background: transparent no-repeat right 4px center / 10px 16px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M2 6l3-3 3 3M2 10l3 3 3-3' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); color: var(--label-2); font: inherit; text-align: right; text-align-last: right; cursor: pointer; }
+.picker:focus-visible { outline: 2px solid var(--blue-text); outline-offset: 2px; border-radius: 6px; }
 .seg { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--fill-2); }
 .seg button { min-height: 32px; padding: 6px 14px; border-radius: 7px; font-size: 0.8rem; font-weight: 500; }
 .seg button[aria-pressed='true'] { background: var(--seg-on); font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04); }

@@ -13,9 +13,11 @@
 // Jede Kategorie hat mindestens einen Spruch ohne Einschränkung als Rückfallebene.
 
 import { PLATT } from './sprueche-platt.js';
+import { BAIRISCH } from './sprueche-bairisch.js';
+import { WIENERISCH } from './sprueche-wienerisch.js';
 
 // Mundarten: Schlüssel = Wert der Einstellung „Mundart“. Hochdeutsch ('') ist immer die Rückfallebene.
-const MUNDARTEN = { platt: PLATT };
+const MUNDARTEN = { platt: PLATT, bairisch: BAIRISCH, wienerisch: WIENERISCH };
 
 const M = ['morgen'];
 const T = ['tag'];
@@ -247,7 +249,7 @@ function passende(liste, { z, temp, art, spaeter, nass }) {
  * @param {string} kategorie Schlüssel aus SPRUECHE
  * @param {{ date?: Date, temp?: number|null, art?: string, spaeter?: boolean, nass?: boolean, mundart?: string }} ctx
  *   art: 'rain' | 'sleet' | 'snow' · spaeter: Niederschlag später am Tag wahrscheinlich · nass: gerade Niederschlag gehabt
- *   mundart: '' (Hochdeutsch) | 'platt' – passt kein Spruch der Mundart, kommt der hochdeutsche
+ *   mundart: '' (Hochdeutsch) | 'platt' | 'bairisch' | 'wienerisch' – passt kein Spruch der Mundart, kommt der hochdeutsche
  */
 export function spruch(kategorie, { date = new Date(), temp = null, art = 'rain', spaeter = false, nass = false, mundart = '' } = {}) {
   const lage = { z: tageszeit(date), temp, art, spaeter, nass };
