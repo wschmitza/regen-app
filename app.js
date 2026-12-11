@@ -299,6 +299,16 @@ const windSway = (() => {
   };
 })();
 
+// Kreis der Windrose in Koordinaten des Graphen (Pixel): Mitte und Radius bis knapp außerhalb der
+// Buchstaben N/O/S/W (54 von 62 Einheiten der Rose, plus halbe Schrifthöhe) – dort setzen die Stärke-Linien aus.
+function roseHole(chartEl) {
+  const svg = $('#wind svg');
+  if (!svg) return null;
+  const c = chartEl.getBoundingClientRect(), r = svg.getBoundingClientRect();
+  if (!r.width) return null;
+  return { cx: r.left + r.width / 2 - c.left, cy: r.top + r.height / 2 - c.top, r: (r.width / 124) * 60 };
+}
+
 function renderChart() {
   const el = $('#chart');
   const axis = $('#axis');
@@ -313,7 +323,8 @@ function renderChart() {
   // wieder in voller Stärke – außer starker Regen ist in Sicht: dann gehört der Platz der Kurve.
   const peakMmh = Math.max(...min.map((m) => m.mmh));
   const wetNow = min[0].mmh >= RAIN_MIN;
-  renderWind(dry ? 'dry' : peakMmh >= WIND_RAIN_MAX ? 'off' : wetNow ? 'faded' : 'dry');
+  const windMode = dry ? 'dry' : peakMmh >= WIND_RAIN_MAX ? 'off' : wetNow ? 'faded' : 'dry';
+  renderWind(windMode);
   const xs = min.map((_, i) => (n > 1 ? (i / (n - 1)) * W : 0));
   // Achse: jetzt, dann alle 30 Min (bei großer Schrift seltener, damit sich nichts überlappt), am Ende das Vorhersageende
   let ax = '<span style="left:0">jetzt</span>';
@@ -343,11 +354,22 @@ function renderChart() {
   chartGeom = { W, xs, ys };
   const line = smoothPath(xs, ys);
   const area = `${line}L${W},${H}L0,${H}Z`;
-  // Gestrichelte Grenzen zwischen den Stufen, Beschriftung mittig im jeweiligen Band
+  // Gestrichelte Grenzen zwischen den Stufen, Beschriftung mittig im jeweiligen Band.
+  // Steht die Windrose im Graphen, setzen die Linien in ihrem Kreis aus – sonst laufen sie (der Graph
+  // liegt über der Rose) sichtbar durch Pfeil und Stern. Die SVG-Einheiten sind hier Pixel.
+  const hole = windMode !== 'off' && windInfo() ? roseHole(el) : null;
+  const guideLine = (y) => {
+    const dy = hole ? Math.abs(y - hole.cy) : Infinity;
+    if (dy >= hole?.r) return `<line class="guide" x1="0" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+    const half = Math.sqrt(hole.r * hole.r - dy * dy);
+    const a = Math.max(0, hole.cx - half), b = Math.min(W, hole.cx + half);
+    return (a > 0 ? `<line class="guide" x1="0" x2="${a.toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>` : '')
+      + (b < W ? `<line class="guide" x1="${b.toFixed(1)}" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>` : '');
+  };
   const guides = BANDS.map(([lo, hi, label], k) => {
     const yLo = k === 0 ? BASE : yOf(lo);
     const yHi = yOf(hi);
-    const line = k ? `<line class="guide" x1="0" x2="${W}" y1="${yLo.toFixed(1)}" y2="${yLo.toFixed(1)}"/>` : '';
+    const line = k ? guideLine(yLo) : '';
     return `${line}<text class="guide-label" x="${W}" y="${((yLo + yHi) / 2).toFixed(1)}" text-anchor="end" dominant-baseline="middle">${label}</text>`;
   }).join('');
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
@@ -1837,7 +1859,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 84;
+const APP_VERSION = 85;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
