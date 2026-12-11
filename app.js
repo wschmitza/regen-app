@@ -548,7 +548,7 @@ function renderHeaderWeather() {
 
 // ---------------------------------------------------------------------------
 // Wetterdetails (Blatt in voller Höhe nach Tipp auf den Ortsnamen)
-// Bright Sky (DWD): Luftfeuchte, Taupunkt, Luftdruck. Sonnenzeiten: auf dem Gerät berechnet.
+// Bright Sky (DWD): Luftfeuchte, Taupunkt, Luftdruck, Wind, Sichtweite. Sonnenzeiten: auf dem Gerät berechnet.
 // UV-Index: nicht in Bright Sky – vorläufig Open-Meteo (frei nur für nicht-kommerzielle Nutzung; für den
 // Store-Build ist Apple WeatherKit vorgesehen, siehe docs/APP-STORE-ROADMAP.md, R3). Abfrage nur beim Öffnen.
 const UV_TTL = 20 * 60e3;
@@ -834,6 +834,9 @@ const dewFeel = (d) => (d < 10 ? 'trockene Luft' : d < 16 ? 'angenehm' : d < 19 
 // Luftdruck auf Meereshöhe, Mittel um 1013 hPa
 const pressureLevel = (p) => (p < 1000 ? 'tiefer Druck' : p < 1008 ? 'eher tief' : p <= 1018 ? 'normal' : p <= 1025 ? 'eher hoch' : 'hoher Druck');
 
+// Sichtweite: grobe Einordnung (unter 1 km spricht man von Nebel)
+const visibilityLevel = (m) => (m < 1000 ? 'Nebel' : m < 4000 ? 'diesig' : m < 10000 ? 'mäßige Sicht' : m < 20000 ? 'gute Sicht' : 'sehr gute Sicht');
+
 // Info-Fenster: Beim Öffnen erscheint der Inhalt zügig von oben nach unten, Block für Block,
 // statt auf einen Schlag. Kommen während dessen Daten nach (UV, Vorhersage), laufen neu gezeichnete
 // Kacheln nahtlos an ihrer Stelle in der Reihe weiter. Bei „Bewegung reduzieren“ keine Animation.
@@ -908,6 +911,29 @@ function renderWxSheet() {
     const v = Math.round(hpa);
     tiles.push(tile('Luftdruck', `${v} <small>hPa</small>`, pressureLevel(hpa), `${v} Hektopascal`));
   } else tiles.push(tile('Luftdruck', '–'));
+
+  // Wind (wie an der Windrose, die bei Regen ausgeblendet ist): Stärke, Herkunft, Böen; Pfeil = wohin er weht
+  const wd = S.wind;
+  if (!wd) tiles.push(tile('Wind', '–'));
+  else {
+    const kmh = Math.round(wd.speed);
+    const gust = typeof wd.gust === 'number' && wd.gust > wd.speed + 5 ? Math.round(wd.gust) : null;
+    if (kmh < 2 || wd.dir == null) tiles.push(tile('Wind', 'Windstill', gust ? `Böen bis ${gust} km/h` : ''));
+    else {
+      const [, long] = DIRS[Math.round(((wd.dir % 360) + 360) % 360 / 45) % 8];
+      const arrow = `<svg class="tile-arrow" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" style="transform: rotate(${Math.round((wd.dir + 180) % 360)}deg)"><path d="M8 2v12M3.5 6.5 8 2l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      tiles.push(tile('Wind', `${arrow}${kmh} <small>km/h</small>`, `aus ${long}${gust ? ` · Böen ${gust}` : ''}`,
+        `${kmh} Kilometer pro Stunde`));
+    }
+  }
+
+  // Sichtweite (DWD-Station über Bright Sky, in Metern)
+  const vis = w.visibility;
+  if (typeof vis === 'number') {
+    const txt = vis < 1000 ? `${Math.round(vis / 50) * 50} <small>m</small>` : `${vis < 10000 ? (Math.round(vis / 100) / 10).toLocaleString('de-DE') : Math.round(vis / 1000)} <small>km</small>`;
+    const speech = vis < 1000 ? `${Math.round(vis / 50) * 50} Meter` : `${vis < 10000 ? (Math.round(vis / 100) / 10).toLocaleString('de-DE') : Math.round(vis / 1000)} Kilometer`;
+    tiles.push(tile('Sichtweite', txt, visibilityLevel(vis), speech));
+  } else tiles.push(tile('Sichtweite', '–'));
 
   // Sonnenauf- und -untergang
   const sun = pos?.lat != null ? sunTimes(new Date(), pos.lat, pos.lon) : null;
@@ -1811,7 +1837,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 83;
+const APP_VERSION = 84;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
