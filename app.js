@@ -548,7 +548,7 @@ function renderHeaderWeather() {
 
 // ---------------------------------------------------------------------------
 // Wetterdetails (Blatt in voller Höhe nach Tipp auf den Ortsnamen)
-// Bright Sky (DWD): Luftfeuchte, Taupunkt. Sonnenzeiten: auf dem Gerät berechnet.
+// Bright Sky (DWD): Luftfeuchte, Taupunkt, Luftdruck. Sonnenzeiten: auf dem Gerät berechnet.
 // UV-Index: nicht in Bright Sky – vorläufig Open-Meteo (frei nur für nicht-kommerzielle Nutzung; für den
 // Store-Build ist Apple WeatherKit vorgesehen, siehe docs/APP-STORE-ROADMAP.md, R3). Abfrage nur beim Öffnen.
 const UV_TTL = 20 * 60e3;
@@ -574,8 +574,10 @@ async function loadUv() {
 
 function openWxSheet() {
   const d = $('#wxSheet');
+  const opening = !d.open;
+  if (opening) { revealT0 = performance.now(); d.scrollTop = 0; }
   renderWxSheet();
-  if (!d.open) d.showModal();
+  if (opening) d.showModal();
   $('#wxTitle').focus();
   loadUv();
   loadForecast();
@@ -827,6 +829,37 @@ function renderDays() {
   }).join('');
 }
 
+// Taupunkt: wie die Luft sich anfühlt (übliche Faustregel)
+const dewFeel = (d) => (d < 10 ? 'trockene Luft' : d < 16 ? 'angenehm' : d < 19 ? 'etwas schwül' : d < 22 ? 'schwül' : 'drückend schwül');
+// Luftdruck auf Meereshöhe, Mittel um 1013 hPa
+const pressureLevel = (p) => (p < 1000 ? 'tiefer Druck' : p < 1008 ? 'eher tief' : p <= 1018 ? 'normal' : p <= 1025 ? 'eher hoch' : 'hoher Druck');
+
+// Info-Fenster: Beim Öffnen erscheint der Inhalt zügig von oben nach unten, Block für Block,
+// statt auf einen Schlag. Kommen während dessen Daten nach (UV, Vorhersage), laufen neu gezeichnete
+// Kacheln nahtlos an ihrer Stelle in der Reihe weiter. Bei „Bewegung reduzieren“ keine Animation.
+const REVEAL = { start: 140, step: 40, dur: 360 };
+let revealT0 = 0;
+function revealItems() {
+  const inner = $('#wxSheet .sheet-inner');
+  return [...inner.querySelectorAll(':scope > .wx-now, :scope > .wx-today, :scope > .alerts, :scope > .days, .tiles > .tile, :scope > .pollen')]
+    .filter((el) => !el.hidden);
+}
+function animateReveal(fromRender = false) {
+  if (!revealT0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const t = performance.now() - revealT0;
+  const items = revealItems();
+  if (t > REVEAL.start + items.length * REVEAL.step + REVEAL.dur) { revealT0 = 0; return; }
+  items.forEach((el, i) => {
+    const delay = REVEAL.start + i * REVEAL.step;
+    if (fromRender && t >= delay + REVEAL.dur) return;                              // schon fertig erschienen
+    if (el.getAnimations().some((a) => a.id === 'reveal')) return;                 // läuft bereits
+    const a = el.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }],
+      { duration: REVEAL.dur, delay, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)', fill: 'backwards' });
+    a.id = 'reveal';
+    if (fromRender) a.currentTime = t;
+  });
+}
+
 function tile(title, value, note = '', label = '') {
   return `<div class="tile" role="group" aria-label="${title}: ${label || value}${note ? `, ${note}` : ''}">`
     + `<div class="tile-title" aria-hidden="true">${title}</div><div class="tile-value" aria-hidden="true">${value}</div>`
@@ -859,8 +892,22 @@ function renderWxSheet() {
   // Luftfeuchtigkeit
   const rh = w.relative_humidity;
   tiles.push(typeof rh === 'number'
-    ? tile('Luftfeuchtigkeit', `${Math.round(rh)} %`, typeof w.dew_point === 'number' ? `Taupunkt ${Math.round(w.dew_point)}°` : '', `${Math.round(rh)} Prozent`)
+    ? tile('Luftfeuchtigkeit', `${Math.round(rh)} %`, '', `${Math.round(rh)} Prozent`)
     : tile('Luftfeuchtigkeit', '–'));
+
+  // Taupunkt (DWD-Station über Bright Sky) mit Einordnung, wie sich die Luft anfühlt
+  const dp = w.dew_point;
+  if (typeof dp === 'number') {
+    const v = Math.round(dp);
+    tiles.push(tile('Taupunkt', `${v}°`, dewFeel(dp), `${v} Grad`));
+  } else tiles.push(tile('Taupunkt', '–'));
+
+  // Luftdruck auf Meereshöhe (DWD-Station über Bright Sky)
+  const hpa = w.pressure_msl;
+  if (typeof hpa === 'number') {
+    const v = Math.round(hpa);
+    tiles.push(tile('Luftdruck', `${v} <small>hPa</small>`, pressureLevel(hpa), `${v} Hektopascal`));
+  } else tiles.push(tile('Luftdruck', '–'));
 
   // Sonnenauf- und -untergang
   const sun = pos?.lat != null ? sunTimes(new Date(), pos.lat, pos.lon) : null;
@@ -892,6 +939,7 @@ function renderWxSheet() {
 
   $('#wxTiles').innerHTML = tiles.join('');
   renderPollen();
+  animateReveal(true);
 }
 
 // ---------------------------------------------------------------------------
