@@ -299,14 +299,23 @@ const windSway = (() => {
   };
 })();
 
-// Kreis der Windrose in Koordinaten des Graphen (Pixel): Mitte und Radius bis knapp außerhalb der
-// Buchstaben N/O/S/W (54 von 62 Einheiten der Rose, plus halbe Schrifthöhe) – dort setzen die Stärke-Linien aus.
+// Windrose in Koordinaten des Graphen (Pixel): Mitte und Pixel je Einheit der Rose (Rose: −62 … 62).
 function roseHole(chartEl) {
   const svg = $('#wind svg');
   if (!svg) return null;
   const c = chartEl.getBoundingClientRect(), r = svg.getBoundingClientRect();
   if (!r.width) return null;
-  return { cx: r.left + r.width / 2 - c.left, cy: r.top + r.height / 2 - c.top, r: (r.width / 124) * 60 };
+  return { cx: r.left + r.width / 2 - c.left, cy: r.top + r.height / 2 - c.top, u: r.width / 124 };
+}
+// Halbe Lücke (in Einheiten der Rose), die eine waagerechte Linie im Abstand dy von der Mitte lassen muss:
+// knapp außerhalb des Außenkreises (r 40), dazu die Sternspitzen oben/unten (46) und die Buchstaben
+// W/O (54, auf Höhe der Mitte) und N/S (53, oben/unten).
+function roseGap(dy) {
+  let h = dy < 44 ? Math.sqrt(44 * 44 - dy * dy) : 0;
+  if (dy < 48) h = Math.max(h, 4);         // Sternspitzen N/S
+  if (dy < 7) h = Math.max(h, 61);         // Buchstaben W/O
+  if (Math.abs(dy - 53) < 7) h = Math.max(h, 7); // Buchstaben N/S
+  return h;
 }
 
 function renderChart() {
@@ -359,9 +368,8 @@ function renderChart() {
   // liegt über der Rose) sichtbar durch Pfeil und Stern. Die SVG-Einheiten sind hier Pixel.
   const hole = windMode !== 'off' && windInfo() ? roseHole(el) : null;
   const guideLine = (y) => {
-    const dy = hole ? Math.abs(y - hole.cy) : Infinity;
-    if (dy >= hole?.r) return `<line class="guide" x1="0" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
-    const half = Math.sqrt(hole.r * hole.r - dy * dy);
+    const half = hole ? roseGap(Math.abs(y - hole.cy) / hole.u) * hole.u : 0;
+    if (!half) return `<line class="guide" x1="0" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
     const a = Math.max(0, hole.cx - half), b = Math.min(W, hole.cx + half);
     return (a > 0 ? `<line class="guide" x1="0" x2="${a.toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>` : '')
       + (b < W ? `<line class="guide" x1="${b.toFixed(1)}" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>` : '');
@@ -1859,7 +1867,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 85;
+const APP_VERSION = 86;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
