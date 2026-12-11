@@ -12,14 +12,6 @@
 //   nass  true: nur kurz nach Niederschlag (Pause zwischen zwei Schauern) · false: nur, wenn es vorher trocken war
 // Jede Kategorie hat mindestens einen Spruch ohne Einschränkung als Rückfallebene.
 
-import { PLATT } from './sprueche-platt.js';
-import { BAIRISCH } from './sprueche-bairisch.js';
-import { WIENERISCH } from './sprueche-wienerisch.js';
-import { SCHWYZERDEUTSCH } from './sprueche-schwyzerdeutsch.js';
-
-// Mundarten: Schlüssel = Wert der Einstellung „Mundart“. Hochdeutsch ('') ist immer die Rückfallebene.
-const MUNDARTEN = { platt: PLATT, bairisch: BAIRISCH, wienerisch: WIENERISCH, schwyzerdeutsch: SCHWYZERDEUTSCH };
-
 const M = ['morgen'];
 const T = ['tag'];
 const A = ['abend'];
@@ -248,15 +240,12 @@ function passende(liste, { z, temp, art, spaeter, nass }) {
 /**
  * Liefert einen passenden Spruch. Wechselt höchstens stündlich (kein Flackern beim 30-Sek-Refresh).
  * @param {string} kategorie Schlüssel aus SPRUECHE
- * @param {{ date?: Date, temp?: number|null, art?: string, spaeter?: boolean, nass?: boolean, mundart?: string }} ctx
+ * @param {{ date?: Date, temp?: number|null, art?: string, spaeter?: boolean, nass?: boolean }} ctx
  *   art: 'rain' | 'sleet' | 'snow' · spaeter: Niederschlag später am Tag wahrscheinlich · nass: gerade Niederschlag gehabt
- *   mundart: '' (Hochdeutsch) | 'platt' | 'bairisch' | 'wienerisch' | 'schwyzerdeutsch' – passt kein Spruch der Mundart, kommt der hochdeutsche
  */
-export function spruch(kategorie, { date = new Date(), temp = null, art = 'rain', spaeter = false, nass = false, mundart = '' } = {}) {
+export function spruch(kategorie, { date = new Date(), temp = null, art = 'rain', spaeter = false, nass = false } = {}) {
   const lage = { z: tageszeit(date), temp, art, spaeter, nass };
   const stunde = Math.floor(date.getTime() / 3.6e6);
-  const dialekt = passende(MUNDARTEN[mundart]?.[kategorie] || [], lage);
-  if (dialekt.length) return dialekt[stunde % dialekt.length].t;
   const liste = SPRUECHE[kategorie] || [];
   const passt = passende(liste, lage);
   const pool = passt.length ? passt : liste.filter((s) => !s.z && s.minT == null && s.maxT == null && !s.p && !s.lang && s.nass == null);
