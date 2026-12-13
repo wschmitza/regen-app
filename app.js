@@ -1282,10 +1282,49 @@ function setupSheetGestures(d, handles) {
   d.querySelector('.done').addEventListener('click', (e) => { e.preventDefault(); closeSheet(d); });
 }
 
+// Wie bei iOS-Sheets: Steht der Inhalt ganz oben, zieht ein Wischen nach unten an beliebiger Stelle
+// das ganze Blatt mit. Ist der Inhalt gescrollt oder geht die erste Bewegung nach oben bzw. zur Seite,
+// scrollt er wie gewohnt. Tippen (z. B. Warnungen aufklappen) bleibt unberührt, weil erst ab 10 px
+// Bewegung entschieden wird. Touch-Events statt Pointer-Events, weil nur sie das Scrollen per
+// preventDefault abfangen können.
+function setupSheetPull(d, handles) {
+  let y0 = 0, x0 = 0, t0 = 0, dy = 0, mode = null; // null = offen, 'drag' = Blatt zieht, 'scroll' = Inhalt scrollt
+  d.addEventListener('touchstart', (e) => {
+    mode = e.touches.length > 1 || handles.some((h) => h.contains(e.target)) ? 'scroll' : null;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = e.timeStamp; dy = 0;
+  }, { passive: true });
+  d.addEventListener('touchmove', (e) => {
+    if (mode === 'scroll' || d.classList.contains('closing')) return;
+    const ddy = e.touches[0].clientY - y0, ddx = e.touches[0].clientX - x0;
+    if (!mode) {
+      if (Math.abs(ddy) < 10 && Math.abs(ddx) < 10) return;
+      if (ddy > 0 && ddy > Math.abs(ddx) && d.scrollTop <= 0 && e.cancelable) {
+        mode = 'drag'; y0 += 10; // ohne Sprung um die 10 px Schwelle anfahren
+        d.classList.add('dragging');
+      } else { mode = 'scroll'; return; }
+    }
+    e.preventDefault();
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    d.style.transform = `translateY(${dy}px)`;
+  }, { passive: false });
+  const end = (e) => {
+    if (mode !== 'drag') { mode = null; return; }
+    mode = null;
+    d.classList.remove('dragging');
+    const speed = dy / Math.max(1, e.timeStamp - t0);
+    if (e.type === 'touchend' && (dy > 120 || (speed > 0.6 && dy > 30))) closeSheet(d);
+    else d.style.transform = '';
+  };
+  d.addEventListener('touchend', end);
+  d.addEventListener('touchcancel', end);
+}
+
 function setupSheet() {
   setupSheetGestures($('#locSheet'), [$('#sheetBar'), $('#setTitle')]);
   const wx = $('#wxSheet');
-  setupSheetGestures(wx, [wx.querySelector('.sheet-bar'), $('#wxTitle'), $('#wxNow')]);
+  const wxHandles = [wx.querySelector('.sheet-bar'), $('#wxTitle'), $('#wxNow')];
+  setupSheetGestures(wx, wxHandles);
+  setupSheetPull(wx, wxHandles);
   $('#infoBtn').addEventListener('click', openWxSheet);
   $('#setBtn').addEventListener('click', openSheet);
   $('#useGps').addEventListener('click', () => { $('#locSheet').close(); locate({ interactive: true }); });
@@ -1867,7 +1906,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 86;
+const APP_VERSION = 87;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
