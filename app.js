@@ -1284,8 +1284,8 @@ function setupSheetGestures(d, handles) {
 
 // Wie bei iOS-Sheets: Steht der Inhalt ganz oben, zieht ein Wischen nach unten an beliebiger Stelle
 // das ganze Blatt mit. Ist der Inhalt gescrollt oder geht die erste Bewegung nach oben bzw. zur Seite,
-// scrollt er wie gewohnt. Tippen (z. B. Warnungen aufklappen) bleibt unberührt, weil erst ab 10 px
-// Bewegung entschieden wird. Touch-Events statt Pointer-Events, weil nur sie das Scrollen per
+// scrollt er wie gewohnt. Tippen (z. B. Warnungen aufklappen) bleibt unberührt: ein kurzer Zug federt
+// zurück, geschlossen wird erst ab 120 px oder schnellem Wischen. Touch-Events statt Pointer-Events, weil nur sie das Scrollen per
 // preventDefault abfangen können.
 function setupSheetPull(d, handles) {
   let y0 = 0, x0 = 0, t0 = 0, dy = 0, mode = null; // null = offen, 'drag' = Blatt zieht, 'scroll' = Inhalt scrollt
@@ -1297,9 +1297,11 @@ function setupSheetPull(d, handles) {
     if (mode === 'scroll' || d.classList.contains('closing')) return;
     const ddy = e.touches[0].clientY - y0, ddx = e.touches[0].clientX - x0;
     if (!mode) {
-      if (Math.abs(ddy) < 10 && Math.abs(ddx) < 10) return;
-      if (ddy > 0 && ddy > Math.abs(ddx) && d.scrollTop <= 0 && e.cancelable) {
-        mode = 'drag'; y0 += 10; // ohne Sprung um die 10 px Schwelle anfahren
+      if (!ddy && !ddx) return;
+      // Sofort bei der ersten Bewegung entscheiden: iOS-Safari übernimmt sonst das Scrollen,
+      // danach lässt sich die Geste nicht mehr abfangen (touchmove ist dann nicht mehr cancelable).
+      if (ddy > 0 && ddy >= Math.abs(ddx) && d.scrollTop <= 0 && e.cancelable) {
+        mode = 'drag';
         d.classList.add('dragging');
       } else { mode = 'scroll'; return; }
     }
@@ -1906,7 +1908,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 87;
+const APP_VERSION = 88;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
