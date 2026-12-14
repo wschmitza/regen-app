@@ -42,7 +42,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 | | Schritt | Bemerkung |
 |---|---|---|
 | ⬜ | Capacitor-Projekt anlegen (`@capacitor/core`, `@capacitor/ios`), Web-Dateien als `webDir` | Build lokal auf dem MacBook Air M4 mit Xcode |
-| ⬜ | Leaflet lokal einbinden statt `cdnjs.cloudflare.com` | Offline-Start, keine Fremdabfrage beim Start |
+| ✅ | Leaflet lokal eingebunden (`vendor/leaflet`, v90) statt `cdnjs.cloudflare.com` | Offline-Start, keine Fremdabfrage beim Start |
 | ⬜ | Service Worker im nativen Build nicht registrieren | WKWebView unter `capacitor://` braucht ihn nicht |
 | ⬜ | Erkennung „läuft nativ“ (`Capacitor.isNativePlatform()`) als Weiche für alle folgenden Punkte | |
 | ⬜ | CORS der Datendienste mit Herkunft `capacitor://localhost` testen | Bright Sky, Open-Meteo, BigDataCloud, OSM-Kacheln |
@@ -117,6 +117,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-14 | Leaflet 1.9.4 liegt jetzt in der App (`vendor/leaflet`, im Offline-Speicher): Ein hängender cdnjs-Server hatte den Start blockiert (Bildschirm blieb bei „Standort … / Moment …“) (v90). |
 | 2026-12-08 | Schnee pink, Schneeregen violett: Verlaufskurve und Wort in der Überschrift; Radarkarte unverändert (v73). |
 | 2026-12-08 | Schnee-Animation auf der Scheibe (Flocken haften und schmelzen); Sprüche auf Uhrzeit, Temperatur, Niederschlagsart und Regenpausen geprüft, Wintersprüche ergänzt (v72). |
 | 2026-12-08 | Winter: Niederschlagsart (Regen/Schneeregen/Schnee) aus DWD-Vorhersage in Ansage, Kurvenfarbe, Symbol und Regen-Alarm (Push-Server neu bereitgestellt); Glätte-Warnungen schon ab Stufe gelb als Banner. |
