@@ -602,6 +602,61 @@ async function loadUv() {
   if ($('#wxSheet').open) renderWxSheet();
 }
 
+// Luftqualität: Europäischer Luftqualitätsindex (EAQI) aus dem Copernicus-Modell CAMS über Open-Meteo
+// (Raster ca. 10 km, Modellwerte, keine Messstation). Wie beim UV-Index nur beim Öffnen des Fensters.
+// Mit dem Vortag gibt es den Wert von gestern zur selben Stunde für den Vergleich.
+const AQI_TTL = 30 * 60e3;
+let aqi = null; // {key, t, now, yesterday, main} | {key, t, error: true}
+// EAQI-Stufen (Open-Meteo/EEA): 0–20 gut, 20–40 akzeptabel, 40–60 mäßig, 60–80 schlecht, 80–100 sehr schlecht, darüber extrem schlecht
+const aqiLevel = (v) => (v < 20 ? 'Gut' : v < 40 ? 'Akzeptabel' : v < 60 ? 'Mäßig' : v < 80 ? 'Schlecht' : v < 100 ? 'Sehr schlecht' : 'Extrem schlecht');
+const AQI_PARTS = { pm2_5: 'Feinstaub (PM2,5)', pm10: 'Feinstaub (PM10)', nitrogen_dioxide: 'Stickstoffdioxid', ozone: 'Ozon', sulphur_dioxide: 'Schwefeldioxid' };
+
+async function loadAqi() {
+  if (!S.loc) return;
+  const { lat, lon } = S.loc;   // gerundete Position, wie bei allen Abfragen
+  const key = `${lat},${lon}`;
+  if (aqi && aqi.key === key && Date.now() - aqi.t < AQI_TTL && !aqi.error) return;
+  try {
+    const parts = Object.keys(AQI_PARTS).map((k) => `european_aqi_${k}`).join(',');
+    const r = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}`
+      + `&current=european_aqi,${parts}&hourly=european_aqi&past_days=1&forecast_days=1&timezone=auto`);
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    const c = j.current || {};
+    const times = j.hourly?.time || [];
+    const i = times.indexOf(String(c.time || '').slice(0, 13) + ':00');
+    const yesterday = i >= 24 ? j.hourly.european_aqi?.[i - 24] : null;
+    const main = Object.keys(AQI_PARTS).map((k) => [k, c[`european_aqi_${k}`]]).filter(([, v]) => typeof v === 'number')
+      .sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+    aqi = { key, t: Date.now(), now: c.european_aqi, yesterday: typeof yesterday === 'number' ? yesterday : null, main };
+  } catch {
+    aqi = { key, t: Date.now(), error: true };
+  }
+  if ($('#wxSheet').open) renderWxSheet();
+}
+
+function aqiTile() {
+  const key = S.loc ? `${S.loc.lat},${S.loc.lon}` : '';
+  const head = '<div class="tile-title" aria-hidden="true">Luftqualität</div>';
+  if (!aqi || aqi.key !== key) return `<div class="tile wide aqi" role="group" aria-label="Luftqualität: wird geladen">${head}<div class="tile-value" aria-hidden="true"><span class="skeleton"></span></div></div>`;
+  if (aqi.error) return `<div class="tile wide aqi" role="group" aria-label="Luftqualität: nicht verfügbar">${head}<div class="tile-value" aria-hidden="true">–</div><div class="tile-note" aria-hidden="true">nicht verfügbar</div></div>`;
+  if (typeof aqi.now !== 'number') return '';   // außerhalb des europäischen Modellgebiets: Kachel weglassen
+  const v = Math.round(aqi.now);
+  const level = aqiLevel(v);
+  const sentences = [];
+  if (aqi.yesterday != null) {
+    const d = aqi.now - aqi.yesterday;
+    sentences.push(`Die Luftqualität ist ${d >= 10 ? 'schlechter als' : d <= -10 ? 'besser als' : 'ähnlich wie'} gestern zu dieser Zeit.`);
+  }
+  if (v >= 40 && aqi.main) sentences.push(`Maßgeblich ist ${AQI_PARTS[aqi.main]}.`);
+  const note = sentences.join(' ');
+  const pos = Math.min(100, Math.max(0, v));
+  return `<div class="tile wide aqi" role="group" aria-label="Luftqualität: ${level}, Index ${v}${note ? `. ${note}` : ''}">${head}`
+    + `<div class="tile-value" aria-hidden="true">${level} <small>${v}</small></div>`
+    + `<div class="aqi-bar" aria-hidden="true"><i style="left: ${pos}%"></i></div>`
+    + (note ? `<div class="tile-note" aria-hidden="true">${note}</div>` : '') + '</div>';
+}
+
 function openWxSheet() {
   const d = $('#wxSheet');
   const opening = !d.open;
@@ -610,6 +665,7 @@ function openWxSheet() {
   if (opening) d.showModal();
   $('#wxTitle').focus();
   loadUv();
+  loadAqi();
   loadForecast();
   loadPollen();
 }
@@ -978,6 +1034,9 @@ function renderWxSheet() {
     const speech = vis < 1000 ? `${Math.round(vis / 50) * 50} Meter` : `${vis < 10000 ? (Math.round(vis / 100) / 10).toLocaleString('de-DE') : Math.round(vis / 1000)} Kilometer`;
     tiles.push(tile('Sichtweite', txt, visibilityLevel(vis), speech));
   } else tiles.push(tile('Sichtweite', '–'));
+
+  // Luftqualität (lange Kachel)
+  tiles.push(aqiTile());
 
   // Sonnenauf- und -untergang
   const sun = pos?.lat != null ? sunTimes(new Date(), pos.lat, pos.lon) : null;
@@ -1924,7 +1983,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 91;
+const APP_VERSION = 92;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
