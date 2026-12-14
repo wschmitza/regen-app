@@ -659,10 +659,10 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 .pol-bar i { width: 16px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--label) var(--f), var(--fill) var(--f)); }
 .day-msg { grid-column: 1 / -1; min-height: 72px; display: grid; place-items: center; font-size: 0.88rem; color: var(--label-2); }
 .tile.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 14px; }
-/* Luftqualität: lange Kachel untereinander, Farbverlauf über die EAQI-Stufen (0–100), Punkt = aktueller Wert */
+/* Luftqualität: lange Kachel untereinander, Farbverlauf über die sechs EAQI-Stufen (je 1/6 der Breite), Punkt = aktueller Wert */
 .tile.wide.aqi { flex-direction: column; align-items: stretch; gap: 1px; }
 .aqi-bar { position: relative; height: 6px; margin: 8px 0 6px; border-radius: 3px;
-  background: linear-gradient(90deg, #3d8bfd 0%, #4fc8b4 20%, #5fd068 35%, #f2d43c 50%, #f39a3b 65%, #e0384a 80%, #8c1d3a 100%); }
+  background: linear-gradient(90deg, #3d8bfd 0%, #4fc8b4 12%, #5fd068 24%, #f2d43c 42%, #f39a3b 58%, #e0384a 75%, #8c1d3a 100%); }
 .aqi-bar i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
   background: #fff; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.55); }
 .moon-tile .wx { flex: none; width: 52px; height: 52px; margin: 0; stroke-width: 1.2; }

@@ -650,10 +650,15 @@ function aqiTile() {
   }
   if (v >= 40 && aqi.main) sentences.push(`Maßgeblich ist ${AQI_PARTS[aqi.main]}.`);
   const note = sentences.join(' ');
-  const pos = Math.min(100, Math.max(0, v));
+  // Skala in sechs gleich breiten Stufen (statt linear 0–100), sonst klebt „Gut“ am linken Rand.
+  // „Gut“ beginnt erst bei 6 %, damit der Punkt auch bei sehr sauberer Luft im Blau-Grün steht.
+  const band = Math.min(5, Math.floor(Math.max(0, v) / 20));
+  const frac = Math.min(1, (Math.max(0, v) - band * 20) / (band === 5 ? 50 : 20));
+  const w6 = 100 / 6;
+  const pos = band === 0 ? 6 + frac * (w6 - 6) : (band + frac) * w6;
   return `<div class="tile wide aqi" role="group" aria-label="Luftqualität: ${level}, Index ${v}${note ? `. ${note}` : ''}">${head}`
     + `<div class="tile-value" aria-hidden="true">${level} <small>${v}</small></div>`
-    + `<div class="aqi-bar" aria-hidden="true"><i style="left: ${pos}%"></i></div>`
+    + `<div class="aqi-bar" aria-hidden="true"><i style="left: ${pos.toFixed(1)}%"></i></div>`
     + (note ? `<div class="tile-note" aria-hidden="true">${note}</div>` : '') + '</div>';
 }
 
@@ -1987,7 +1992,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 93;
+const APP_VERSION = 94;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
