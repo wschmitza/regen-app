@@ -1038,6 +1038,9 @@ function renderWxSheet() {
   // Luftqualität (lange Kachel)
   tiles.push(aqiTile());
 
+  // Sonne und Mond kommen in ein zweites Raster unter dem Pollenflug
+  const split = tiles.length;
+
   // Sonnenauf- und -untergang
   const sun = pos?.lat != null ? sunTimes(new Date(), pos.lat, pos.lon) : null;
   if (sun) {
@@ -1066,7 +1069,8 @@ function renderWxSheet() {
     + `${moonSvg(p)}<div aria-hidden="true"><div class="tile-title">Mondphase</div><div class="moon-name">${nm}</div>`
     + `<div class="tile-note">${pct} % beleuchtet${isFull ? '' : ` · Vollmond ${fullStr}`}</div></div></div>`);
 
-  $('#wxTiles').innerHTML = tiles.join('');
+  $('#wxTiles').innerHTML = tiles.slice(0, split).join('');
+  $('#wxTiles2').innerHTML = tiles.slice(split).join('');
   renderPollen();
   animateReveal(true);
 }
@@ -1983,7 +1987,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 92;
+const APP_VERSION = 93;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');

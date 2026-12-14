@@ -117,6 +117,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-14 | Infofenster: Pollenflug direkt unter der Luftqualität, danach Sonne und Mond (v93). |
 | 2026-12-14 | Infofenster: lange Kachel „Luftqualität“ (Europäischer Luftqualitätsindex, CAMS über Open-Meteo) mit Farbskala, Vergleich zu gestern und maßgeblichem Schadstoff ab „Mäßig“ (v92). Fällt unter R3. |
 | 2026-12-14 | Infofenster: Taupunkt in der Luftfeuchtigkeits-Kachel, neue Kachel „Gefühlte Temperatur“ (Steadman) (v91). |
 | 2026-12-14 | Leaflet 1.9.4 liegt jetzt in der App (`vendor/leaflet`, im Offline-Speicher): Ein hängender cdnjs-Server hatte den Start blockiert (Bildschirm blieb bei „Standort … / Moment …“) (v90). |

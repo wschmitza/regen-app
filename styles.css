@@ -648,6 +648,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 .banner[data-level='4'] .banner-icon { color: #af52de; }
 /* Pollenflug: Balken in drei Stufen (neutral – Blau bleibt dem Regen vorbehalten) */
 .tile.pollen { margin-top: 8px; }
+#wxTiles2 { margin-top: 8px; }
 .pol-none { font-size: 1.05rem; font-weight: 600; margin: 2px 0; }
 .pol-grid { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 14px; row-gap: 6px; margin: 6px 0 4px; }
 .pol-col { font-size: 0.75rem; color: var(--label-2); }
