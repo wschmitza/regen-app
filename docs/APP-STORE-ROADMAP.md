@@ -86,7 +86,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 |---|---|---|
 | ⬜ | **Datenschutzerklärung** (ausführlich, DSGVO) | Inhalte: Standort (gerundet), Datendienste als Empfänger, Push-Abo, lokale Speicherung, keine Analyse, kein Tracking |
 | ⬜ | **App-Datenschutzangaben** in App Store Connect („Nutzungsetikett“) | Voraussichtlich: Standort (ungefähr), nicht mit Identität verknüpft, kein Tracking |
-| ⬜ | **Quellenangaben / Lizenzen** in der App | DWD (Nennung der Quelle), © OpenStreetMap-Mitwirkende, Bright Sky, Open-Meteo, Leaflet (BSD-2) |
+| ⬜ | **Quellenangaben / Lizenzen** in der App | DWD (Nennung der Quelle), © OpenStreetMap-Mitwirkende, Bright Sky, Open-Meteo, Copernicus Atmosphere Monitoring Service (Luftqualität), Leaflet (BSD-2) |
 | ⬜ | **Altersfreigabe**: Fragebogen in App Store Connect | Erwartet: 4+ |
 | ⬜ | **Kontakt / Support-URL** | Pflichtfeld im Store |
 | ⬜ | Impressumspflicht prüfen (abhängig von E4/E5) | |
@@ -97,7 +97,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 |---|---|---|
 | R1 | **Ablehnung nach Guideline 4.2 (Minimum Functionality)**: Apple lehnt Apps ab, die nur eine Website verpacken. | Native Funktionen nutzen (Standort nativ, Haptik, APNs-Alarm, mittelfristig Widget); App vollständig offline startfähig. |
 | R2 | **OSM-Kachelserver** (`tile.openstreetmap.org`): Nutzungsrichtlinie der OSMF begrenzt die Nutzung durch Apps und verlangt u. a. korrekte Quellenangabe. | Richtlinie vor dem Store-Start prüfen; Alternative: Kachel-Anbieter mit klaren Bedingungen. |
-| R3 | **Open-Meteo**: freie API nur für nicht-kommerzielle Nutzung. Kommerziell = Abo, Werbung, Kaufpreis, kommerzielle Produkte; Spenden sind erlaubt. Tarife (Stand 2026-12-05): Standard 29 USD/Monat (1 Mio. Abfragen, kommerzielle Lizenz), Professional 99 USD/Monat (5 Mio.); monatlich kündbar, Schweizer Recht, Quellenangabe CC BY 4.0 Pflicht. Heute nur für die Ortssuche genutzt (wenige Abfragen). | **Empfehlung:** Open-Meteo im nativen Build ganz ersetzen – Ortssuche über Apple MapKit (3.1), zusätzliche Wetterwerte wie UV-Index über **Apple WeatherKit** (500.000 Abfragen/Monat im Developer Program enthalten; Apple-Quellenangabe und signierter Schlüssel nötig, ggf. über den Cloudflare Worker). Nur falls doch Open-Meteo: Tarif Standard reicht für ca. 6.500 täglich aktive Nutzer (bei 5 Öffnungen/Tag). |
+| R3 | **Open-Meteo**: freie API nur für nicht-kommerzielle Nutzung. Kommerziell = Abo, Werbung, Kaufpreis, kommerzielle Produkte; Spenden sind erlaubt. Tarife (Stand 2026-12-05): Standard 29 USD/Monat (1 Mio. Abfragen, kommerzielle Lizenz), Professional 99 USD/Monat (5 Mio.); monatlich kündbar, Schweizer Recht, Quellenangabe CC BY 4.0 Pflicht. Genutzt für Ortssuche, UV-Index und (seit 2026-12-14) Luftqualität (EAQI aus CAMS über `air-quality-api.open-meteo.com`). Ersatzquelle für die Luftqualität im Store-Build noch offen. | **Empfehlung:** Open-Meteo im nativen Build ganz ersetzen – Ortssuche über Apple MapKit (3.1), zusätzliche Wetterwerte wie UV-Index über **Apple WeatherKit** (500.000 Abfragen/Monat im Developer Program enthalten; Apple-Quellenangabe und signierter Schlüssel nötig, ggf. über den Cloudflare Worker). Nur falls doch Open-Meteo: Tarif Standard reicht für ca. 6.500 täglich aktive Nutzer (bei 5 Öffnungen/Tag). |
 | R4 | **Abhängigkeit von Bright Sky** (freier Dienst, keine Zusage zur Verfügbarkeit). | Fehlerzustand sauber anzeigen; langfristig DWD-Daten ggf. selbst aufbereiten. |
 | R5 | **Web-Push entfällt im nativen Build** → Funktionsverlust bis APNs fertig. | In TestFlight bewusst ohne Alarm starten (siehe 3.2). |
 | R6 | **BigDataCloud** (Ortsname aus GPS): Bedingungen für kommerzielle Nutzung noch nicht geprüft. | Im nativen Build durch Apple `CLGeocoder` ersetzen (3.1); sonst Bedingungen vor dem Store-Start prüfen. |
@@ -117,6 +117,8 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-14 | Infofenster: lange Kachel „Luftqualität“ (Europäischer Luftqualitätsindex, CAMS über Open-Meteo) mit Farbskala, Vergleich zu gestern und maßgeblichem Schadstoff ab „Mäßig“ (v92). Fällt unter R3. |
+| 2026-12-14 | Infofenster: Taupunkt in der Luftfeuchtigkeits-Kachel, neue Kachel „Gefühlte Temperatur“ (Steadman) (v91). |
 | 2026-12-14 | Leaflet 1.9.4 liegt jetzt in der App (`vendor/leaflet`, im Offline-Speicher): Ein hängender cdnjs-Server hatte den Start blockiert (Bildschirm blieb bei „Standort … / Moment …“) (v90). |
 | 2026-12-08 | Schnee pink, Schneeregen violett: Verlaufskurve und Wort in der Überschrift; Radarkarte unverändert (v73). |
 | 2026-12-08 | Schnee-Animation auf der Scheibe (Flocken haften und schmelzen); Sprüche auf Uhrzeit, Temperatur, Niederschlagsart und Regenpausen geprüft, Wintersprüche ergänzt (v72). |
