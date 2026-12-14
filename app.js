@@ -859,8 +859,15 @@ function renderDays() {
   }).join('');
 }
 
-// Taupunkt: wie die Luft sich anfühlt (übliche Faustregel)
+// Taupunkt: wie die Luft sich anfühlt (übliche Faustregel; angezeigt wird sie erst ab „etwas schwül“)
 const dewFeel = (d) => (d < 10 ? 'trockene Luft' : d < 16 ? 'angenehm' : d < 19 ? 'etwas schwül' : d < 22 ? 'schwül' : 'drückend schwül');
+// Gefühlte Temperatur (Apparent Temperature nach Steadman, wie beim australischen Wetterdienst und Open-Meteo):
+// AT = T + 0,33·e − 0,70·v − 4,00 mit Dampfdruck e in hPa und Wind v in m/s. Ohne Feuchte keine Angabe.
+function apparentTemp(t, rh, windKmh) {
+  if (typeof t !== 'number' || typeof rh !== 'number') return null;
+  const e = (rh / 100) * 6.105 * Math.exp((17.27 * t) / (237.7 + t));
+  return t + 0.33 * e - 0.7 * (windKmh / 3.6) - 4;
+}
 // Luftdruck auf Meereshöhe, Mittel um 1013 hPa
 const pressureLevel = (p) => (p < 1000 ? 'tiefer Druck' : p < 1008 ? 'eher tief' : p <= 1018 ? 'normal' : p <= 1025 ? 'eher hoch' : 'hoher Druck');
 
@@ -922,18 +929,25 @@ function renderWxSheet() {
     tiles.push(tile('UV-Index', `${v} <small>${uvLevel(v)}</small>`, max != null ? `heute max. ${max}` : '', `${v}, ${uvLevel(v)}`));
   }
 
-  // Luftfeuchtigkeit
+  // Luftfeuchtigkeit, darunter der Taupunkt (DWD-Station über Bright Sky) mit Einordnung, wie sich die Luft anfühlt
   const rh = w.relative_humidity;
-  tiles.push(typeof rh === 'number'
-    ? tile('Luftfeuchtigkeit', `${Math.round(rh)} %`, '', `${Math.round(rh)} Prozent`)
-    : tile('Luftfeuchtigkeit', '–'));
-
-  // Taupunkt (DWD-Station über Bright Sky) mit Einordnung, wie sich die Luft anfühlt
   const dp = w.dew_point;
-  if (typeof dp === 'number') {
-    const v = Math.round(dp);
-    tiles.push(tile('Taupunkt', `${v}°`, dewFeel(dp), `${v} Grad`));
-  } else tiles.push(tile('Taupunkt', '–'));
+  // Einordnung nur bei schwüler Luft: „trockene Luft“ neben z. B. 85 % im Winter würde verwirren
+  const sdeg = (v) => `${v < 0 ? '−' : ''}${Math.abs(v)}°`; // echtes Minuszeichen, kein Bindestrich
+  const dpNote = typeof dp === 'number' ? `Taupunkt ${sdeg(Math.round(dp))}${dp >= 16 ? ` · ${dewFeel(dp)}` : ''}` : '';
+  tiles.push(typeof rh === 'number'
+    ? tile('Luftfeuchtigkeit', `${Math.round(rh)} %`, dpNote, `${Math.round(rh)} Prozent`)
+    : tile('Luftfeuchtigkeit', '–', dpNote));
+
+  // Gefühlte Temperatur aus Temperatur, Luftfeuchte und Wind (Formel nach Steadman, ohne Sonnenstrahlung)
+  const feels = apparentTemp(S.temp, rh, S.wind?.speed ?? 0);
+  if (feels == null) tiles.push(tile('Gefühlte Temperatur', '–'));
+  else {
+    const v = Math.round(feels), d = feels - S.temp;
+    const note = d <= -1.5 ? ((S.wind?.speed ?? 0) >= 15 ? 'Wind macht es kälter' : 'fühlt sich kälter an')
+      : d >= 1.5 ? (rh >= 60 ? 'Schwüle macht es wärmer' : 'fühlt sich wärmer an') : 'wie gemessen';
+    tiles.push(tile('Gefühlte Temperatur', sdeg(v), note, `${v < 0 ? 'minus ' + -v : v} Grad`));
+  }
 
   // Luftdruck auf Meereshöhe (DWD-Station über Bright Sky)
   const hpa = w.pressure_msl;
@@ -1910,7 +1924,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 90;
+const APP_VERSION = 91;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
