@@ -72,7 +72,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 | | Schritt | Bemerkung |
 |---|---|---|
 | ⬜ | Haptik (`@capacitor/haptics`) z. B. bei Regenbeginn in der Kurve | |
-| ✅ | Haptik in der PWA: kurzer Tick beim Tippen auf die Tab-Leiste (unsichtbares Label über dem Knopf für ein iOS-Schalter-Kontrollkästchen, Android `navigator.vibrate`) | v97; im nativen Build durch `@capacitor/haptics` ersetzen |
+| ✅ | Haptik in der PWA: kurzer Tick beim Tippen auf die Tab-Leiste und den Hell/Dunkel-Knopf (unsichtbares Label über dem Knopf für ein iOS-Schalter-Kontrollkästchen, Android `navigator.vibrate`) | v97; im nativen Build durch `@capacitor/haptics` ersetzen |
 | ⬜ | Pull-to-Refresh | |
 | ⬜ | Banner statt Toast bei wichtigen Fehlern | |
 | ⬜ | Radar-Tab-Icon ggf. durch SF Symbol ersetzen | |
@@ -118,6 +118,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-15 | Haptik auch am Hell/Dunkel-Knopf oben rechts (v98). |
 | 2026-12-15 | Haptik repariert: iOS tickt nur bei echtem Fingertipp auf den Schalter, nicht bei Skript-Klick – jetzt liegt ein unsichtbares Label über jedem Tab-Knopf (v97). |
 | 2026-12-15 | Haptik nur noch an der Tab-Leiste (Jetzt, Radar, Info, Einstellungen), nicht mehr an den Schaltern der Einstellungen (Wunsch des Nutzers) (v96). |
 | 2026-12-15 | Haptisches Feedback beim Umlegen der Schalter in den Einstellungen (v95). |

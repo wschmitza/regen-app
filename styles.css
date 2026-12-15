@@ -135,7 +135,7 @@ body.on-radar .loc { background: var(--material); backdrop-filter: blur(20px); -
    auf beiden Seiten exakt an derselben Stelle bleiben wie auf „Jetzt“. */
 body.on-radar .loc { padding: 6px 12px; margin-left: -12px; border-radius: 999px; }
 /* Hell/Dunkel oben rechts: runde Tippfläche 44 pt, Symbol bleibt bündig am rechten Rand wie der Ortsname links */
-.top .theme-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -10px 0 auto; border-radius: 999px; color: var(--label-2); }
+.top .theme-btn { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -10px 0 auto; border-radius: 999px; color: var(--label-2); }
 .top .theme-btn:active { background: var(--fill-2); }
 .top .theme-btn svg { display: block; transition: transform 0.35s ease; }
 :root[data-scheme='dark'] .top .theme-btn svg { transform: rotate(180deg); }
@@ -504,7 +504,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
   transition: color 0.2s;
 }
 .tabs button svg { display: block; }
-/* Unsichtbare Tippfläche über jedem Tab-Knopf für den Haptik-Tick (siehe setupTabHaptics in app.js) */
+/* Unsichtbare Tippfläche über den Tab-Knöpfen und dem Hell/Dunkel-Knopf für den Haptik-Tick (siehe setupTabHaptics in app.js) */
 .haptic-hit { position: absolute; inset: 0; border-radius: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .haptic-hit input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 .tabs button svg .fill { fill: transparent; transition: fill 0.2s; }
