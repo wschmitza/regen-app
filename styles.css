@@ -504,6 +504,9 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
   transition: color 0.2s;
 }
 .tabs button svg { display: block; }
+/* Unsichtbare Tippfläche über jedem Tab-Knopf für den Haptik-Tick (siehe setupTabHaptics in app.js) */
+.haptic-hit { position: absolute; inset: 0; border-radius: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.haptic-hit input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 .tabs button svg .fill { fill: transparent; transition: fill 0.2s; }
 .tabs button.active { color: var(--blue-text); }
 .tabs button.active svg .fill { fill: currentColor; }

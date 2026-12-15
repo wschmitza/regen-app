@@ -1992,7 +1992,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 96;
+const APP_VERSION = 97;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
@@ -2034,26 +2034,29 @@ function measureViewportGap() {
 
 // Haptisches Feedback beim Tippen auf die Tab-Leiste. Safari auf dem iPhone kennt navigator.vibrate nicht;
 // seit iOS 18 gibt aber ein Schalter-Kontrollkästchen (<input type="checkbox" switch>) beim Antippen einen
-// kurzen System-Tick. Dafür wird ein unsichtbares Exemplar kurz eingefügt und per Label angeklickt –
-// in einem offenen Blatt (dialog) dort, weil der Rest der Seite dann inert ist. Android: navigator.vibrate.
-function haptic(near) {
-  if (navigator.vibrate) { navigator.vibrate(10); return; }
-  const label = document.createElement('label');
-  label.setAttribute('aria-hidden', 'true');
-  label.style.display = 'none';
-  const box = document.createElement('input');
-  box.type = 'checkbox';
-  box.setAttribute('switch', '');
-  box.tabIndex = -1;
-  label.append(box);
-  (near?.closest('dialog') || document.body).append(label);
-  label.click();
-  label.remove();
+// kurzen System-Tick – inzwischen nur noch bei einem echten Fingertipp, nicht bei einem per Skript
+// ausgelösten Klick (v95/v96 blieben deshalb stumm). Darum liegt über jedem Tab-Knopf ein unsichtbares
+// Label, das zu einem versteckten Schalter gehört: Der Tipp trifft das Label, Safari schaltet den Schalter
+// um und tickt; der Klick läuft wie gewohnt zum Knopf weiter. Android: navigator.vibrate.
+function setupTabHaptics() {
+  for (const btn of document.querySelectorAll('.tabs button')) {
+    const label = document.createElement('label');
+    label.className = 'haptic-hit';
+    label.setAttribute('aria-hidden', 'true');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.setAttribute('switch', '');
+    box.tabIndex = -1;
+    // Der vom Label ausgelöste Klick auf den Schalter darf den Knopf nicht ein zweites Mal auslösen
+    box.addEventListener('click', (e) => e.stopPropagation());
+    label.append(box);
+    btn.append(label);
+  }
+  if (navigator.vibrate) $('.tabs').addEventListener('click', (e) => { if (e.target.closest('button')) navigator.vibrate(10); });
 }
 
 function init() {
-  // Haptik nur für die vier Knöpfe der Tab-Leiste (Jetzt, Radar, Info, Einstellungen)
-  $('.tabs').addEventListener('click', (e) => { if (e.target.closest('button')) haptic(); }, true);
+  setupTabHaptics();   // Haptik nur für die vier Knöpfe der Tab-Leiste (Jetzt, Radar, Info, Einstellungen)
   measureViewportGap();
   setupTheme();
   setupAnim();
