@@ -1992,7 +1992,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 97;
+const APP_VERSION = 98;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
@@ -2032,14 +2032,14 @@ function measureViewportGap() {
   document.documentElement.style.setProperty('--vgap', `${gap}px`);
 }
 
-// Haptisches Feedback beim Tippen auf die Tab-Leiste. Safari auf dem iPhone kennt navigator.vibrate nicht;
+// Haptisches Feedback beim Tippen auf die Tab-Leiste und den Hell/Dunkel-Knopf oben rechts. Safari auf dem iPhone kennt navigator.vibrate nicht;
 // seit iOS 18 gibt aber ein Schalter-Kontrollkästchen (<input type="checkbox" switch>) beim Antippen einen
 // kurzen System-Tick – inzwischen nur noch bei einem echten Fingertipp, nicht bei einem per Skript
-// ausgelösten Klick (v95/v96 blieben deshalb stumm). Darum liegt über jedem Tab-Knopf ein unsichtbares
+// ausgelösten Klick (v95/v96 blieben deshalb stumm). Darum liegt über jedem dieser Knöpfe ein unsichtbares
 // Label, das zu einem versteckten Schalter gehört: Der Tipp trifft das Label, Safari schaltet den Schalter
 // um und tickt; der Klick läuft wie gewohnt zum Knopf weiter. Android: navigator.vibrate.
 function setupTabHaptics() {
-  for (const btn of document.querySelectorAll('.tabs button')) {
+  for (const btn of document.querySelectorAll('.tabs button, #themeBtn')) {
     const label = document.createElement('label');
     label.className = 'haptic-hit';
     label.setAttribute('aria-hidden', 'true');
@@ -2052,11 +2052,11 @@ function setupTabHaptics() {
     label.append(box);
     btn.append(label);
   }
-  if (navigator.vibrate) $('.tabs').addEventListener('click', (e) => { if (e.target.closest('button')) navigator.vibrate(10); });
+  if (navigator.vibrate) document.addEventListener('click', (e) => { if (e.target.closest('.tabs button, #themeBtn')) navigator.vibrate(10); });
 }
 
 function init() {
-  setupTabHaptics();   // Haptik nur für die vier Knöpfe der Tab-Leiste (Jetzt, Radar, Info, Einstellungen)
+  setupTabHaptics();   // Haptik für die Tab-Leiste (Jetzt, Radar, Info, Einstellungen) und Hell/Dunkel
   measureViewportGap();
   setupTheme();
   setupAnim();
