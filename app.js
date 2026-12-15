@@ -1992,7 +1992,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 95;
+const APP_VERSION = 96;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
@@ -2032,10 +2032,10 @@ function measureViewportGap() {
   document.documentElement.style.setProperty('--vgap', `${gap}px`);
 }
 
-// Haptisches Feedback beim Umlegen eines Schalters. Safari auf dem iPhone kennt navigator.vibrate nicht;
+// Haptisches Feedback beim Tippen auf die Tab-Leiste. Safari auf dem iPhone kennt navigator.vibrate nicht;
 // seit iOS 18 gibt aber ein Schalter-Kontrollkästchen (<input type="checkbox" switch>) beim Antippen einen
 // kurzen System-Tick. Dafür wird ein unsichtbares Exemplar kurz eingefügt und per Label angeklickt –
-// im offenen Blatt (dialog), weil der Rest der Seite dann inert ist. Android: navigator.vibrate.
+// in einem offenen Blatt (dialog) dort, weil der Rest der Seite dann inert ist. Android: navigator.vibrate.
 function haptic(near) {
   if (navigator.vibrate) { navigator.vibrate(10); return; }
   const label = document.createElement('label');
@@ -2052,7 +2052,8 @@ function haptic(near) {
 }
 
 function init() {
-  document.addEventListener('click', (e) => { const sw = e.target.closest?.('[role="switch"]'); if (sw) haptic(sw); }, true);
+  // Haptik nur für die vier Knöpfe der Tab-Leiste (Jetzt, Radar, Info, Einstellungen)
+  $('.tabs').addEventListener('click', (e) => { if (e.target.closest('button')) haptic(); }, true);
   measureViewportGap();
   setupTheme();
   setupAnim();
