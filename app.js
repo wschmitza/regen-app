@@ -1992,7 +1992,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 94;
+const APP_VERSION = 95;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
@@ -2032,7 +2032,27 @@ function measureViewportGap() {
   document.documentElement.style.setProperty('--vgap', `${gap}px`);
 }
 
+// Haptisches Feedback beim Umlegen eines Schalters. Safari auf dem iPhone kennt navigator.vibrate nicht;
+// seit iOS 18 gibt aber ein Schalter-Kontrollkästchen (<input type="checkbox" switch>) beim Antippen einen
+// kurzen System-Tick. Dafür wird ein unsichtbares Exemplar kurz eingefügt und per Label angeklickt –
+// im offenen Blatt (dialog), weil der Rest der Seite dann inert ist. Android: navigator.vibrate.
+function haptic(near) {
+  if (navigator.vibrate) { navigator.vibrate(10); return; }
+  const label = document.createElement('label');
+  label.setAttribute('aria-hidden', 'true');
+  label.style.display = 'none';
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.setAttribute('switch', '');
+  box.tabIndex = -1;
+  label.append(box);
+  (near?.closest('dialog') || document.body).append(label);
+  label.click();
+  label.remove();
+}
+
 function init() {
+  document.addEventListener('click', (e) => { const sw = e.target.closest?.('[role="switch"]'); if (sw) haptic(sw); }, true);
   measureViewportGap();
   setupTheme();
   setupAnim();

@@ -72,6 +72,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 | | Schritt | Bemerkung |
 |---|---|---|
 | ⬜ | Haptik (`@capacitor/haptics`) z. B. bei Regenbeginn in der Kurve | |
+| ✅ | Haptik in der PWA: kurzer Tick beim Umlegen der Schalter (iOS-18-Schalter-Kontrollkästchen, Android `navigator.vibrate`) | v95; im nativen Build durch `@capacitor/haptics` ersetzen |
 | ⬜ | Pull-to-Refresh | |
 | ⬜ | Banner statt Toast bei wichtigen Fehlern | |
 | ⬜ | Radar-Tab-Icon ggf. durch SF Symbol ersetzen | |
@@ -117,6 +118,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-15 | Haptisches Feedback beim Umlegen der Schalter in den Einstellungen (v95). |
 | 2026-12-14 | Luftqualität: Skala in sechs gleich breiten Stufen, „Gut“ beginnt bei 6 % – der Punkt klebt nicht mehr am linken Rand (v94). |
 | 2026-12-14 | Infofenster: Pollenflug direkt unter der Luftqualität, danach Sonne und Mond (v93). |
 | 2026-12-14 | Infofenster: lange Kachel „Luftqualität“ (Europäischer Luftqualitätsindex, CAMS über Open-Meteo) mit Farbskala, Vergleich zu gestern und maßgeblichem Schadstoff ab „Mäßig“ (v92). Fällt unter R3. |
