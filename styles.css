@@ -71,6 +71,14 @@ html { font-size: 17px; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
+/* iOS, Home-Bildschirm-App mit black-translucent: Hochkant startet die App um die Statusleistenhöhe zu kurz
+   (z. B. 793 statt 852 pt), den Rest unten malt iOS in der html-Hintergrundfarbe – kein Element kann dort zeichnen.
+   Ist die Wurzel 100vh (volle Bildschirmhöhe) hoch, vergrößert iOS die App binnen ~1 s auf den ganzen Bildschirm.
+   Nur im installierten Modus: im Safari-Tab wäre 100vh höher als der sichtbare Bereich.
+   Quelle: github.com/LivingSparks10/ios-pwa-status-bar-gap */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html, body { height: 100vh; }
+}
 body {
   margin: 0;
   background: var(--bg);
