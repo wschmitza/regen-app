@@ -32,12 +32,7 @@
   --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Helvetica Neue', Arial, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
-  /* iOS 26 (Home-Bildschirm-App): Die Bildfläche endet schon über dem Home-Balken, der Sicherheitsabstand
-     wäre doppelt. --vgap (per JS gemessen, sonst 0) wird abgezogen; ohne den Fehler bleibt alles wie gehabt. */
-  --safe-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--vgap, 0px)));
-  /* Für Inhalte in <main>: <main> und der Regen reichen um --vgap über die Bildfläche hinaus bis an den
-     Bildschirmrand (wie bei den übrigen PWAs mit 100dvh), damit unten kein leerer Streifen bleibt. */
-  --safe-bottom-main: calc(var(--safe-bottom) + var(--vgap, 0px));
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   color-scheme: light;
@@ -96,9 +91,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* Regen an der Scheibe (window-rain.js) */
 .pane {
   position: fixed;
-  inset: 0 0 auto 0;
+  inset: 0;
   width: 100%;
-  height: calc(100% + var(--vgap, 0px));  /* bis an den Bildschirmrand, s. --safe-bottom-main */
+  height: 100%;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.8s ease;
@@ -154,14 +149,14 @@ body.on-radar .loc { padding: 6px 12px; margin-left: -12px; border-radius: 999px
 /* Radar: als Glaskapsel wie der Ortsname, damit es auf der Karte lesbar bleibt */
 body.on-radar .top .theme-btn { background: var(--material); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: var(--label); }
 
-main { position: fixed; inset: 0 0 auto 0; height: calc(100% + var(--vgap, 0px)); }  /* bis an den Bildschirmrand */
+main { position: fixed; inset: 0; }
 .view { position: absolute; inset: 0; display: none; }
 .view.active { display: flex; }
 
 /* --- Jetzt ---------------------------------------------------------------- */
 #view-now {
   flex-direction: column;
-  padding: calc(var(--safe-top) + 70px) calc(var(--safe-right) + 20px) calc(var(--safe-bottom-main) + 84px) calc(var(--safe-left) + 20px);
+  padding: calc(var(--safe-top) + 70px) calc(var(--safe-right) + 20px) calc(var(--safe-bottom) + 84px) calc(var(--safe-left) + 20px);
   max-width: 600px;
   margin: 0 auto;
   /* Passt bei sehr großer Schrift nicht alles auf den Bildschirm, scrollt der Inhalt
@@ -176,7 +171,7 @@ main { position: fixed; inset: 0 0 auto 0; height: calc(100% + var(--vgap, 0px))
 #view-now { touch-action: pan-y; }
 #view-now.swipe-anim > * { transition: translate 0.2s ease; }
 #view-now.swipe-anim { transition: opacity 0.2s ease; }
-body.has-pages #view-now { padding-bottom: calc(var(--safe-bottom-main) + 104px); }
+body.has-pages #view-now { padding-bottom: calc(var(--safe-bottom) + 104px); }
 /* Seitenpunkte über der unteren Leiste (nur auf „Jetzt“) */
 .page-dots { position: fixed; z-index: 29; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-bottom) + 72px); display: flex; align-items: center; }
 .page-dots[hidden], body.on-radar .page-dots { display: none; }
@@ -369,7 +364,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
   background: transparent !important;
   color: var(--label-2) !important;
   font-size: 9px;
-  margin-bottom: calc(var(--safe-bottom-main) + 188px) !important;
+  margin-bottom: calc(var(--safe-bottom) + 188px) !important;
 }
 .leaflet-control-attribution a { color: inherit !important; }
 .radar-layer { image-rendering: auto; transition: none; }
@@ -401,7 +396,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
   z-index: 1000;
   -webkit-transform: translateZ(0);
   right: 16px;
-  bottom: calc(var(--safe-bottom-main) + 192px);
+  bottom: calc(var(--safe-bottom) + 192px);
   width: 46px;
   height: 46px;
   display: grid;
@@ -419,7 +414,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
   -webkit-transform: translateZ(0);
   left: 16px;
   right: 16px;
-  bottom: calc(var(--safe-bottom-main) + 100px);
+  bottom: calc(var(--safe-bottom) + 100px);
   display: flex;
   align-items: flex-start;   /* Play-Button sitzt auf der Höhe der Zeitschiene, nicht in der Mitte der ganzen Leiste */
   gap: 14px;
@@ -770,7 +765,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
     grid-template-rows: 1fr auto auto auto 1fr;
     column-gap: 32px;
     max-width: 980px;
-    padding: calc(var(--safe-top) + 66px) calc(var(--safe-right) + 20px) calc(var(--safe-bottom-main) + 72px) calc(var(--safe-left) + 20px);
+    padding: calc(var(--safe-top) + 66px) calc(var(--safe-right) + 20px) calc(var(--safe-bottom) + 72px) calc(var(--safe-left) + 20px);
   }
   #view-now::before, #view-now::after { display: none; }
   .tabs button { height: 44px; }

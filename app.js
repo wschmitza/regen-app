@@ -1314,7 +1314,6 @@ function openSheet() {
   // Bisher gewählten Suchort einmalig übernehmen, damit „Zuletzt verwendet“ nicht leer startet
   if (S.loc && !S.loc.gps && !store.get('recentPlaces', []).length) rememberPlace({ lat: S.loc.lat, lon: S.loc.lon, name: S.loc.name });
   renderPlaces();
-  showLayoutDiag();
   if (!d.open) d.showModal();
 }
 
@@ -1993,7 +1992,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 101;
+const APP_VERSION = 102;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
@@ -2019,20 +2018,6 @@ function setupTheme() {
   });
 }
 
-// iOS 26, Home-Bildschirm-App: Die Bildfläche endet teils vor dem unteren Bildschirmrand; der fehlende
-// Streifen liegt schon über dem Home-Balken. Seine Höhe wird vom unteren Sicherheitsabstand abgezogen
-// (CSS --vgap), damit die Tab-Leiste bis an den nutzbaren Rand rückt. Ohne den Fehler: 0, nichts ändert sich.
-function measureViewportGap() {
-  let gap = 0;
-  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-  if (standalone && innerHeight >= innerWidth) {
-    const screenH = Math.max(screen.width, screen.height);
-    gap = Math.round(screenH - document.documentElement.clientHeight);
-    if (gap < 8 || gap > 120) gap = 0;   // unplausibel → nichts verändern
-  }
-  document.documentElement.style.setProperty('--vgap', `${gap}px`);
-}
-
 // Haptisches Feedback beim Tippen auf die Tab-Leiste und den Hell/Dunkel-Knopf oben rechts. Safari auf dem iPhone kennt navigator.vibrate nicht;
 // seit iOS 18 gibt aber ein Schalter-Kontrollkästchen (<input type="checkbox" switch>) beim Antippen einen
 // kurzen System-Tick – inzwischen nur noch bei einem echten Fingertipp, nicht bei einem per Skript
@@ -2056,23 +2041,8 @@ function setupTabHaptics() {
   if (navigator.vibrate) document.addEventListener('click', (e) => { if (e.target.closest('.tabs button, #themeBtn')) navigator.vibrate(10); });
 }
 
-// Vorübergehend: Messwerte zum Streifen über dem Home-Balken (in den Einstellungen unter der Version)
-function showLayoutDiag() {
-  const el = $('#layoutDiag'); if (!el) return;
-  const probe = document.createElement('div');
-  probe.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom,0px);pointer-events:none;visibility:hidden';
-  document.body.append(probe);
-  const env = Math.round(probe.getBoundingClientRect().height); probe.remove();
-  const de = document.documentElement, r = (sel) => Math.round(document.querySelector(sel)?.getBoundingClientRect().bottom ?? -1);
-  const sa = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-  el.textContent = `Messung: Bildschirm ${screen.width}×${screen.height} · inner ${innerWidth}×${innerHeight} · client ${de.clientHeight}`
-    + ` · visual ${Math.round(visualViewport?.height ?? -1)} · safe unten ${env} · vgap ${getComputedStyle(de).getPropertyValue('--vgap').trim() || '–'}`
-    + ` · main bis ${r('main')} · Tabs bis ${r('.tabs')} · standalone ${sa ? 'ja' : 'nein'}`;
-}
-
 function init() {
   setupTabHaptics();   // Haptik für die Tab-Leiste (Jetzt, Radar, Info, Einstellungen) und Hell/Dunkel
-  measureViewportGap();
   setupTheme();
   setupAnim();
   setupChartScrub();
@@ -2109,7 +2079,7 @@ function init() {
     else renderNow();
   });
   let rz;
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { measureViewportGap(); renderChart(); fitHero(); if (map) map.invalidateSize(); }, 120); });
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { renderChart(); fitHero(); if (map) map.invalidateSize(); }, 120); });
   document.fonts?.ready.then(fitHero);
 }
 
