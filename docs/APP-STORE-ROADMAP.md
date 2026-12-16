@@ -48,7 +48,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 | ⬜ | CORS der Datendienste mit Herkunft `capacitor://localhost` testen | Bright Sky, Open-Meteo, BigDataCloud, OSM-Kacheln |
 | ⬜ | Ortssuche nativ über Apple MapKit (`MKLocalSearch`) statt Open-Meteo-Geocoding | Kostenlos, kein Schlüssel; beseitigt R3 für die Ortssuche. In der PWA bleibt Open-Meteo |
 | ⬜ | Ortsname nativ über Apple (`CLGeocoder`) statt BigDataCloud | Kostenlos; erspart die Prüfung der BigDataCloud-Bedingungen (R6) |
-| ⬜ | Layout unten im nativen Build prüfen | Die PWA unter iOS 26 verliert unten Platz (WebKit-Fehler im Vollbildmodus); nativ entfällt das. Der Graph wächst automatisch mit (150–320 px, Windrose max. 230 px) – ggf. Obergrenzen und Abstand zur Tab-Leiste nachjustieren |
+| ⬜ | Layout unten im nativen Build prüfen | Die PWA startete hochkant um die Statusleistenhöhe zu kurz (black-translucent); seit v101 behoben durch `html, body { height: 100vh }` im installierten Modus. Nativ prüfen, ob Tab-Leiste und Graph gleich sitzen. Der Graph wächst automatisch mit (150–320 px, Windrose max. 230 px) – ggf. Obergrenzen und Abstand zur Tab-Leiste nachjustieren |
 
 ### 3.2 Gerätefunktionen
 | | Schritt | Bemerkung |
