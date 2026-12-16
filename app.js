@@ -1314,6 +1314,7 @@ function openSheet() {
   // Bisher gewählten Suchort einmalig übernehmen, damit „Zuletzt verwendet“ nicht leer startet
   if (S.loc && !S.loc.gps && !store.get('recentPlaces', []).length) rememberPlace({ lat: S.loc.lat, lon: S.loc.lon, name: S.loc.name });
   renderPlaces();
+  showLayoutDiag();
   if (!d.open) d.showModal();
 }
 
@@ -1992,7 +1993,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 99;
+const APP_VERSION = 100;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
@@ -2053,6 +2054,20 @@ function setupTabHaptics() {
     btn.append(label);
   }
   if (navigator.vibrate) document.addEventListener('click', (e) => { if (e.target.closest('.tabs button, #themeBtn')) navigator.vibrate(10); });
+}
+
+// Vorübergehend: Messwerte zum Streifen über dem Home-Balken (in den Einstellungen unter der Version)
+function showLayoutDiag() {
+  const el = $('#layoutDiag'); if (!el) return;
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom,0px);pointer-events:none;visibility:hidden';
+  document.body.append(probe);
+  const env = Math.round(probe.getBoundingClientRect().height); probe.remove();
+  const de = document.documentElement, r = (sel) => Math.round(document.querySelector(sel)?.getBoundingClientRect().bottom ?? -1);
+  const sa = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  el.textContent = `Messung: Bildschirm ${screen.width}×${screen.height} · inner ${innerWidth}×${innerHeight} · client ${de.clientHeight}`
+    + ` · visual ${Math.round(visualViewport?.height ?? -1)} · safe unten ${env} · vgap ${getComputedStyle(de).getPropertyValue('--vgap').trim() || '–'}`
+    + ` · main bis ${r('main')} · Tabs bis ${r('.tabs')} · standalone ${sa ? 'ja' : 'nein'}`;
 }
 
 function init() {
