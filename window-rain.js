@@ -117,7 +117,9 @@ function setup() {
 
 function resize() {
   dpr = Math.min(2, devicePixelRatio || 1);
-  W = innerWidth; H = innerHeight;
+  // Die Regen-Ebene reicht um --vgap (iOS-26-Streifen über dem Home-Balken) bis an den Bildschirmrand
+  const vgap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vgap')) || 0;
+  W = innerWidth; H = innerHeight + vgap;
   for (const c of [canvas, micro]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
