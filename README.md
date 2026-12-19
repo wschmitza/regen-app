@@ -49,7 +49,7 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 - Einstellung „Windrose nach Norden ausrichten“ (Standard aus): Die Rose dreht sich mit dem Kompass des iPhones, N zeigt nach Norden und der Pfeil in die echte Windrichtung. Braucht die Freigabe „Bewegung und Ausrichtung“; magnetisch Nord, Genauigkeit des iPhone-Kompasses (oft ±5–15°).
 
 ## Einstellungen
-Vollbild-Seite hinter dem Zahnrad in der unteren Leiste: Ort (GPS oder Suche; darunter Favoriten per Stern, max. 10, und die 3 zuletzt verwendeten Orte, nur auf dem Gerät gespeichert), Regen-Alarm, Sprüche ein/aus (Standard: an), Regenanimation, Windrose nach Norden ausrichten sowie „Datenschutz & Impressum“ (Kurzhinweise, darunter die ausführliche Datenschutzerklärung und das Impressum als eigene Blätter) und Datenquellen. Name, Anschrift und Kontakt sind dort noch als markierte Platzhalter (`<mark class="ph">` in `index.html`) eingetragen und vor einer Veröffentlichung im Store auszufüllen.
+Vollbild-Seite hinter dem Zahnrad in der unteren Leiste: Ort (GPS oder Suche; darunter Favoriten per Stern, max. 10, und die 3 zuletzt verwendeten Orte, nur auf dem Gerät gespeichert), Regen-Alarm, Sprüche ein/aus (Standard: an), Regenanimation, Windrose nach Norden ausrichten sowie „Datenschutz & Impressum“ (Kurzhinweise, darunter die ausführliche Datenschutzerklärung und das Impressum als eigene Blätter) und Datenquellen. Die Angaben des Verantwortlichen stehen in `index.html` in beiden Blättern.
 
 ## Regenanimation
 - Bei Regen erscheinen Tropfen auf einer Glasscheibe, die haften, zusammenlaufen und mit Spur abperlen. Anzahl und Größe folgen der aktuellen Regenintensität (mm/h). Code: `window-rain.js` (Canvas 2D, keine externen Bibliotheken).
