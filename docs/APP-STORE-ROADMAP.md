@@ -31,7 +31,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 |---|---|---|
 | E1 | **Apple Developer Program** (99 USD/Jahr) | Als Privatperson oder als Organisation (D-U-N-S-Nummer nötig). Der gewählte Name erscheint im Store als Anbieter. |
 | E2 | **Bundle-ID** | Endgültig, nach dem ersten Upload nicht mehr änderbar. Vorschlag: `io.github.wschmitza.regenzeit` oder eine eigene Domain. |
-| E3 | **Datenschutz-URL** | Pflicht für TestFlight (externe Tester) und App Store. Naheliegend: `datenschutz.html` auf GitHub Pages. |
+| E3 | **Datenschutz-URL** | Pflicht für TestFlight (externe Tester) und App Store. Naheliegend: `datenschutz.html` auf GitHub Pages. ⚠️ Seit 2026-12-19 ist das Repo privat; GitHub Pages ist damit abgeschaltet (privat nur mit GitHub Pro o. ä.). Entweder Repo wieder öffentlich, GitHub Pro, oder anderer Host (z. B. Cloudflare Pages). |
 | E4 | **Händlerstatus nach EU-DSA** | Apple fragt beim Veröffentlichen in der EU ab, ob der Anbieter „Trader“ ist. Wenn ja: Anschrift, Telefon, E-Mail werden im Store öffentlich angezeigt. |
 | E5 | **Preis / Monetarisierung** | Ziel des Nutzers: kommerzielle Nutzung. Kaufpreis, Abo oder Werbung machen Open-Meteo kostenpflichtig (siehe R3); kostenlos ohne Werbung, ggf. mit Spende, wäre dort kostenfrei. |
 | E6 | **Name im Store** | „Regenzeit“ auf Verfügbarkeit im App Store prüfen; Untertitel z. B. „Regen auf die Minute“. |
@@ -85,12 +85,12 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | | Punkt | Bemerkung |
 |---|---|---|
-| 🔄 | **Datenschutzerklärung** (ausführlich, DSGVO) | In der App unter Einstellungen → Datenschutz & Impressum (v104), aus den tatsächlichen Datenflüssen im Code. Offen: Platzhalter für Verantwortlichen ausfüllen; BigDataCloud (Australien, kein Angemessenheitsbeschluss) ersetzen oder Übermittlung absichern (siehe R6); eigene `datenschutz.html` als Datenschutz-URL (E3); im nativen Build an Apple-Dienste anpassen |
+| 🔄 | **Datenschutzerklärung** (ausführlich, DSGVO) | In der App unter Einstellungen → Datenschutz & Impressum (v104), aus den tatsächlichen Datenflüssen im Code. Verantwortlicher eingetragen (v105). Offen: BigDataCloud (Australien, kein Angemessenheitsbeschluss) ersetzen oder Übermittlung absichern (siehe R6); eigene `datenschutz.html` als Datenschutz-URL (E3); im nativen Build an Apple-Dienste anpassen |
 | ⬜ | **App-Datenschutzangaben** in App Store Connect („Nutzungsetikett“) | Voraussichtlich: Standort (ungefähr), nicht mit Identität verknüpft, kein Tracking |
 | ⬜ | **Quellenangaben / Lizenzen** in der App | DWD (Nennung der Quelle), © OpenStreetMap-Mitwirkende, Bright Sky, Open-Meteo, Copernicus Atmosphere Monitoring Service (Luftqualität), Leaflet (BSD-2) |
 | ⬜ | **Altersfreigabe**: Fragebogen in App Store Connect | Erwartet: 4+ |
 | ⬜ | **Kontakt / Support-URL** | Pflichtfeld im Store |
-| 🔄 | Impressum (§ 5 DDG) | Gerüst in der App (v104), Name/Anschrift/Kontakt noch als markierte Platzhalter. Ob Pflicht besteht, hängt von E4/E5 ab |
+| ✅ | Impressum (§ 5 DDG) | In der App mit Name, Anschrift und E-Mail (v105) |
 
 ## 5. Risiken ⚠️
 
@@ -118,6 +118,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-19 | Impressum und Datenschutzerklärung: Angaben des Verantwortlichen eingetragen, Platzhalter entfernt (v105). Repo auf privat gesetzt → GitHub Pages aus (siehe E3). |
 | 2026-12-19 | Einstellungen: Abschnitt „Datenschutz & Impressum“ mit ausführlicher Datenschutzerklärung und Impressum als eigene Blätter; Platzhalter für Name/Anschrift markiert (v104). |
 | 2026-12-15 | Haptik auch am Hell/Dunkel-Knopf oben rechts (v98). |
 | 2026-12-15 | Haptik repariert: iOS tickt nur bei echtem Fingertipp auf den Schalter, nicht bei Skript-Klick – jetzt liegt ein unsichtbares Label über jedem Tab-Knopf (v97). |
