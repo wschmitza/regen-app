@@ -204,11 +204,15 @@
         </div>
       </div>
 
-      <h3 class="group-title">Datenschutz</h3>
+      <h3 class="group-title">Datenschutz &amp; Impressum</h3>
       <div class="group text">
         <p>Dein GPS-Standort wird auf dem Gerät auf etwa 1 km gerundet, bevor er an Wetter-, Ortsnamen- oder Push-Dienste geht. Die genaue Position bleibt auf dem Gerät und setzt nur den Punkt auf der Karte.</p>
         <p>Einstellungen, der gewählte Ort, Favoriten und zuletzt verwendete Orte werden nur auf diesem Gerät gespeichert. Es gibt kein Konto und keine Analyse- oder Werbedienste.</p>
         <p>Für den Regen-Alarm speichert der Push-Dienst den gerundeten Ort samt Ortsnamen und die Push-Adresse des Geräts – bis der Alarm ausgeschaltet wird oder die Push-Adresse ungültig ist.</p>
+      </div>
+      <div class="group legal-links">
+        <button type="button" class="row nav" id="privacyBtn">Datenschutzerklärung<svg class="chev" viewBox="0 0 8 14" width="8" height="14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="row nav" id="imprintBtn">Impressum<svg class="chev" viewBox="0 0 8 14" width="8" height="14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
 
       <h3 class="group-title">Datenquellen</h3>
@@ -221,6 +225,95 @@
       </div>
       <p class="group-note app-version" id="appVersion"></p>
     </form>
+  </dialog>
+
+  <!-- Datenschutzerklärung und Impressum: eigene Blätter über den Einstellungen („Fertig“ führt zurück).
+       Platzhalter (<mark class="ph">) vor der Veröffentlichung im Store durch echte Angaben ersetzen. -->
+  <dialog id="privacySheet" class="sheet legal" aria-labelledby="privacyTitle">
+    <div class="sheet-inner">
+      <div class="sheet-bar">
+        <span class="grabber" aria-hidden="true"></span>
+        <button type="button" class="done">Fertig</button>
+      </div>
+      <h2 id="privacyTitle" tabindex="-1">Datenschutz&shy;erklärung</h2>
+      <p class="legal-date">Stand: 19. Dezember 2026</p>
+
+      <div class="group text">
+        <h3>1. Verantwortlicher</h3>
+        <p><mark class="ph">[Vorname Nachname]</mark><br><mark class="ph">[Straße Hausnummer]</mark><br><mark class="ph">[PLZ Ort]</mark><br>E-Mail: <mark class="ph">[E-Mail-Adresse]</mark></p>
+
+        <h3>2. Das Wichtigste in Kürze</h3>
+        <ul>
+          <li>Kein Konto, keine Cookies, keine Analyse-, Tracking- oder Werbedienste.</li>
+          <li>Dein GPS-Standort wird auf dem Gerät auf 0,01° (etwa 1 km) gerundet, bevor er das Gerät verlässt. Die genaue Position bleibt auf dem Gerät.</li>
+          <li>Die App ruft Wetter-, Karten- und Ortsdaten direkt bei den unten genannten Diensten ab. Diese erhalten dabei technisch bedingt deine IP-Adresse.</li>
+          <li>Auf dem Regenzeit-Server wird nur gespeichert, was der Regen-Alarm braucht, und nur solange er eingeschaltet ist.</li>
+        </ul>
+
+        <h3>3. Bereitstellung der App</h3>
+        <p>Die App wird über GitHub Pages ausgeliefert (GitHub, Inc., San Francisco, USA). Beim Abruf verarbeitet GitHub deine IP-Adresse und technische Zugriffsdaten (z. B. Zeitpunkt, abgerufene Datei, Browserkennung) und protokolliert die IP-Adresse aus Sicherheitsgründen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sichere und zuverlässige Bereitstellung). GitHub ist unter dem EU-US Data Privacy Framework zertifiziert (Angemessenheitsbeschluss, Art. 45 DSGVO).</p>
+
+        <h3>4. Standort</h3>
+        <p>Die App fragt deinen Standort nur ab, wenn du es in iOS bzw. im Browser erlaubst (Einwilligung, Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Die genaue Position dient nur dem Punkt auf der Radarkarte; an die Dienste in Abschnitt 5 bis 8 geht nur der gerundete Wert. Die Freigabe kannst du jederzeit in den iPhone-Einstellungen unter „Datenschutz &amp; Sicherheit → Ortungsdienste“ widerrufen. Ohne Freigabe wählst du den Ort über die Suche.</p>
+
+        <h3>5. Wetter- und Radardaten</h3>
+        <p><b>Bright Sky</b> (brightsky.dev, Jakob de Maeyer): Regenradar, aktuelles Wetter, Vorhersage und amtliche Unwetterwarnungen aus offenen Daten des Deutschen Wetterdienstes. Übermittelt werden die Koordinaten des angezeigten Orts und deine IP-Adresse.</p>
+        <p><b>Open-Meteo</b> (Schweiz): UV-Index, Luftqualität und Ortssuche. Übermittelt werden die Koordinaten des angezeigten Orts bzw. dein Suchbegriff sowie deine IP-Adresse. Für die Schweiz besteht ein Angemessenheitsbeschluss der EU-Kommission.</p>
+        <p><b>Pollenflug</b>: Die Pollendatei des DWD wird über den Regenzeit-Server (Cloudflare, siehe Abschnitt 8) abgerufen, ohne Standortangabe. Cloudflare erhält dabei deine IP-Adresse.</p>
+        <p>Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt darin, dir die aufgerufenen Wetterfunktionen anzuzeigen.</p>
+
+        <h3>6. Ortsname</h3>
+        <p>Den Namen deines Standorts ermittelt <b>BigDataCloud</b> (BigDataCloud Pty Ltd, Adelaide, Australien). Übermittelt werden die gerundeten Koordinaten und deine IP-Adresse. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Für Australien besteht kein Angemessenheitsbeschluss der EU-Kommission.</p>
+
+        <h3>7. Karte</h3>
+        <p>Die Radarkarte lädt Kartenbilder von <b>OpenStreetMap</b> (OpenStreetMap Foundation, Vereinigtes Königreich). Übermittelt werden deine IP-Adresse, der angezeigte Kartenausschnitt und die Browserkennung. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Für das Vereinigte Königreich besteht ein Angemessenheitsbeschluss der EU-Kommission.</p>
+
+        <h3>8. Regen-Alarm</h3>
+        <p>Nur wenn du den Regen-Alarm einschaltest und Mitteilungen erlaubst (Einwilligung, Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Dann speichert der Regenzeit-Server (Cloudflare Workers, Cloudflare, Inc., USA) die Push-Adresse deines Geräts, den gerundeten Ort samt Ortsnamen, die Vorwarnzeit und den Zeitpunkt der letzten Änderung bzw. Mitteilung. Der Server fragt für diesen Ort alle 5 Minuten das Radar bei Bright Sky ab.</p>
+        <p>Die Mitteilung wird verschlüsselt über den Push-Dienst deines Geräteherstellers zugestellt (auf dem iPhone: Apple); dieser kann den Inhalt nicht lesen.</p>
+        <p>Gelöscht wird der Eintrag sofort, wenn du den Alarm ausschaltest, sonst spätestens, wenn der Push-Dienst die Adresse als ungültig meldet. Cloudflare ist unter dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO).</p>
+
+        <h3>9. Speicherung auf dem Gerät</h3>
+        <p>Im lokalen Speicher des Browsers liegen: deine Einstellungen, der gewählte Ort, Favoriten, die zuletzt verwendeten Orte, der letzte GPS-Standort (auch genau), der Zustand des Regen-Alarms und bereits gesehene Warnungen. Dazu kommen die App-Dateien für den Offline-Start. Nichts davon wird übertragen. Rechtsgrundlage: § 25 Abs. 2 Nr. 2 TDDDG (unbedingt erforderlich für die von dir gewünschte Funktion). Löschen kannst du alles, indem du die App vom Home-Bildschirm entfernst bzw. die Websitedaten in Safari löschst.</p>
+
+        <h3>10. Bewegungssensoren</h3>
+        <p>Neigung (Regentropfen) und Kompass (Windrose) werden nur auf Wunsch und nach Freigabe in iOS genutzt und ausschließlich auf dem Gerät verarbeitet.</p>
+
+        <h3>11. Keine Profile</h3>
+        <p>Es gibt kein Tracking, keine Profilbildung und keine automatisierte Entscheidung im Sinne von Art. 22 DSGVO.</p>
+
+        <h3>12. Deine Rechte</h3>
+        <p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f (Art. 21). Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3). Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77), etwa an deinem Wohnort.</p>
+
+        <h3>13. Änderungen</h3>
+        <p>Ändern sich Funktionen oder Dienste der App, wird diese Erklärung angepasst. Es gilt die in der App angezeigte Fassung.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="imprintSheet" class="sheet legal" aria-labelledby="imprintTitle">
+    <div class="sheet-inner">
+      <div class="sheet-bar">
+        <span class="grabber" aria-hidden="true"></span>
+        <button type="button" class="done">Fertig</button>
+      </div>
+      <h2 id="imprintTitle" tabindex="-1">Impressum</h2>
+
+      <h3 class="group-title">Angaben gemäß § 5 DDG</h3>
+      <div class="group text">
+        <p><mark class="ph">[Vorname Nachname]</mark><br><mark class="ph">[Straße Hausnummer]</mark><br><mark class="ph">[PLZ Ort]</mark><br><mark class="ph">[Land]</mark></p>
+      </div>
+
+      <h3 class="group-title">Kontakt</h3>
+      <div class="group text">
+        <p>E-Mail: <mark class="ph">[E-Mail-Adresse]</mark><br>Telefon: <mark class="ph">[Telefonnummer, optional]</mark></p>
+      </div>
+
+      <h3 class="group-title">Wetterdaten</h3>
+      <div class="group text">
+        <p>Radar-, Wetter- und Warndaten: Deutscher Wetterdienst (DWD), abgerufen über Bright Sky. Alle Quellen stehen in den Einstellungen unter „Datenquellen“.</p>
+      </div>
+    </div>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

@@ -1415,6 +1415,18 @@ function setupSheet() {
   const wxHandles = [wx.querySelector('.sheet-bar'), $('#wxTitle'), $('#wxNow')];
   setupSheetGestures(wx, wxHandles);
   setupSheetPull(wx, wxHandles);
+  // Datenschutzerklärung und Impressum: Blatt über den Einstellungen, „Fertig“ führt zurück
+  for (const [btn, id] of [['#privacyBtn', 'privacySheet'], ['#imprintBtn', 'imprintSheet']]) {
+    const d = document.getElementById(id);
+    const handles = [d.querySelector('.sheet-bar'), d.querySelector('h2')];
+    setupSheetGestures(d, handles);
+    setupSheetPull(d, handles);
+    $(btn).addEventListener('click', () => {
+      d.scrollTop = 0;
+      if (!d.open) d.showModal();
+      d.querySelector('h2').focus();
+    });
+  }
   $('#infoBtn').addEventListener('click', openWxSheet);
   $('#setBtn').addEventListener('click', openSheet);
   $('#useGps').addEventListener('click', () => { $('#locSheet').close(); locate({ interactive: true }); });
@@ -1996,7 +2008,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 103;
+const APP_VERSION = 104;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');

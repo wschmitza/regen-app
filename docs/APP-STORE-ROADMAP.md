@@ -3,7 +3,7 @@
 Zentrales Arbeitsdokument für den Weg von der PWA zur nativen iOS-App (TestFlight → App Store).
 Jede Sitzung setzt hier an und hält den Stand aktuell.
 
-**Stand:** 2026-12-08 · **Phase:** Vorbereitung (noch kein nativer Code im Repository)
+**Stand:** 2026-12-19 · **Phase:** Vorbereitung (noch kein nativer Code im Repository)
 
 Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nutzers nötig · ⚠️ Risiko
 
@@ -85,12 +85,12 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | | Punkt | Bemerkung |
 |---|---|---|
-| ⬜ | **Datenschutzerklärung** (ausführlich, DSGVO) | Inhalte: Standort (gerundet), Datendienste als Empfänger, Push-Abo, lokale Speicherung, keine Analyse, kein Tracking |
+| 🔄 | **Datenschutzerklärung** (ausführlich, DSGVO) | In der App unter Einstellungen → Datenschutz & Impressum (v104), aus den tatsächlichen Datenflüssen im Code. Offen: Platzhalter für Verantwortlichen ausfüllen; BigDataCloud (Australien, kein Angemessenheitsbeschluss) ersetzen oder Übermittlung absichern (siehe R6); eigene `datenschutz.html` als Datenschutz-URL (E3); im nativen Build an Apple-Dienste anpassen |
 | ⬜ | **App-Datenschutzangaben** in App Store Connect („Nutzungsetikett“) | Voraussichtlich: Standort (ungefähr), nicht mit Identität verknüpft, kein Tracking |
 | ⬜ | **Quellenangaben / Lizenzen** in der App | DWD (Nennung der Quelle), © OpenStreetMap-Mitwirkende, Bright Sky, Open-Meteo, Copernicus Atmosphere Monitoring Service (Luftqualität), Leaflet (BSD-2) |
 | ⬜ | **Altersfreigabe**: Fragebogen in App Store Connect | Erwartet: 4+ |
 | ⬜ | **Kontakt / Support-URL** | Pflichtfeld im Store |
-| ⬜ | Impressumspflicht prüfen (abhängig von E4/E5) | |
+| 🔄 | Impressum (§ 5 DDG) | Gerüst in der App (v104), Name/Anschrift/Kontakt noch als markierte Platzhalter. Ob Pflicht besteht, hängt von E4/E5 ab |
 
 ## 5. Risiken ⚠️
 
@@ -118,6 +118,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-19 | Einstellungen: Abschnitt „Datenschutz & Impressum“ mit ausführlicher Datenschutzerklärung und Impressum als eigene Blätter; Platzhalter für Name/Anschrift markiert (v104). |
 | 2026-12-15 | Haptik auch am Hell/Dunkel-Knopf oben rechts (v98). |
 | 2026-12-15 | Haptik repariert: iOS tickt nur bei echtem Fingertipp auf den Schalter, nicht bei Skript-Klick – jetzt liegt ein unsichtbares Label über jedem Tab-Knopf (v97). |
 | 2026-12-15 | Haptik nur noch an der Tab-Leiste (Jetzt, Radar, Info, Einstellungen), nicht mehr an den Schaltern der Einstellungen (Wunsch des Nutzers) (v96). |
