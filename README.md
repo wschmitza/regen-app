@@ -18,6 +18,7 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 ## Regen-Alarm
 - **Mit Push-Server** (`push-worker/`, Cloudflare Worker, kostenlos): Warnung ca. 15 Min vor dem Regen, auch bei geschlossener App. Einrichtung: [push-worker/ANLEITUNG.md](push-worker/ANLEITUNG.md), danach die Worker-Adresse in `app.js` bei `PUSH_URL` eintragen.
 - **Ohne Push-Server**: Warnung nur, solange die App geöffnet ist.
+- **Ort des Alarms**: immer der letzte GPS-Standort, auch wenn auf „Jetzt“ gerade ein Favorit oder Suchort angezeigt wird, nach einem Neustart und im Hintergrund (der Push-Server kennt nur diesen Ort). Nur wenn es nie einen GPS-Standort gab, gilt der in den Einstellungen gewählte Ort. Regel: `alarm-ort.js`, Prüfung: `node --test tests/*.test.mjs` (Node 22, keine Abhängigkeiten).
 
 ## Gestaltung
 - Angelehnt an Apples eigene Apps: Systemschrift (SF Pro), iOS-Systemfarben, Hell/Dunkel automatisch, Dynamic Type (Textgröße aus den iPhone-Einstellungen), Uhrzeiten mit Ziffern gleicher Breite.

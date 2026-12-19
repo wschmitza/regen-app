@@ -5,6 +5,7 @@ import {
 import { spruch, ueberschrift } from './sprueche.js';
 import { rainWindow } from './window-rain.js';
 import { pollenFor, LEVEL_TEXT } from './pollen.js';
+import { alarmLocFrom } from './alarm-ort.js';
 import { weatherSymbol, sunTimes, moonTimes, moonPhase, phaseName, moonSvg, moonIllumination, nextFullMoon } from './wetter-symbol.js';
 
 const $ = (s) => document.querySelector(s);
@@ -1112,9 +1113,9 @@ function toggleFav(p) {
   renderPlaces();
   renderDots();
 }
-// Regen-Alarm hängt an einem festen Ort: dem letzten GPS-Standort; ohne GPS an dem in den Einstellungen
-// gewählten Ort. Durchblättern der Favoriten auf „Jetzt“ ändert ihn nie.
-function alarmLoc() { return store.get('gpsLoc', null) || store.get('homeLoc', null) || S.loc; }
+// Regen-Alarm hängt immer am letzten GPS-Standort; nur wenn es nie einen gab, am in den Einstellungen
+// gewählten Ort. Ein angezeigter Favorit oder Suchort wird nie zum Alarm-Ort (Regel und Test: alarm-ort.js).
+function alarmLoc() { return alarmLocFrom({ gpsLoc: store.get('gpsLoc', null), homeLoc: store.get('homeLoc', null), loc: S.loc }); }
 function choosePlace(p) {
   rememberPlace(p);
   store.set('homeLoc', { lat: p.lat, lon: p.lon, name: p.name });
@@ -1268,8 +1269,11 @@ function locate({ interactive = false } = {}) {
       const prev = S.loc;
       const moved = !prev || !prev.gps || Math.hypot(prev.lat - lat, prev.lon - lon) > 0.005;
       const gpsPrev = store.get('gpsLoc', null);
-      if (moved) setLoc({ lat, lon, exact, name: prev?.gps ? prev.name : (gpsPrev?.name || 'Mein Standort'), gps: true });
-      else {
+      if (moved) {
+        const next = { lat, lon, exact, name: prev?.gps ? prev.name : (gpsPrev?.name || 'Mein Standort'), gps: true };
+        store.set('gpsLoc', { ...next }); // vor setLoc, damit dessen pushSync schon den neuen Alarm-Ort meldet
+        setLoc(next);
+      } else {
         S.loc.exact = exact;
         store.set('loc', S.loc);
         meMarker?.setLatLng(markerPos(S.loc));
@@ -1992,7 +1996,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 102;
+const APP_VERSION = 103;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
