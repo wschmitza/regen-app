@@ -807,3 +807,20 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
   :root[data-scheme='dark'] { --material: #1c1c1e; }
   .loc, .set, .top .theme-btn, .tabs, .fab, .radar-ctrl, .radar-time, .toast, .banner { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
+
+/* --- Datenschutz & Impressum ----------------------------------------------- */
+/* Navigationszeilen wie in den iOS-Einstellungen: Text links, Chevron rechts */
+.row.nav { width: 100%; justify-content: space-between; text-align: left; color: var(--text); }
+.row.nav:active { background-color: var(--fill-2); }
+.row.nav .chev { flex: none; color: var(--label-3); }
+.legal-links { margin-top: 12px; }
+.legal-date { margin: 0 0 4px; font-size: 0.88rem; color: var(--label-2); }
+.legal .sheet-bar + h2 { touch-action: none; }
+.legal .group.text { padding: 4px 16px 8px; }
+.legal .group.text h3 { margin: 16px 0 4px; font-size: 1rem; font-weight: 600; }
+.legal .group.text h3:first-child { margin-top: 10px; }
+.legal .group.text ul { margin: 6px 0; padding-left: 1.2em; font-size: 0.88rem; line-height: 1.4; }
+.legal .group.text li { margin: 4px 0; }
+/* Platzhalter: deutlich markiert, damit nichts Unausgefülltes in den Store geht */
+mark.ph { padding: 0 3px; border-radius: 4px; background: rgba(255, 159, 10, 0.22); color: inherit; }
+:root[data-scheme='dark'] mark.ph { background: rgba(255, 159, 10, 0.32); }
