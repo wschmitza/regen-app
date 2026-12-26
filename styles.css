@@ -39,21 +39,22 @@
 }
 
 :root[data-scheme='dark'] {
-  --bg: #000000;
-  --bg-2: #1c1c1e;
-  --label: #ffffff;
-  --label-2: rgba(235, 235, 245, 0.6);
-  --label-3: rgba(235, 235, 245, 0.3);
-  --separator: rgba(84, 84, 88, 0.65);
+  /* Anthrazit statt Schwarz, Text gedämpft statt Reinweiß: Palette der Zeiterfassungs-App (arbeitszeiterfassung-simpel) */
+  --bg: #22252d;
+  --bg-2: #2e323c;            /* Karten und Zeilen, eine Stufe heller */
+  --label: #dde1e8;           /* 11,7:1 auf --bg */
+  --label-2: rgba(221, 225, 232, 0.66);  /* 5,2:1 auf --bg-2 */
+  --label-3: rgba(221, 225, 232, 0.3);
+  --separator: #474d59;
   --fill: rgba(120, 120, 128, 0.36);
   --fill-2: rgba(118, 118, 128, 0.24);
-  --gray-4: #3a3a3c;
+  --gray-4: #474d59;
   --blue: #0a84ff;
-  --blue-text: #0a84ff;
+  --blue-text: #409cff;       /* 4,5:1 auf --bg-2 (systemBlue dunkel hätte nur 3,5:1) */
   --orange: #ff9f0a;
   --green: #30d158;
-  --seg-on: #636366;
-  --material: rgba(28, 28, 30, 0.78);
+  --seg-on: #5b6272;
+  --material: rgba(46, 50, 60, 0.78);
   color-scheme: dark;
 }
 
@@ -571,14 +572,15 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 .grabber { position: absolute; top: 4px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--label-3); }
 #locSheet h2 { touch-action: none; }
 .done { color: var(--blue); font-weight: 600; font-size: 1rem; padding: 10px 4px; }
+:root[data-scheme='dark'] .done { color: var(--blue-text); }
 /* Beim Öffnen bekommt die Überschrift den Fokus (nicht „Fertig“) – kein Fokusrahmen sichtbar */
 .sheet h2:focus { outline: none; }
 .sheet button:focus:not(:focus-visible) { outline: none; }
 .sheet h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 2rem; font-weight: 700; }
 .group-title { margin: 24px 16px 6px; font-size: 0.8rem; font-weight: 400; color: var(--label-2); text-transform: uppercase; letter-spacing: 0.02em; }
 .group { border-radius: 10px; background: var(--bg); overflow: hidden; }
-:root[data-scheme='dark'] .group { background: #1c1c1e; }
-:root[data-scheme='dark'] .sheet { background: #000; }
+:root[data-scheme='dark'] .group { background: var(--bg-2); }
+:root[data-scheme='dark'] .sheet { background: var(--bg); }
 .group-note { margin: 6px 16px 0; font-size: 0.8rem; line-height: 1.35; color: var(--label-2); }
 .app-version { margin: 18px 16px 8px; text-align: center; }
 .row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 16px; font-size: 1rem; }
@@ -622,7 +624,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 .wx-today .hl { color: var(--label-2); font-variant-numeric: tabular-nums; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .tile { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 10px 12px; border-radius: 14px; background: var(--bg); }
-:root[data-scheme='dark'] .tile { background: #1c1c1e; }
+:root[data-scheme='dark'] .tile { background: var(--bg-2); }
 .tile-title { font-size: 0.8rem; font-weight: 500; color: var(--label-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile-value { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
 .tile-value small { font-size: 0.85rem; font-weight: 500; color: var(--label-2); }
@@ -630,7 +632,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 .tile-arrow { display: inline-block; margin-right: 4px; vertical-align: -1px; color: var(--blue-text); }  /* Wind: wohin er weht, wie an der Windrose */
 /* 3-Tage-Vorhersage: drei Spalten in einer Karte unter der aktuellen Lage */
 .days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; padding: 10px 4px; border-radius: 14px; background: var(--bg); }
-:root[data-scheme='dark'] .days { background: #1c1c1e; }
+:root[data-scheme='dark'] .days { background: var(--bg-2); }
 .day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .day + .day { border-left: 0.5px solid var(--separator); }
 .day-name { font-size: 0.8rem; font-weight: 500; color: var(--label-2); }
@@ -644,7 +646,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 /* Unwetterwarnungen: Farbpunkt in den DWD-Warnstufen (gelb, orange, rot, violett) */
 .alerts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .alert { border-radius: 14px; background: var(--bg); padding: 10px 12px; }
-:root[data-scheme='dark'] .alert { background: #1c1c1e; }
+:root[data-scheme='dark'] .alert { background: var(--bg-2); }
 .alert summary { display: flex; align-items: flex-start; gap: 10px; list-style: none; cursor: pointer; min-height: 32px; }
 .alert summary::-webkit-details-marker { display: none; }
 .alert-dot { flex: none; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; background: var(--dwd, #ffd60a); }
@@ -804,7 +806,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 /* Transparenz reduzieren: Glasflächen werden deckend */
 @media (prefers-reduced-transparency: reduce) {
   :root { --material: #f2f2f7; }
-  :root[data-scheme='dark'] { --material: #1c1c1e; }
+  :root[data-scheme='dark'] { --material: #2e323c; }
   .loc, .set, .top .theme-btn, .tabs, .fab, .radar-ctrl, .radar-time, .toast, .banner { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
 
