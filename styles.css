@@ -3,15 +3,15 @@
    Farbe nur als Information: Grundzustand neutral, Blau ausschließlich für Regen. */
 
 :root {
-  /* iOS-Systemfarben, hell */
-  --bg: #e6edf4;              /* Nebelblau statt Reinweiß */
-  --bg-2: #f5f8fb;            /* Karten und Zeilen, eine Stufe heller */
-  --label: #1c242d;           /* 13:1 auf --bg */
+  /* Hell: Creme-Palette, sonst iOS-Systemfarben */
+  --bg: #f3ede1;              /* Creme, warm wie Papier, statt Reinweiß */
+  --bg-2: #fbf8f1;            /* Karten und Zeilen, eine Stufe heller */
+  --label: #2a251d;           /* 13:1 auf --bg */
   /* secondaryLabel: Apples Wert wäre 0.6 (auf Weiß nur 3,4:1). Die HIG verlangen für Text bis 17 pt 4,5:1
-     (accessibility.md › Vision) – daher 0.76 → 4,8:1 auf --bg. */
-  --label-2: rgba(60, 60, 67, 0.76);
-  --label-3: rgba(60, 60, 67, 0.3);  /* tertiaryLabel */
-  --separator: rgba(60, 60, 67, 0.29);
+     (accessibility.md › Vision) – daher 0.78 → 5,1:1 auf --bg. */
+  --label-2: rgba(67, 60, 50, 0.78);
+  --label-3: rgba(67, 60, 50, 0.32);  /* tertiaryLabel */
+  --separator: rgba(67, 60, 50, 0.29);
   --fill: rgba(120, 120, 128, 0.2);  /* systemFill */
   --fill-2: rgba(120, 120, 128, 0.12); /* tertiarySystemFill */
   --gray: #8e8e93;            /* systemGray */
@@ -21,7 +21,7 @@
   --blue-text: #005bc0;       /* Blau für Fließtext-Links: 5,5:1 auf --bg (systemBlue hat nur 3,4:1) */
   --green: #34c759;           /* systemGreen – iOS-Schalter */
   --seg-on: #ffffff;
-  --material: rgba(245, 248, 251, 0.78);
+  --material: rgba(251, 248, 241, 0.78);
 
   --text: var(--label);
   --muted: var(--label-2);
@@ -792,14 +792,14 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 
 /* Kontrast erhöhen (iOS: Einstellungen › Bedienungshilfen › Anzeige & Textgröße) */
 @media (prefers-contrast: more) {
-  :root { --label-2: rgba(60, 60, 67, 0.92); --separator: rgba(60, 60, 67, 0.6); --blue-text: #004fa3; --fill: rgba(120, 120, 128, 0.32); }
+  :root { --label-2: rgba(67, 60, 50, 0.94); --separator: rgba(67, 60, 50, 0.6); --blue-text: #004fa3; --fill: rgba(120, 120, 128, 0.32); }
   :root[data-scheme='dark'] { --label-2: rgba(235, 235, 245, 0.88); --separator: rgba(150, 150, 160, 0.7); --blue-text: #409cff; --fill: rgba(120, 120, 128, 0.5); }
   .chart .guide { stroke-dasharray: none; }
 }
 
 /* Transparenz reduzieren: Glasflächen werden deckend */
 @media (prefers-reduced-transparency: reduce) {
-  :root { --material: #f5f8fb; }
+  :root { --material: #fbf8f1; }
   :root[data-scheme='dark'] { --material: #1f2229; }
   .loc, .set, .top .theme-btn, .tabs, .fab, .radar-ctrl, .radar-time, .toast, .banner { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
