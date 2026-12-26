@@ -4,11 +4,11 @@
 
 :root {
   /* iOS-Systemfarben, hell */
-  --bg: #ffffff;              /* systemBackground */
-  --bg-2: #f2f2f7;            /* secondarySystemBackground */
-  --label: #000000;
-  /* secondaryLabel: Apples Wert wäre 0.6 (3,4:1 auf Weiß). Die HIG verlangen für Text bis 17 pt 4,5:1
-     (accessibility.md › Vision) – daher 0.76 → 5,3:1. Dunkel bleibt bei Apples Wert (6,4:1). */
+  --bg: #e6edf4;              /* Nebelblau statt Reinweiß */
+  --bg-2: #f5f8fb;            /* Karten und Zeilen, eine Stufe heller */
+  --label: #1c242d;           /* 13:1 auf --bg */
+  /* secondaryLabel: Apples Wert wäre 0.6 (auf Weiß nur 3,4:1). Die HIG verlangen für Text bis 17 pt 4,5:1
+     (accessibility.md › Vision) – daher 0.76 → 4,8:1 auf --bg. */
   --label-2: rgba(60, 60, 67, 0.76);
   --label-3: rgba(60, 60, 67, 0.3);  /* tertiaryLabel */
   --separator: rgba(60, 60, 67, 0.29);
@@ -17,11 +17,11 @@
   --gray: #8e8e93;            /* systemGray */
   --gray-4: #d1d1d6;          /* systemGray4 */
   --blue: #007aff;            /* systemBlue – nur für Regen und Bedienelemente */
-  --orange: #e07000;         /* Warnsymbol im Banner: 3,2:1 auf Weiß (systemOrange hat nur 2,2:1) */
-  --blue-text: #0066d6;       /* Blau für Fließtext-Links: 5,4:1 auf Weiß (systemBlue hat nur 4,0:1) */
+  --orange: #cf6700;         /* Warnsymbol im Banner: mind. 3:1 auf --bg-2 (systemOrange hat nur 2:1) */
+  --blue-text: #005bc0;       /* Blau für Fließtext-Links: 5,5:1 auf --bg (systemBlue hat nur 3,4:1) */
   --green: #34c759;           /* systemGreen – iOS-Schalter */
   --seg-on: #ffffff;
-  --material: rgba(255, 255, 255, 0.78);
+  --material: rgba(245, 248, 251, 0.78);
 
   --text: var(--label);
   --muted: var(--label-2);
@@ -547,7 +547,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
   border-radius: 28px 28px 0 0;
   touch-action: pan-y;
   border: 0;
-  background: var(--bg-2);
+  background: var(--bg);
   color: var(--text);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
@@ -571,16 +571,13 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 .sheet-bar { position: relative; display: flex; justify-content: flex-end; min-height: 44px; align-items: center; touch-action: none; }
 .grabber { position: absolute; top: 4px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--label-3); }
 #locSheet h2 { touch-action: none; }
-.done { color: var(--blue); font-weight: 600; font-size: 1rem; padding: 10px 4px; }
-:root[data-scheme='dark'] .done { color: var(--blue-text); }
+.done { color: var(--blue-text); font-weight: 600; font-size: 1rem; padding: 10px 4px; }
 /* Beim Öffnen bekommt die Überschrift den Fokus (nicht „Fertig“) – kein Fokusrahmen sichtbar */
 .sheet h2:focus { outline: none; }
 .sheet button:focus:not(:focus-visible) { outline: none; }
 .sheet h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 2rem; font-weight: 700; }
 .group-title { margin: 24px 16px 6px; font-size: 0.8rem; font-weight: 400; color: var(--label-2); text-transform: uppercase; letter-spacing: 0.02em; }
-.group { border-radius: 10px; background: var(--bg); overflow: hidden; }
-:root[data-scheme='dark'] .group { background: var(--bg-2); }
-:root[data-scheme='dark'] .sheet { background: var(--bg); }
+.group { border-radius: 10px; background: var(--bg-2); overflow: hidden; }
 .group-note { margin: 6px 16px 0; font-size: 0.8rem; line-height: 1.35; color: var(--label-2); }
 .app-version { margin: 18px 16px 8px; text-align: center; }
 .row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 16px; font-size: 1rem; }
@@ -623,16 +620,14 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 .wx-today { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 2px 0 6px; font-size: 1rem; color: var(--label); }
 .wx-today .hl { color: var(--label-2); font-variant-numeric: tabular-nums; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-.tile { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 10px 12px; border-radius: 14px; background: var(--bg); }
-:root[data-scheme='dark'] .tile { background: var(--bg-2); }
+.tile { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 10px 12px; border-radius: 14px; background: var(--bg-2); }
 .tile-title { font-size: 0.8rem; font-weight: 500; color: var(--label-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile-value { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
 .tile-value small { font-size: 0.85rem; font-weight: 500; color: var(--label-2); }
 .tile-note { font-size: 0.8rem; line-height: 1.3; color: var(--label-2); }
 .tile-arrow { display: inline-block; margin-right: 4px; vertical-align: -1px; color: var(--blue-text); }  /* Wind: wohin er weht, wie an der Windrose */
 /* 3-Tage-Vorhersage: drei Spalten in einer Karte unter der aktuellen Lage */
-.days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; padding: 10px 4px; border-radius: 14px; background: var(--bg); }
-:root[data-scheme='dark'] .days { background: var(--bg-2); }
+.days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; padding: 10px 4px; border-radius: 14px; background: var(--bg-2); }
 .day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .day + .day { border-left: 0.5px solid var(--separator); }
 .day-name { font-size: 0.8rem; font-weight: 500; color: var(--label-2); }
@@ -645,8 +640,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 .day-pop svg { fill: currentColor; }
 /* Unwetterwarnungen: Farbpunkt in den DWD-Warnstufen (gelb, orange, rot, violett) */
 .alerts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-.alert { border-radius: 14px; background: var(--bg); padding: 10px 12px; }
-:root[data-scheme='dark'] .alert { background: var(--bg-2); }
+.alert { border-radius: 14px; background: var(--bg-2); padding: 10px 12px; }
 .alert summary { display: flex; align-items: flex-start; gap: 10px; list-style: none; cursor: pointer; min-height: 32px; }
 .alert summary::-webkit-details-marker { display: none; }
 .alert-dot { flex: none; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; background: var(--dwd, #ffd60a); }
@@ -805,7 +799,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 
 /* Transparenz reduzieren: Glasflächen werden deckend */
 @media (prefers-reduced-transparency: reduce) {
-  :root { --material: #f2f2f7; }
+  :root { --material: #f5f8fb; }
   :root[data-scheme='dark'] { --material: #1f2229; }
   .loc, .set, .top .theme-btn, .tabs, .fab, .radar-ctrl, .radar-time, .toast, .banner { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
