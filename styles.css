@@ -3,12 +3,12 @@
    Farbe nur als Information: Grundzustand neutral, Blau ausschließlich für Regen. */
 
 :root {
-  /* Hell: Creme-Palette, sonst iOS-Systemfarben */
-  --bg: #f3ede1;              /* Creme, warm wie Papier, statt Reinweiß */
-  --bg-2: #fbf8f1;            /* Karten und Zeilen, eine Stufe heller */
-  --label: #2a251d;           /* 13:1 auf --bg */
+  /* Hell: Eierschalen-Palette, sonst iOS-Systemfarben */
+  --bg: #f0ead6;              /* Eierschale, warm wie Papier, statt Reinweiß */
+  --bg-2: #faf6ea;            /* Karten und Zeilen, eine Stufe heller */
+  --label: #2a251d;           /* 12,6:1 auf --bg */
   /* secondaryLabel: Apples Wert wäre 0.6 (auf Weiß nur 3,4:1). Die HIG verlangen für Text bis 17 pt 4,5:1
-     (accessibility.md › Vision) – daher 0.78 → 5,1:1 auf --bg. */
+     (accessibility.md › Vision) – daher 0.78 → 5,0:1 auf --bg. */
   --label-2: rgba(67, 60, 50, 0.78);
   --label-3: rgba(67, 60, 50, 0.32);  /* tertiaryLabel */
   --separator: rgba(67, 60, 50, 0.29);
@@ -18,10 +18,10 @@
   --gray-4: #d1d1d6;          /* systemGray4 */
   --blue: #007aff;            /* systemBlue – nur für Regen und Bedienelemente */
   --orange: #cf6700;         /* Warnsymbol im Banner: mind. 3:1 auf --bg-2 (systemOrange hat nur 2:1) */
-  --blue-text: #005bc0;       /* Blau für Fließtext-Links: 5,5:1 auf --bg (systemBlue hat nur 3,4:1) */
+  --blue-text: #005bc0;       /* Blau für Fließtext-Links: 5,4:1 auf --bg (systemBlue hat nur 3,4:1) */
   --green: #34c759;           /* systemGreen – iOS-Schalter */
   --seg-on: #ffffff;
-  --material: rgba(251, 248, 241, 0.78);
+  --material: rgba(250, 246, 234, 0.78);
 
   --text: var(--label);
   --muted: var(--label-2);
@@ -799,7 +799,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 
 /* Transparenz reduzieren: Glasflächen werden deckend */
 @media (prefers-reduced-transparency: reduce) {
-  :root { --material: #fbf8f1; }
+  :root { --material: #faf6ea; }
   :root[data-scheme='dark'] { --material: #1f2229; }
   .loc, .set, .top .theme-btn, .tabs, .fab, .radar-ctrl, .radar-time, .toast, .banner { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
