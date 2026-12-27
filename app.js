@@ -4,6 +4,7 @@ import {
 } from './radar.js';
 import { spruch, ueberschrift } from './sprueche.js';
 import { rainWindow } from './window-rain.js';
+import { flamingo } from './flamingo.js';
 import { pollenFor, LEVEL_TEXT } from './pollen.js';
 import { alarmLocFrom } from './alarm-ort.js';
 import { weatherSymbol, sunTimes, moonTimes, moonPhase, phaseName, moonSvg, moonIllumination, nextFullMoon } from './wetter-symbol.js';
@@ -352,6 +353,7 @@ function renderChart() {
     chartGeom = { W, xs };
     const wi = windInfo();
     el.innerHTML = `<span class="dry-label">Kein Niederschlag${wi ? ` <span aria-hidden="true">·</span> ${wi.text}` : ''}</span><div class="line"></div><div class="cursor-mark" id="cursor"></div>`;
+    syncFlamingo(true);
     return;
   }
 
@@ -397,6 +399,13 @@ function renderChart() {
     <line class="cursor" id="cursor" x1="0" x2="0" y1="0" y2="${H}"/>
     <circle class="cursor-dot" id="cursorDot" cx="0" cy="${BASE}" r="5"/>
   </svg>`;
+  syncFlamingo(false);
+}
+
+// Flamingo auf der Zeitachse (flamingo.js): nur wenn im ganzen Zeitraum kein Niederschlag kommt; 22–6 Uhr schläft er
+function syncFlamingo(dry) {
+  const h = new Date().getHours();
+  flamingo.update({ dry, isNight: h >= 22 || h < 6, line: $('#chart .line') });
 }
 
 function setupChartScrub() {
@@ -423,10 +432,20 @@ function setupChartScrub() {
     info.textContent = m.mmh < RAIN_MIN ? `${fmtTime(m.t)} · kein Regen` : `${fmtTime(m.t)} · ${lvl.label} · ${mmhStr(m.mmh)} mm/h`;
   };
   const end = () => { el.classList.remove('scrubbing'); info.textContent = ''; };
-  el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); move(e); });
-  el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || el.hasPointerCapture(e.pointerId)) move(e); });
-  el.addEventListener('pointerup', end);
-  el.addEventListener('pointercancel', end);
+  // Tipp auf den Flamingo verscheucht ihn; wer von dort aus wischt, liest wie sonst die Zeitachse ab
+  let bird = null;
+  el.addEventListener('pointerdown', (e) => {
+    el.setPointerCapture(e.pointerId);
+    bird = flamingo.hit(e) ? { x: e.clientX, y: e.clientY } : null;
+    if (!bird) move(e);
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (bird && Math.hypot(e.clientX - bird.x, e.clientY - bird.y) < 8) return;
+    bird = null;
+    if (e.pointerType === 'mouse' || el.hasPointerCapture(e.pointerId)) move(e);
+  });
+  el.addEventListener('pointerup', () => { if (bird) flamingo.tap(); bird = null; end(); });
+  el.addEventListener('pointercancel', () => { bird = null; end(); });
   el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') end(); });
 }
 
@@ -1892,6 +1911,11 @@ function setupAnim() {
     store.set('anim', store.get('anim', true) === false);
     applyAnim();
   });
+  const birdOn = () => store.get('flamingo', true) !== false;
+  const applyBird = (now) => { $('#birdSwitch').setAttribute('aria-checked', String(birdOn())); flamingo.enable(birdOn(), now); };
+  flamingo.mount($('.timeline'), store);
+  applyBird(false);
+  $('#birdSwitch').addEventListener('click', () => { store.set('flamingo', !birdOn()); applyBird(true); renderChart(); });
   setupTilt();
   compass.setup();
 }
@@ -2008,7 +2032,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 113;
+const APP_VERSION = 114;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
@@ -2089,6 +2113,12 @@ function init() {
   setInterval(() => { if (!document.hidden) renderNow(); }, 30e3);
   setInterval(() => { if (!document.hidden) load({ quiet: true }); }, REFRESH_MS);
   document.addEventListener('visibilitychange', () => { windSway.update(); compass.update(); });
+  // Zurück nach mehr als einer Minute zählt als neues Öffnen (iOS hält die App im Hintergrund am Leben)
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 60e3) flamingo.opened();
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { pause(); return; }
     if (Date.now() - S.lastLoad > 2 * 60e3) { if (S.loc?.gps) locate(); else refreshGpsQuietly(); load({ quiet: true }); }

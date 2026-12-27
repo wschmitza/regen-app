@@ -49,7 +49,12 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 - Einstellung „Windrose nach Norden ausrichten“ (Standard aus): Die Rose dreht sich mit dem Kompass des iPhones, N zeigt nach Norden und der Pfeil in die echte Windrichtung. Braucht die Freigabe „Bewegung und Ausrichtung“; magnetisch Nord, Genauigkeit des iPhone-Kompasses (oft ±5–15°).
 
 ## Einstellungen
-Vollbild-Seite hinter dem Zahnrad in der unteren Leiste: Ort (GPS oder Suche; darunter Favoriten per Stern, max. 10, und die 3 zuletzt verwendeten Orte, nur auf dem Gerät gespeichert), Regen-Alarm, Sprüche ein/aus (Standard: an), Regenanimation, Windrose nach Norden ausrichten sowie „Datenschutz & Impressum“ (Kurzhinweise, darunter die ausführliche Datenschutzerklärung und das Impressum als eigene Blätter) und Datenquellen. Name, Anschrift und E-Mail sind dort als markierte Platzhalter (`<mark class="ph">` in `index.html`) eingetragen, weil das Repo öffentlich ist; vor einer Veröffentlichung im Store ausfüllen.
+Vollbild-Seite hinter dem Zahnrad in der unteren Leiste: Ort (GPS oder Suche; darunter Favoriten per Stern, max. 10, und die 3 zuletzt verwendeten Orte, nur auf dem Gerät gespeichert), Regen-Alarm, Sprüche ein/aus (Standard: an), Regenanimation, Flamingo bei Trockenheit, Windrose nach Norden ausrichten sowie „Datenschutz & Impressum“ (Kurzhinweise, darunter die ausführliche Datenschutzerklärung und das Impressum als eigene Blätter) und Datenquellen. Name, Anschrift und E-Mail sind dort als markierte Platzhalter (`<mark class="ph">` in `index.html`) eingetragen, weil das Repo öffentlich ist; vor einer Veröffentlichung im Store ausfüllen.
+
+## Flamingo
+- Bei Trockenheit (kein Niederschlag im Vorhersagezeitraum) steht ab und zu ein kleiner Pixel-Art-Flamingo auf der Zeitachse, im Schnitt bei jedem dritten Öffnen, nie zweimal direkt hintereinander. Antippen: Er fliegt weg und kommt erst bei einem späteren Öffnen wieder. Zieht Niederschlag auf, fliegt er von selbst weg; von 22 bis 6 Uhr schläft er. Solange er da ist, ist die Beschriftung „Kein Niederschlag · Wind …“ über der Linie ausgeblendet.
+- Code: `flamingo.js` (Canvas 2D, keine externen Bibliotheken). Rein dekorativ, für VoiceOver unsichtbar; „Bewegung reduzieren“ zeigt ein Standbild.
+- Ein-/Ausschalten: Einstellungen → „Flamingo bei Trockenheit“ (Standard: an). Vorschau bei jedem Öffnen: `?flamingo=1`.
 
 ## Regenanimation
 - Bei Regen erscheinen Tropfen auf einer Glasscheibe, die haften, zusammenlaufen und mit Spur abperlen. Anzahl und Größe folgen der aktuellen Regenintensität (mm/h). Code: `window-rain.js` (Canvas 2D, keine externen Bibliotheken).
