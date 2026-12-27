@@ -118,6 +118,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-27 | Kleiner Pixel-Art-Flamingo auf der Zeitachse bei Trockenheit: erscheint ab und zu, fliegt beim Antippen weg, abschaltbar (v114). |
 | 2026-12-19 | Repo wieder öffentlich: Name, Anschrift und E-Mail in Impressum und Datenschutzerklärung wieder durch Platzhalter ersetzt (v106). |
 | 2026-12-19 | Impressum und Datenschutzerklärung: Angaben des Verantwortlichen eingetragen, Platzhalter entfernt (v105). Repo auf privat gesetzt → GitHub Pages aus (siehe E3). |
 | 2026-12-19 | Einstellungen: Abschnitt „Datenschutz & Impressum“ mit ausführlicher Datenschutzerklärung und Impressum als eigene Blätter; Platzhalter für Name/Anschrift markiert (v104). |
