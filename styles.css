@@ -39,22 +39,22 @@
 }
 
 :root[data-scheme='dark'] {
-  /* Anthrazit statt Schwarz, Text gedämpft statt Reinweiß: angelehnt an die Zeiterfassungs-App, zwei Stufen dunkler */
-  --bg: #121419;
-  --bg-2: #1f2229;            /* Karten und Zeilen, eine Stufe heller */
-  --label: #dde1e8;           /* 14:1 auf --bg */
-  --label-2: rgba(221, 225, 232, 0.66);  /* 6,1:1 auf --bg-2 */
+  /* Anthrazit statt Schwarz, Text gedämpft statt Reinweiß: gleicher Hintergrund wie in der Miniregen-App */
+  --bg: #22252d;
+  --bg-2: #2e323c;            /* Karten und Zeilen, eine Stufe heller */
+  --label: #dde1e8;           /* 11,7:1 auf --bg */
+  --label-2: rgba(221, 225, 232, 0.66);  /* 5,2:1 auf --bg-2 */
   --label-3: rgba(221, 225, 232, 0.3);
-  --separator: #383d47;
+  --separator: #474d59;
   --fill: rgba(120, 120, 128, 0.36);
   --fill-2: rgba(118, 118, 128, 0.24);
-  --gray-4: #383d47;
+  --gray-4: #474d59;
   --blue: #0a84ff;
-  --blue-text: #409cff;       /* 5,6:1 auf --bg-2 (systemBlue dunkel hätte nur 4,4:1) */
+  --blue-text: #409cff;       /* 4,5:1 auf --bg-2 (systemBlue dunkel hätte nur 3,5:1) */
   --orange: #ff9f0a;
   --green: #30d158;
   --seg-on: #5b6272;
-  --material: rgba(31, 34, 41, 0.78);
+  --material: rgba(46, 50, 60, 0.78);
   color-scheme: dark;
 }
 
@@ -816,7 +816,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 /* Transparenz reduzieren: Glasflächen werden deckend */
 @media (prefers-reduced-transparency: reduce) {
   :root { --material: #fbf7ee; }
-  :root[data-scheme='dark'] { --material: #1f2229; }
+  :root[data-scheme='dark'] { --material: #2e323c; }
   .loc, .set, .top .theme-btn, .tabs, .fab, .radar-ctrl, .radar-time, .toast, .banner { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
 
