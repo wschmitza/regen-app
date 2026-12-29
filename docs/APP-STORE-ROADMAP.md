@@ -118,6 +118,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-29 | Dunkelmodus: mehr Kontrast bei gleichem Hintergrund – Schrift, Trennlinien, Blau, Regenkurve und Windrose heller (v116). |
 | 2026-12-29 | Dunkelmodus: Hintergrund `#22252d` aus der Miniregen-App übernommen, Karten, Linien und Glasflächen angepasst (v115). |
 | 2026-12-27 | Kleiner Pixel-Art-Flamingo auf der Zeitachse bei Trockenheit: erscheint ab und zu, fliegt beim Antippen weg, abschaltbar (v114). |
 | 2026-12-19 | Repo wieder öffentlich: Name, Anschrift und E-Mail in Impressum und Datenschutzerklärung wieder durch Platzhalter ersetzt (v106). |
