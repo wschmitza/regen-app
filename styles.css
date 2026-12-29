@@ -42,15 +42,15 @@
   /* Anthrazit statt Schwarz, Text gedämpft statt Reinweiß: gleicher Hintergrund wie in der Miniregen-App */
   --bg: #22252d;
   --bg-2: #2e323c;            /* Karten und Zeilen, eine Stufe heller */
-  --label: #dde1e8;           /* 11,7:1 auf --bg */
-  --label-2: rgba(221, 225, 232, 0.66);  /* 5,2:1 auf --bg-2 */
-  --label-3: rgba(221, 225, 232, 0.3);
-  --separator: #474d59;
+  --label: #eef1f6;           /* 13,5:1 auf --bg */
+  --label-2: rgba(238, 241, 246, 0.76);  /* 7,2:1 auf --bg-2 */
+  --label-3: rgba(238, 241, 246, 0.42);
+  --separator: #5a6170;
   --fill: rgba(120, 120, 128, 0.36);
   --fill-2: rgba(118, 118, 128, 0.24);
   --gray-4: #474d59;
   --blue: #0a84ff;
-  --blue-text: #409cff;       /* 4,5:1 auf --bg-2 (systemBlue dunkel hätte nur 3,5:1) */
+  --blue-text: #5eacff;       /* 5,4:1 auf --bg-2 (systemBlue dunkel hätte nur 3,5:1) */
   --orange: #ff9f0a;
   --green: #30d158;
   --seg-on: #5b6272;
@@ -245,6 +245,7 @@ body.has-pages #view-now { padding-bottom: calc(var(--safe-bottom) + 104px); }
 /* Schnee pink, Schneeregen violett – wie in gängigen Wetter-Apps; Regen bleibt blau */
 .chart[data-ptype='snow'] { --blue: #e83e9c; }
 .chart[data-ptype='sleet'] { --blue: #a855d8; }
+:root[data-scheme='dark'] .chart { --blue: #409cff; }  /* Regenkurve heller als die Bedienelemente: 5,4:1 auf --bg */
 :root[data-scheme='dark'] .chart[data-ptype='snow'] { --blue: #ff6ec7; }
 :root[data-scheme='dark'] .chart[data-ptype='sleet'] { --blue: #c58cf5; }
 /* Wort in der Überschrift: etwas dunkler im hellen Modus für Kontrast ≥ 4,5:1 */
@@ -327,6 +328,9 @@ body.has-pages #view-now { padding-bottom: calc(var(--safe-bottom) + 104px); }
 .wind .arrow { transform: rotate(var(--wind-rot, 0deg)); transition: transform 1.2s ease; opacity: 0.85; }
 .wind .arrow .shaft { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .wind .arrow .head { fill: currentColor; }
+:root[data-scheme='dark'] .wind .rose { opacity: 0.36; }  /* dunkel: dünne Linien wirken schwächer */
+:root[data-scheme='dark'] .wind .labels { opacity: 0.7; }
+:root[data-scheme='dark'] .wind .arrow { opacity: 1; }
 /* Achse in der Mitte: der Zeiger ist dort „aufgehängt“ und dreht sich sichtbar um sie */
 .wind .arrow .hub { fill: var(--bg); stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .wind .arrow #windSway { shape-rendering: geometricPrecision; }
@@ -809,7 +813,7 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 /* Kontrast erhöhen (iOS: Einstellungen › Bedienungshilfen › Anzeige & Textgröße) */
 @media (prefers-contrast: more) {
   :root { --label-2: rgba(67, 60, 50, 0.94); --separator: rgba(67, 60, 50, 0.6); --blue-text: #004fa3; --fill: rgba(120, 120, 128, 0.32); }
-  :root[data-scheme='dark'] { --label-2: rgba(235, 235, 245, 0.88); --separator: rgba(150, 150, 160, 0.7); --blue-text: #409cff; --fill: rgba(120, 120, 128, 0.5); }
+  :root[data-scheme='dark'] { --label-2: rgba(238, 241, 246, 0.92); --separator: rgba(170, 170, 182, 0.7); --blue-text: #7dbcff; --fill: rgba(120, 120, 128, 0.5); }
   .chart .guide { stroke-dasharray: none; }
 }
 
