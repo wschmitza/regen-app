@@ -1485,6 +1485,7 @@ let meMarker = null;
 let mapData = null; // { radar, overlays, frames, nowIndex }
 let frameIndex = 0;
 let playTimer = null;
+let angehalten = false;  // per Knopf angehalten: der nächste Druck springt auf „Jetzt“
 let mapBuildId = 0;
 
 function initMap() {
@@ -1632,8 +1633,9 @@ function showFrame(i) {
 
 function play() {
   if (!mapData) return;
+  angehalten = false;
   $('#play').classList.add('playing');
-  $('#play').setAttribute('aria-label', 'Stoppen, zurück zu Jetzt');
+  $('#play').setAttribute('aria-label', 'Anhalten');
   let hold = 0;
   if (frameIndex >= mapData.frames.length - 1) showFrame(0);
   playTimer = setInterval(() => {
@@ -1648,16 +1650,22 @@ function play() {
 function pause() {
   clearInterval(playTimer);
   playTimer = null;
+  angehalten = false;
   $('#play').classList.remove('playing');
   $('#play').setAttribute('aria-label', 'Abspielen');
 }
 
 function setupRadarControls() {
-  // Zweiter Druck stoppt und springt zurück auf „Jetzt“ (wie in der Miniregen-App). Wer eine bestimmte Zeit sehen will, zieht den Regler.
+  // Erster Druck startet, zweiter hält an, dritter springt auf „Jetzt“. Regler ziehen oder Tab-Wechsel beginnt von vorn.
   $('#play').addEventListener('click', () => {
-    if (!playTimer) { play(); return; }
-    pause();
-    if (mapData) showFrame(mapData.nowIndex);
+    if (playTimer) {
+      pause();
+      angehalten = frameIndex !== mapData.nowIndex;   // steht er schon auf „Jetzt“, startet der nächste Druck wieder
+      if (angehalten) $('#play').setAttribute('aria-label', 'Zurück zu Jetzt');
+    } else if (angehalten) {
+      pause();
+      showFrame(mapData.nowIndex);
+    } else play();
   });
   $('#scrub').addEventListener('input', (e) => { pause(); showFrame(+e.target.value); });
   $('#recenter').addEventListener('click', () => {
@@ -2091,7 +2099,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 121;
+const APP_VERSION = 122;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
