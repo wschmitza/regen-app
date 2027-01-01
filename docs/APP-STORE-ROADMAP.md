@@ -118,6 +118,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2027-01-01 | Jetzt: Graph wieder mit Seitenrand wie in v118, randlose Fassung aus v119 zurückgenommen (v120). |
 | 2027-01-01 | Jetzt: Regengraph und Zeitachse reichen im Hochformat bis an die Bildschirmränder, Beschriftungen bleiben eingerückt (v119). |
 | 2027-01-01 | „Jetzt“: Tab-Leiste mit demselben durchscheinenden Glas wie auf dem Radar, Tropfen und Flocken sind dahinter zu sehen (v118). |
 | 2027-01-01 | Radar: untere Leisten durchscheinender, Karte und Regen zeichnen sich dahinter ab; Schrift und Symbole dafür kräftiger (v117). |
