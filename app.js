@@ -328,6 +328,8 @@ function renderChart() {
   if (!min.length) { el.innerHTML = ''; axis.innerHTML = ''; chartGeom = null; renderWind('off'); return; }
   const n = min.length;
   const W = el.clientWidth || 320;
+  // Hochformat: Graph und Achse reichen bis an die Bildschirmränder, die Beschriftungen bleiben um P eingerückt
+  const P = Math.max(0, -parseFloat(getComputedStyle(el).marginRight) || 0);
   const dry = !min.some((m) => m.mmh >= RAIN_MIN);
   el.classList.toggle('dry', dry);
   // Blass nur, solange es gerade regnet. Hat der Regen aufgehört (oder kommt erst noch), steht die Rose
@@ -338,15 +340,15 @@ function renderChart() {
   renderWind(windMode);
   const xs = min.map((_, i) => (n > 1 ? (i / (n - 1)) * W : 0));
   // Achse: jetzt, dann alle 30 Min (bei großer Schrift seltener, damit sich nichts überlappt), am Ende das Vorhersageende
-  let ax = '<span style="left:0">jetzt</span>';
+  let ax = `<span style="left:${P}px">jetzt</span>`;
   const gap = 3.6 * parseFloat(getComputedStyle(axis).fontSize); // Platz für eine Uhrzeit
   let step = 30;
-  while (n > 1 && step < n && (step * W) / (n - 1) < gap) step += 30;
+  while (n > 1 && step < n && (step * W) / (n - 1) < gap + P) step += 30;
   for (let m = step; m < n; m += step) {
-    if (W - xs[m] < gap) break; // nicht mit der Endzeit kollidieren
+    if (W - P - xs[m] < gap * 1.35) break; // nicht mit der Endzeit kollidieren
     ax += `<span style="left:${xs[m].toFixed(1)}px">${fmtTime(min[m].t)}</span>`;
   }
-  ax += `<span style="left:100%">${fmtTime(min[n - 1].t)}</span>`;
+  ax += `<span style="left:${W - P}px">${fmtTime(min[n - 1].t)}</span>`;
   axis.innerHTML = ax;
 
   if (dry) {
@@ -381,7 +383,7 @@ function renderChart() {
     const yLo = k === 0 ? BASE : yOf(lo);
     const yHi = yOf(hi);
     const line = k ? guideLine(yLo) : '';
-    return `${line}<text class="guide-label" x="${W}" y="${((yLo + yHi) / 2).toFixed(1)}" text-anchor="end" dominant-baseline="middle">${label}</text>`;
+    return `${line}<text class="guide-label" x="${W - P}" y="${((yLo + yHi) / 2).toFixed(1)}" text-anchor="end" dominant-baseline="middle">${label}</text>`;
   }).join('');
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
     <defs>
@@ -2032,7 +2034,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 118;
+const APP_VERSION = 119;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
