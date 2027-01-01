@@ -504,7 +504,7 @@ async function load({ quiet = false } = {}) {
     S.lastLoad = Date.now();
     hideBanner('load');
     renderNow();
-    if (map && (!mapData || mapData.home)) setMapData(radar, true);
+    if (map) refreshMapRadar();
     return true;
   } catch (err) {
     if (err.name === 'AbortError') return;
@@ -1108,7 +1108,7 @@ function setLoc(loc) {
   $('#locName').textContent = loc.name || 'Mein Standort';
   renderHeaderWeather();
   S.points = [];
-  if (map) { meMarker.setLatLng(markerPos(loc)); map.setView(markerPos(loc), Math.max(map.getZoom(), 8)); }
+  if (map) { meMarker.setLatLng(markerPos(loc)); map.setView(markerPos(loc), map.getZoom()); }
   renderDots();
   load();
   pushSync().catch((e) => console.warn(e));
@@ -1482,14 +1482,14 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 // Radar-Karte
 let map = null;
 let meMarker = null;
-let mapData = null; // { radar, home, overlays, frames, nowIndex }
+let mapData = null; // { radar, overlays, frames, nowIndex }
 let frameIndex = 0;
 let playTimer = null;
 let mapBuildId = 0;
 
 function initMap() {
   const [lat, lon] = S.loc ? markerPos(S.loc) : [51.16, 10.45];
-  map = L.map('map', { zoomControl: false, attributionControl: true, minZoom: 5, maxZoom: 12 }).setView([lat, lon], 8);
+  map = L.map('map', { zoomControl: false, attributionControl: true, minZoom: 5, maxZoom: 13, zoomSnap: 0, zoomAnimationThreshold: 6 }).setView([lat, lon], 8);
   map.createPane('radar').style.zIndex = 450;
   // OpenStreetMap-Standardkacheln (ohne API-Schlüssel). Im Dunkelmodus per CSS-Filter abgedunkelt.
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -1501,28 +1501,81 @@ function initMap() {
 
   let panTimer;
   map.on('moveend', () => {
+    // Leaflet überhört einen neuen Zoom während der laufenden Zoom-Animation: bei schnellem Tippen danach weiterfahren
+    if (umkreisZiel && Math.abs(map.getZoom() - umkreisZoom(umkreisZiel)) > 0.01) { showUmkreis(umkreisZiel); return; }
+    umkreisZiel = null;
     clearTimeout(panTimer);
-    panTimer = setTimeout(maybeRefetchForMap, 500);
+    panTimer = setTimeout(() => { if (!S.loading) refreshMapRadar(); }, 500);   // load() ruft am Ende selbst auf
   });
-  if (S.radar) setMapData(S.radar, true);
+  map.on('zoomend resize', renderUmkreis);
+  showUmkreis(UMKREIS_START, false);
+  refreshMapRadar();
 }
 
-async function maybeRefetchForMap() {
-  if (!mapData) return;
+// Umkreis-Knopf (wie in der Miniregen-App): Jeder Tipp schaltet eine Stufe weiter, nach der größten kommt die kleinste.
+// Umkreis = Halbmesser in km um den Ort, der ganz auf den Bildschirm passt. Beim Zoomen mit den Fingern zählt er mit.
+const UMKREIS = [5, 60, 100, 200];
+const UMKREIS_START = 60;
+let umkreisZiel = null;   // Stufe, zu der die Karte gerade fährt
+/** Meter je Pixel bei Zoomstufe 0, mal halbe Bildschirmbreite (bzw. -höhe im Querformat) */
+const umkreisBasis = () => {
+  const { x, y } = map.getSize();
+  return (40075017 / 256) * Math.cos(((S.loc?.lat ?? map.getCenter().lat) * Math.PI) / 180) * (Math.min(x, y) / 2);
+};
+const umkreisNow = () => umkreisBasis() / 2 ** map.getZoom() / 1000;
+const umkreisZoom = (km) => Math.min(map.getMaxZoom(), Math.log2(umkreisBasis() / (km * 1000)));
+function renderUmkreis() {
+  const r = umkreisZiel ?? umkreisNow();
+  const km = r < 9.5 ? Math.round(r) : r < 97 ? Math.round(r / 5) * 5 : Math.round(r / 10) * 10;
+  $('#umkreis b').textContent = `${km} km`;
+  $('#umkreis').setAttribute('aria-label', `Umkreis ${km} Kilometer, ändern`);
+}
+function showUmkreis(km, animate = !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  map.setView(S.loc ? markerPos(S.loc) : map.getCenter(), umkreisZoom(km), { animate });
+  renderUmkreis();
+}
+function nextUmkreis() {
+  const now = umkreisZiel ?? umkreisNow();
+  umkreisZiel = UMKREIS.find((r) => r > now * 1.1) ?? UMKREIS[0];
+  showUmkreis(umkreisZiel);
+}
+
+/** Deckt dieser Radarausschnitt die sichtbare Karte ab (bis auf einen schmalen Rand)? */
+function coversMap(radar) {
+  const b = map.getBounds(), { lat, lon } = radar.center;
+  const dy = Math.max(b.getNorth() - lat, lat - b.getSouth()) * 111;
+  const dx = Math.max(b.getEast() - lon, lon - b.getWest()) * 111 * Math.cos((lat * Math.PI) / 180);
+  return Math.max(dx, dy) * 0.9 <= radar.radius;
+}
+let mapCtrl = null;
+/** Karte bewegt oder neue Daten: Reicht das Radar am eigenen Ort? Sonst passenden Ausschnitt holen. */
+async function refreshMapRadar() {
+  if (!S.radar) return;
+  const home = coversMap(S.radar);
+  if (home || !mapData) {
+    mapCtrl?.abort();
+    if (mapData?.radar !== S.radar) setMapData(S.radar);
+    if (home) return;
+  }
   const c = map.getCenter();
-  const d = map.distance(c, [mapData.radar.center.lat, mapData.radar.center.lon]);
-  if (d < 140e3 || !insideGrid(c.lat, c.lng)) return;
+  if (!document.body.classList.contains('on-radar') || !insideGrid(c.lat, c.lng)) return;
+  if (mapData && mapData.radar.fetchedAt >= S.radar.fetchedAt && coversMap(mapData.radar)) return;
+  mapCtrl?.abort();
+  const { signal } = (mapCtrl = new AbortController());
+  const b = map.getBounds();
+  const half = Math.max(map.distance(c, [b.getNorth(), c.lng]), map.distance(c, [c.lat, b.getEast()]));
+  const distance = Math.round(Math.min(700e3, Math.max(200e3, half * 1.15)));
   try {
-    const r = await fetchRadar(c.lat, c.lng);
-    setMapData(r, false);
-  } catch (e) { console.warn(e); }
+    const r = await fetchRadar(c.lat, c.lng, { signal, distance });
+    if (!signal.aborted) setMapData(r);
+  } catch (e) { if (!signal.aborted) console.warn(e); }
 }
 
 // Radar-Zeitleiste: letzte Stunde + eine Stunde Vorhersage.
 const MAP_PAST_MS = 62 * 60e3;
 const MAP_FUTURE_MS = 62 * 60e3;
 
-async function setMapData(fullRadar, home) {
+async function setMapData(fullRadar) {
   const id = ++mapBuildId;
   const t0 = Date.now();
   const radar = { ...fullRadar, frames: fullRadar.frames.filter((f) => f.time >= t0 - MAP_PAST_MS && f.time <= t0 + MAP_FUTURE_MS) };
@@ -1544,7 +1597,7 @@ async function setMapData(fullRadar, home) {
   const now = Date.now();
   let nowIndex = 0;
   frames.forEach((f, i) => { if (f.time <= now) nowIndex = i; });
-  mapData = { radar: fullRadar, home, overlays, urls, frames, nowIndex };
+  mapData = { radar: fullRadar, overlays, urls, frames, nowIndex };
 
   const scrub = $('#scrub');
   scrub.max = String(frames.length - 1);
@@ -1580,7 +1633,7 @@ function showFrame(i) {
 function play() {
   if (!mapData) return;
   $('#play').classList.add('playing');
-  $('#play').setAttribute('aria-label', 'Pause');
+  $('#play').setAttribute('aria-label', 'Stoppen, zurück zu Jetzt');
   let hold = 0;
   if (frameIndex >= mapData.frames.length - 1) showFrame(0);
   playTimer = setInterval(() => {
@@ -1600,13 +1653,19 @@ function pause() {
 }
 
 function setupRadarControls() {
-  $('#play').addEventListener('click', () => (playTimer ? pause() : play()));
+  // Zweiter Druck stoppt und springt zurück auf „Jetzt“ (wie in der Miniregen-App). Wer eine bestimmte Zeit sehen will, zieht den Regler.
+  $('#play').addEventListener('click', () => {
+    if (!playTimer) { play(); return; }
+    pause();
+    if (mapData) showFrame(mapData.nowIndex);
+  });
   $('#scrub').addEventListener('input', (e) => { pause(); showFrame(+e.target.value); });
   $('#recenter').addEventListener('click', () => {
-    if (!S.loc) return;
-    map.setView(markerPos(S.loc), 9);
-    if (mapData && !mapData.home && S.radar) setMapData(S.radar, true);
+    if (!S.loc || !map) return;
+    umkreisZiel = UMKREIS_START;
+    showUmkreis(UMKREIS_START);
   });
+  $('#umkreis').addEventListener('click', () => { if (map) nextUmkreis(); });
 }
 
 // ---------------------------------------------------------------------------
@@ -1623,7 +1682,7 @@ function showView(name) {
   if (name === 'radar') {
     if (typeof L === 'undefined') { banner('map', 'Karte nicht verfügbar', 'Die Karte konnte nicht geladen werden – prüf die Verbindung.', { label: 'Neu laden', run: () => location.reload() }); return; }
     if (!map) initMap();
-    else map.invalidateSize();
+    else { map.invalidateSize(); refreshMapRadar(); }
     if (mapData) showFrame(mapData.nowIndex);
   } else {
     hideBanner('map');   // betrifft nur den Radar-Tab
@@ -2032,7 +2091,7 @@ const compass = (() => {
 // Darstellung: folgt standardmäßig dem System; der Schalter in der Kopfzeile wechselt sofort zwischen
 // hell und dunkel. Wer zurück auf die Systemeinstellung schaltet, folgt ihr wieder automatisch.
 // Versionsstand der App (gleiche Nummer wie der Cache in sw.js) – unten in den Einstellungen sichtbar
-const APP_VERSION = 120;
+const APP_VERSION = 121;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const pref = store.get('theme', 'auto');
@@ -2065,7 +2124,7 @@ function setupTheme() {
 // Label, das zu einem versteckten Schalter gehört: Der Tipp trifft das Label, Safari schaltet den Schalter
 // um und tickt; der Klick läuft wie gewohnt zum Knopf weiter. Android: navigator.vibrate.
 function setupTabHaptics() {
-  for (const btn of document.querySelectorAll('.tabs button, #themeBtn')) {
+  for (const btn of document.querySelectorAll('.tabs button, #themeBtn, #umkreis')) {
     const label = document.createElement('label');
     label.className = 'haptic-hit';
     label.setAttribute('aria-hidden', 'true');
@@ -2078,11 +2137,11 @@ function setupTabHaptics() {
     label.append(box);
     btn.append(label);
   }
-  if (navigator.vibrate) document.addEventListener('click', (e) => { if (e.target.closest('.tabs button, #themeBtn')) navigator.vibrate(10); });
+  if (navigator.vibrate) document.addEventListener('click', (e) => { if (e.target.closest('.tabs button, #themeBtn, #umkreis')) navigator.vibrate(10); });
 }
 
 function init() {
-  setupTabHaptics();   // Haptik für die Tab-Leiste (Jetzt, Radar, Info, Einstellungen) und Hell/Dunkel
+  setupTabHaptics();   // Haptik für die Tab-Leiste (Jetzt, Radar, Info, Einstellungen), Hell/Dunkel und Umkreis
   setupTheme();
   setupAnim();
   setupChartScrub();

@@ -429,6 +429,10 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
   -webkit-backdrop-filter: blur(20px);
 }
 
+/* Umkreis-Knopf: gleiche Glasfläche wie der Standort-Knopf, links gegenüber */
+.umkreis { left: 16px; right: auto; width: auto; padding: 0 15px 0 13px; display: flex; align-items: center; gap: 7px; border-radius: 23px; }
+.umkreis b { font-size: 0.94rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--label); }
+
 .radar-ctrl {
   position: absolute;
   z-index: 1000;

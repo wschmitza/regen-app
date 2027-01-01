@@ -5,7 +5,7 @@ Minimalistische Regen-Web-App fürs iPhone (PWA) mit zwei Bildschirmen: **Jetzt*
 ## Datenquelle
 - **DWD-Radar, RV-Produkt** (1 km Auflösung, 5-Minuten-Takt, Vorhersage bis +2 Std), abgerufen über die freie API von [Bright Sky](https://brightsky.dev/docs/#/operations/getRadar). Ein API-Key ist nicht nötig.
 - Prognose für den Standort: Radarwert dort (über 3×3 km geglättet), linear auf Minuten interpoliert. Als Regen gilt alles ab 0,1 mm/h.
-- Radarkarte: Die Rasterdaten werden im Browser aus der DWD-Projektion (polarstereographisch) exakt nach Web-Mercator umgerechnet. Alle Bilder werden vor dem Anzeigen vollständig geladen.
+- Radarkarte: Die Rasterdaten werden im Browser aus der DWD-Projektion (polarstereographisch) exakt nach Web-Mercator umgerechnet. Alle Bilder werden vor dem Anzeigen vollständig geladen. Der Umkreis-Knopf links schaltet die Karte zwischen 5, 60, 100 und 200 km um den Ort um (Standard 60 km); ein zweiter Druck auf Play springt zurück auf „Jetzt“.
 - Karte: © OpenStreetMap (ohne API-Schlüssel) · Ortssuche: Open-Meteo · Ortsname: BigDataCloud.
 - Abdeckung: Deutschland und Grenzregionen.
 - Datenschutz: Der GPS-Standort wird auf dem Gerät auf 0,01° (≈ 1 km) gerundet, bevor er an Radar-, Ortsnamen- oder Push-Dienst geht. Die Prognose verliert dadurch nichts (Radarauflösung 1 km, Mittelung über 3×3 km). Die genaue Position bleibt auf dem Gerät und setzt nur den Punkt auf der Radarkarte.

@@ -83,6 +83,7 @@ export async function fetchRadar(lat, lon, { distance = 200000, signal } = {}) {
     bbox: { top, left, bottom, right, W, H },
     pos: json.latlon_position, // fraktional relativ zur bbox
     center: { lat, lon },
+    radius: distance / 1000, // km um center
     fetchedAt: now,
   };
 }
