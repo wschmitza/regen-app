@@ -553,6 +553,25 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
 }
 .tabs.second .pill { transform: translateX(var(--tab-w)); }
 
+/* Radar: die unteren Glasflächen (Zeitleiste, Standort-Knopf, Tab-Leiste) lassen Karte und Regen erkennbar
+   durchscheinen: weniger Deckkraft und weniger Weichzeichner, sonst verwischen die Konturen.
+   Zum Ausgleich kräftigere Schrift- und Blautöne: auch über starkem Regen mind. 4,5:1 (Text) bzw. 3:1 (Symbole). */
+body.on-radar :is(.radar-ctrl, .fab, .tabs) {
+  --material: rgba(251, 247, 238, 0.55);
+  --label-2: var(--label);
+  --fill: rgba(90, 90, 100, 0.4);
+  --blue: #004a9c;
+  --blue-text: #004a9c;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+:root[data-scheme='dark'] body.on-radar :is(.radar-ctrl, .fab, .tabs) {
+  --material: rgba(46, 50, 60, 0.55);
+  --fill: rgba(160, 160, 170, 0.45);
+  --blue: #8cc4ff;
+  --blue-text: #8cc4ff;
+}
+
 /* --- Ort & Einstellungen (Blatt) ------------------------------------------- */
 /* Einstellungen: Vollbild-Seite im Stil der iOS-Einstellungen (gruppierte Listen) */
 /* Page-Sheet: der Rand oben lässt die App darunter durchscheinen (abgedunkelt), runde obere Ecken,
@@ -815,12 +834,16 @@ body.no-tag .note { display: none; }  /* Sprüche in den Einstellungen ausgescha
   :root { --label-2: rgba(67, 60, 50, 0.94); --separator: rgba(67, 60, 50, 0.6); --blue-text: #004fa3; --fill: rgba(120, 120, 128, 0.32); }
   :root[data-scheme='dark'] { --label-2: rgba(238, 241, 246, 0.92); --separator: rgba(170, 170, 182, 0.7); --blue-text: #7dbcff; --fill: rgba(120, 120, 128, 0.5); }
   .chart .guide { stroke-dasharray: none; }
+  body.on-radar :is(.radar-ctrl, .fab, .tabs) { --material: rgba(251, 247, 238, 0.9); }
+  :root[data-scheme='dark'] body.on-radar :is(.radar-ctrl, .fab, .tabs) { --material: rgba(46, 50, 60, 0.9); }
 }
 
 /* Transparenz reduzieren: Glasflächen werden deckend */
 @media (prefers-reduced-transparency: reduce) {
   :root { --material: #fbf7ee; }
   :root[data-scheme='dark'] { --material: #2e323c; }
+  body.on-radar :is(.radar-ctrl, .fab, .tabs) { --material: #fbf7ee; }
+  :root[data-scheme='dark'] body.on-radar :is(.radar-ctrl, .fab, .tabs) { --material: #2e323c; }
   .loc, .set, .top .theme-btn, .tabs, .fab, .radar-ctrl, .radar-time, .toast, .banner { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
 
