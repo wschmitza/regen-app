@@ -281,14 +281,6 @@ body.has-pages #view-now { padding-bottom: calc(var(--safe-bottom) + 104px); }
 .axis span:first-child { transform: none; color: var(--label); font-weight: 600; }
 .axis span:last-child { transform: translateX(-100%); }
 
-/* Hochformat am iPhone: Graph und Zeitachse laufen bis an die Bildschirmränder (hebt den Seitenrand von #view-now auf).
-   Die Beschriftungen bleiben eingerückt (renderChart liest den Rand aus); ihre Endstriche entfallen,
-   weil sie sonst neben Anfang und Ende der Kurve stünden. */
-@media (orientation: portrait) and (max-width: 600px) {
-  .chart, .axis { margin-left: calc(-20px - var(--safe-left)); margin-right: calc(-20px - var(--safe-right)); }
-  .axis span:first-child::before, .axis span:last-child::before { display: none; }
-}
-
 /* Flamingo (flamingo.js): ragt über die Zeitleiste hinaus, damit er über den Bildschirm davonfliegen kann;
    Tippen nimmt der Graph entgegen (setupChartScrub) */
 .flamingo {
