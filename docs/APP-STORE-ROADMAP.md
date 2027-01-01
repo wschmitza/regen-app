@@ -118,6 +118,7 @@ Legende: ✅ erledigt · 🔄 in Arbeit · ⬜ offen · ❓ Entscheidung des Nut
 
 | Datum | Änderung |
 |---|---|
+| 2027-01-01 | Radar: untere Leisten durchscheinender, Karte und Regen zeichnen sich dahinter ab; Schrift und Symbole dafür kräftiger (v117). |
 | 2026-12-29 | Dunkelmodus: mehr Kontrast bei gleichem Hintergrund – Schrift, Trennlinien, Blau, Regenkurve und Windrose heller (v116). |
 | 2026-12-29 | Dunkelmodus: Hintergrund `#22252d` aus der Miniregen-App übernommen, Karten, Linien und Glasflächen angepasst (v115). |
 | 2026-12-27 | Kleiner Pixel-Art-Flamingo auf der Zeitachse bei Trockenheit: erscheint ab und zu, fliegt beim Antippen weg, abschaltbar (v114). |
